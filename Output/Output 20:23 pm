@@ -1,0 +1,1090 @@
+> PY
+=== NYAMIST PHASE 3 SEMANTIC SOURCE REVIEW ===
+REPORT = /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/05_REPORTS/NYAMIST_PHASE03_MISSING_DEPENDENCIES_20261127_201846.txt
+
+============================================================================
+DEPENDENCY = AtmosphereStorm
+TARGET=AtmosphereStorm
+MATCHES=1
+
+FILE=AtmosphereStorm.cs
+SHA256=24e4b3b0c82a764faf9d7f56996ec6bde4823717d5f59e54a6c88e7765316ad2
+class AtmosphereStorm : Singleton<AtmosphereStorm>, IPersistentSaveable, ISaveable
+{
+        private class ReplicateCheckWeatherMsg : MultiplayerMessage
+        {
+                [Replicate]
+                public int Seed;
+
+                [Replicate]
+                public int Iter;
+
+                public override void OnPeer()
+                {
+                        Singleton<AtmosphereStorm>.Instance.SetState(Seed, Iter);
+                        Singleton<AtmosphereStorm>.Instance.CheckWeather();
+                }
+        }
+
+        [SerializeField]
+        [Range(0f, 100f)]
+        private int _percentage = 70;
+
+        private Atmosphere.Illuminary _sunIlluminary;
+
+        private Atmosphere.Illuminary _moonIlluminary;
+
+        [SerializeField]
+        private WeatherEvent _currentWeatherEvent;
+
+        [SerializeField]
+        private List<WeatherEvent> _weatherEvents;
+
+        private DeterministicFastRandom _random = new DeterministicFastRandom();
+
+        private bool _canDoWeather = true;
+
+        private int _lastRainyDay = -1;
+
+        private int _lastDayChecked = -1;
+
+        private int _rain;
+
+        public int Percentage => _percentage;
+
+        public WeatherEvent CurrentWeatherEvent => _currentWeatherEvent;
+
+        public IList<WeatherEvent> WeatherEvents => _weatherEvents;
+
+        public int Rain => _rain;
+
+        public event WeatherEventHandler WeatherStarted;
+
+        public event EmptyEventHandler WeatherStopped;
+
+        protected virtual void OnWeatherStarted(WeatherEvent weather)
+        {
+                WeatherStarted?.Invoke(weather);
+        }
+
+        protected virtual void OnWeatherStopped()
+        {
+                WeatherStopped?.Invoke();
+        }
+
+        private void Start()
+        {
+                Shader.SetGlobalFloat("_SheetLightning", 0f);
+                Singleton<GameTime>.Instance.NewDayTick += GameTime_NewDayTick;
+                Singleton<GameTime>.Instance.HourChanged += GameTime_HourChanged;
+                for (int i = 0; i < _weatherEvents.Count; i++)
+                {
+                        _weatherEvents[i].Started += WeatherEvent_Started;
+                        _weatherEvents[i].Stopped += WeatherEvent_Stopped;
+                }
+                EventManager.AddListener<EndGameSequenceEvent>(EventManager_EndGameSequenceEvent);
+                if (Game.Mode.IsMaster())
+                {
+                        SetState(StrandedWorld.WORLD_SEED, 0);
+                }
+        }
+
+        protected override void OnDestroy()
+        {
+                if ((bool)Singleton<GameTime>.Instance)
+                {
+                        Singleton<GameTime>.Instance.NewDayTick -= GameTime_NewDayTick;
+                        Singleton<GameTime>.Instance.HourChanged -= GameTime_HourChanged;
+                }
+                for (int i = 0; i < _weatherEvents.Count; i++)
+                {
+                        _weatherEvents[i].Started -= WeatherEvent_Started;
+                        _weatherEvents[i].Stopped -= WeatherEvent_Stopped;
+                }
+                EventManager.RemoveListener<EndGameSequenceEvent>(EventManager_EndGameSequenceEvent);
+                WeatherStarted = null;
+                WeatherStopped = null;
+                base.OnDestroy();
+        }
+
+        private void SetState(int seed, int iter)
+        {
+                _random.RestoreState(seed, iter);
+        }
+
+        private void EventManager_EndGameSequenceEvent(EndGameSequenceEvent ev)
+        {
+                ClearWeatherEvent();
+                _canDoWeather = false;
+        }
+
+        private void GameTime_NewDayTick()
+        {
+                if (!Game.Mode.IsClient())
+                {
+                        ReplicatedCheckWeather();
+                }
+        }
+
+        private void GameTime_HourChanged(float hours)
+        {
+                if (!(_currentWeatherEvent != null))
+                {
+                        return;                                                                                                                                              }
+                if (_currentWeatherEvent.HasStarted)
+                {
+                        if (GameTime.GetMinutesSince(_currentWeatherEvent.StartedTime) > _currentWeatherEvent.TotalEventMinutes)
+                        {
+                                _currentWeatherEvent.ResetEvent();
+                        }
+                }
+                else if (Singleton<GameTime>.Instance.MilitaryTime > _currentWeatherEvent.StartTime + _currentWeatherEvent.TotalEventHours)
+                {
+                        ClearWeatherEvent();
+                }
+                else if (Singleton<GameTime>.Instance.MilitaryTime > _currentWeatherEvent.StartTime)
+                {
+                        float hours2 = Singleton<GameTime>.Instance.MilitaryTime - _currentWeatherEvent.StartTime;
+                        _currentWeatherEvent.StartedTime = GameTime.Now.RemoveHours(hours2);
+                        _currentWeatherEvent.ResumeEvent();
+                        CancelInvoke("PollTimeForWeatherEvent");
+                }
+        }
+
+        private void CheckWeather()
+        {
+                if (_lastDayChecked == Singleton<GameCalendar>.Instance.Day)
+                {
+                        return;
+                }
+                if (_lastRainyDay != Singleton<GameCalendar>.Instance.Day)
+                {
+                        if (_currentWeatherEvent != null)
+                        {
+                                _lastRainyDay = Singleton<GameCalendar>.Instance.Day;
+                        }
+                        else if ((float)_random.NextDouble() * 100f <= (float)_percentage)
+                        {
+                                _lastRainyDay = Singleton<GameCalendar>.Instance.Day;
+                                CreateWeatherEvent();
+                        }
+                }
+                _lastDayChecked = Singleton<GameCalendar>.Instance.Day;
+        }                                                                                                                                                    
+        private void CreateWeatherEvent()
+        {
+                List<WeatherEvent> list = new List<WeatherEvent>();
+                for (int i = 0; i < _weatherEvents.Count; i++)
+                {
+                        WeatherEvent weatherEvent = _weatherEvents[i];
+                        for (int j = 0; j < weatherEvent.Percentage / 10; j++)
+                        {
+                                list.Add(weatherEvent);
+                        }                                                                                                                                                    }
+                int index = _random.Next(0, list.Count);
+                WeatherEvent weatherEvent2 = list[index];
+                float startTime = 10f + 6f * (float)_random.NextDouble();
+                weatherEvent2.StartTime = startTime;
+                NewWeatherEvent(weatherEvent2);
+        }
+
+        private void PollTimeForWeatherEvent()
+        {
+                if (_canDoWeather && Singleton<GameTime>.Instance.MilitaryTime >= _currentWeatherEvent.StartTime)
+                {
+                        CancelInvoke("PollTimeForWeatherEvent");                                                                                                                     StartWeatherEvent();
+                }
+        }
+
+        public void StartWeatherEvent()
+        {
+                if (_currentWeatherEvent != null)
+                {
+                        _currentWeatherEvent.StartEvent();
+                        if (Mathf.Approximately(_currentWeatherEvent.Humidity, 100f))
+                        {                                                                                                                                                                    _rain++;
+                        }
+                }
+        }
+
+        private void WeatherEvent_Started(WeatherEvent weather)
+        {
+                OnWeatherStarted(weather);
+        }
+
+        private void WeatherEvent_Stopped()
+        {
+                OnWeatherStopped();
+        }
+
+        public void NewWeatherEvent(WeatherEvent weather)
+        {
+                SetWeatherEvent(weather);
+                InvokeRepeating("PollTimeForWeatherEvent", 0f, 2f);                                                                                                  }
+
+        public void SetWeatherEvent(WeatherEvent weather)
+        {
+                _currentWeatherEvent = weather;
+        }
+
+        public void ClearWeatherEvent()
+        {
+                _currentWeatherEvent = null;
+                CancelInvoke("PollTimeForWeatherEvent");                                                                                                             }
+
+        private void ReplicatedCheckWeather()
+        {
+                if (Game.Mode.IsMultiplayer())
+                {
+                        ReplicateCheckWeatherMsg replicateCheckWeatherMsg = new ReplicateCheckWeatherMsg();
+                        replicateCheckWeatherMsg.Seed = _random.GetSeed();
+                        replicateCheckWeatherMsg.Iter = _random.GetIter();
+                        replicateCheckWeatherMsg.Post();
+                }
+                CheckWeather();
+        }
+
+        public JObject Save()
+        {
+                JObject jObject = new JObject();
+                jObject.AddField("Rain", _rain);
+                JObject data = SavingUtilities.Save(_random);
+                jObject.AddField("State", data);
+                if (CurrentWeatherEvent != null)
+                {
+                        JObject data2 = CurrentWeatherEvent.Save();
+                        jObject.AddField(CurrentWeatherEvent.gameObject.name, data2);
+                }
+                return jObject;
+        }
+
+        public void Load(JObject data)
+        {
+                _rain = data.GetField("Rain").GetValue<int>();
+                JObject field = data.GetField("State");
+                if ((bool)field)
+                {
+                        SavingUtilities.Load(_random, field);
+                }
+                for (int i = 0; i < _weatherEvents.Count; i++)
+                {
+                        WeatherEvent weatherEvent = _weatherEvents[i];
+                        JObject field2 = data.GetField(weatherEvent.name);
+                        if (field2 != null)
+                        {
+                                weatherEvent.Load(field2);
+                                break;
+                        }
+                }
+        }
+}
+========================================================================
+
+============================================================================
+DEPENDENCY = WeatherEventEffectBase
+TARGET=WeatherEventEffectBase
+MATCHES=1
+
+FILE=Beam/WeatherEventEffectBase.cs
+SHA256=29eada265eb05f634a3a60fdb9a1e8fdc87585eb2d1e906797b9bc63e7a72006
+class WeatherEventEffectBase : MonoBehaviour
+{
+        private WeatherEvent _weatherEvent;
+
+        protected WeatherEvent WeatherEvent => _weatherEvent;
+
+        public abstract void UpdateEffect(float normalizedFade);
+
+        public virtual void InitializeEffect(WeatherEvent weather)
+        {
+                _weatherEvent = weather;
+        }
+
+        public virtual void Cease()
+        {
+        }
+}
+========================================================================
+
+============================================================================
+DEPENDENCY = GameCalendar
+TARGET=GameCalendar
+MATCHES=1
+
+FILE=Beam/GameCalendar.cs
+SHA256=19eb6591375503dd1224c10f1256ebc85a46f25f25797c470bfdbb5b95cab79e
+class GameCalendar : Singleton<GameCalendar>, IPersistentSaveable, ISaveable
+{
+        [SerializeField]
+        private int _year;
+
+        [SerializeField]
+        private int _month;
+
+        [SerializeField]
+        private int _day;
+
+        [SerializeField]
+        private int _daysElapsed;
+
+        [SerializeField]
+        private DayTickEvent _newDayTick;
+
+        public readonly MonthData[] MonthsData = new MonthData[12]
+        {
+                new MonthData
+                {
+                        Name = "JAN",
+                        MinTemp = 65.6f,
+                        MaxTemp = 80.1f,
+                        RelativeHumidity = 55f,
+                        OceanTemperature = 76f,
+                        HeatWaveChance = 0,
+                        UVIndex = 5
+                },
+                new MonthData
+                {
+                        Name = "FEB",
+                        MinTemp = 65.4f,
+                        MaxTemp = 80.5f,
+                        RelativeHumidity = 69.5f,
+                        OceanTemperature = 76f,
+                        HeatWaveChance = 0,
+                        UVIndex = 5
+                },
+                new MonthData
+                {
+                        Name = "MAR",
+                        MinTemp = 67.2f,
+                        MaxTemp = 81.6f,
+                        RelativeHumidity = 66f,
+                        OceanTemperature = 76f,
+                        HeatWaveChance = 0,
+                        UVIndex = 5
+                },
+                new MonthData
+                {
+                        Name = "APR",
+                        MinTemp = 68.7f,
+                        MaxTemp = 82.8f,
+                        RelativeHumidity = 63.5f,
+                        OceanTemperature = 76f,
+                        HeatWaveChance = 0,
+                        UVIndex = 6
+                },
+                new MonthData
+                {
+                        Name = "MAY",
+                        MinTemp = 70.3f,
+                        MaxTemp = 84.7f,
+                        RelativeHumidity = 61f,
+                        OceanTemperature = 78f,
+                        HeatWaveChance = 0,
+                        UVIndex = 7
+                },
+                new MonthData
+                {
+                        Name = "JUN",
+                        MinTemp = 72.2f,
+                        MaxTemp = 86.5f,
+                        RelativeHumidity = 59.5f,
+                        OceanTemperature = 79f,
+                        HeatWaveChance = 2,
+                        UVIndex = 7
+                },
+                new MonthData
+                {
+                        Name = "JUL",
+                        MinTemp = 73.5f,
+                        MaxTemp = 87.5f,
+                        RelativeHumidity = 60f,
+                        OceanTemperature = 80f,
+                        HeatWaveChance = 6,
+                        UVIndex = 8
+                },
+                new MonthData
+                {
+                        Name = "AUG",
+                        MinTemp = 74.2f,
+                        MaxTemp = 88.7f,
+                        RelativeHumidity = 59.5f,
+                        OceanTemperature = 80f,
+                        HeatWaveChance = 12,
+                        UVIndex = 8
+                },
+                new MonthData
+                {
+                        Name = "SEP",
+                        MinTemp = 73.5f,
+                        MaxTemp = 88.5f,
+                        RelativeHumidity = 60.5f,
+                        OceanTemperature = 81f,
+                        HeatWaveChance = 11,
+                        UVIndex = 8
+                },
+                new MonthData
+                {
+                        Name = "OCT",
+                        MinTemp = 72.3f,
+                        MaxTemp = 86.9f,
+                        RelativeHumidity = 61.5f,
+                        OceanTemperature = 81f,
+                        HeatWaveChance = 5,
+                        UVIndex = 7
+                },
+                new MonthData
+                {
+                        Name = "NOV",
+                        MinTemp = 70.3f,
+                        MaxTemp = 84.1f,
+                        RelativeHumidity = 65f,
+                        OceanTemperature = 79f,
+                        HeatWaveChance = 0,
+                        UVIndex = 6
+                },
+                new MonthData
+                {
+                        Name = "DEC",
+                        MinTemp = 67f,
+                        MaxTemp = 81.2f,
+                        RelativeHumidity = 69f,
+                        OceanTemperature = 77f,
+                        HeatWaveChance = 0,
+                        UVIndex = 5
+                }
+        };
+
+        public int Year => _year;
+
+        public int Month
+        {
+                get
+                {
+                        return _month;
+                }
+                set
+                {                                                                                                                                                                    _month = value;
+                        if (_month > 11)
+                        {
+                                _month = 0;
+                                _year++;
+                        }
+                }
+        }
+
+        public int Day
+        {
+                get
+                {
+                        return _day;
+                }
+                set
+                {
+                        _day = value;
+                        if (_day > DateTime.DaysInMonth(_year, Month + 1) - 1)
+                        {
+                                _day = 0;
+                                Month++;
+                        }
+                }
+        }
+
+        public int DaysElapsed => _daysElapsed;
+
+        public int DaysAlive => DaysElapsed + 1;
+
+        public DayTickEvent NewDayTick => _newDayTick;
+
+        public MonthData CurrentMonthData => MonthsData[Month];
+
+        private void Awake()
+        {
+                LiveLitHunter.Init();
+                _year = 2022;
+                FastRandom fastRandom = new FastRandom(StrandedWorld.WORLD_SEED);
+                Month = fastRandom.Next(0, 12);
+                Day = fastRandom.Next(0, DateTime.DaysInMonth(_year, Month + 1));
+                Singleton<GameTime>.Instance.DayTick += GameTime_DayTick;
+                Singleton<GameTime>.Instance.NewDayTick += GameTime_NewDayTick;
+        }
+
+        protected override void OnDestroy()
+        {
+                if (Singleton<GameTime>.Instance != null)
+                {
+                        Singleton<GameTime>.Instance.DayTick -= GameTime_DayTick;
+                        Singleton<GameTime>.Instance.NewDayTick -= GameTime_NewDayTick;
+                }
+                base.OnDestroy();
+        }
+
+        private void GameTime_DayTick()
+        {
+                Day++;
+                _daysElapsed++;
+        }
+
+        private void GameTime_NewDayTick()
+        {
+                NewDayTick?.Invoke(_daysElapsed);
+                GAccountService.Get().LocalUser.UserStats.SessionStats.DaysSurvived = DaysElapsed;
+        }
+
+        public string GetDate()
+        {
+                return $"{(Day + 1).ToString().PadLeft(2, '0')}-{CurrentMonthData.Name}";
+        }
+
+        public JObject Save()
+        {
+                JObject jObject = new JObject();
+                jObject.AddField("Year", _year);
+                jObject.AddField("Month", Month);
+                jObject.AddField("Day", Day);
+                jObject.AddField("DaysElapsed", _daysElapsed);
+                JObject jObject2 = new JObject();
+                for (int i = 0; i < MonthsData.Length; i++)
+                {
+                        MonthData monthData = MonthsData[i];
+                        JObject jObject3 = new JObject();
+                        jObject3.AddField("HeatWaveDays", monthData.HeatWaveDays);
+                        jObject2.AddField(monthData.Name, jObject3);
+                }
+                jObject.AddField("MonthsData", jObject2);
+                return jObject;
+        }
+
+        public void Load(JObject data)
+        {
+                JObject field = data.GetField("Year");
+                _year = field.GetValue<int>();
+                int value = data.GetField("Month").GetValue<int>();
+                Month = value;
+                int value2 = data.GetField("Day").GetValue<int>();
+                Day = value2;
+                int value3 = data.GetField("DaysElapsed").GetValue<int>();
+                _daysElapsed = value3;
+                JObject field2 = data.GetField("MonthsData");
+                if (field2 != null)
+                {
+                        for (int i = 0; i < MonthsData.Length; i++)
+                        {
+                                MonthData monthData = MonthsData[i];
+                                int value4 = field2.GetField(monthData.Name).GetField("HeatWaveDays").GetValue<int>();
+                                monthData.HeatWaveDays = value4;
+                        }
+                }
+        }
+}
+========================================================================
+
+============================================================================
+DEPENDENCY = QUERY_MODE
+TARGET=QUERY_MODE
+MATCHES=1
+
+FILE=Ceto/QUERY_MODE.cs
+SHA256=5af7c707ba22f2224e7e48464f8c7b622104c973fbf555ac4c4073fa9fd9de04
+enum QUERY_MODE
+{
+        POSITION,
+        DISPLACEMENT,
+        CLIP_TEST
+}
+========================================================================
+
+============================================================================
+DEPENDENCY = QueryableOverlayResult
+TARGET=QueryableOverlayResult
+MATCHES=1
+
+FILE=Ceto/QueryableOverlayResult.cs
+SHA256=746b9dc30539e80a9d429f77da7d8895e75033771cca29a71fc7e76231fa15b0
+struct QueryableOverlayResult
+{
+        public WaveOverlay overlay;
+
+        public float u;
+
+        public float v;
+}
+========================================================================
+
+============================================================================
+OCEAN QUERYWAVES METHOD
+QUERYWAVES_DECLARATIONS = 16
+
+--- QUERYWAVES METHOD 1 ---
+QueryWaves(x - num, z);
+                float num3 = QueryWaves(x, z - num);
+                float num4 = QueryWaves(x + num, z);
+                float num5 = QueryWaves(x, z + num);
+                float num6 = num2 - num4;
+                float num7 = num3 - num5;
+                return new Vector3(num6, Mathf.Sqrt(1f - num6 * num6 - num7 * num7), num7);
+        }
+
+        public float QueryWaves(float x, float z)
+        {
+                m_query.result.Clear();
+                m_query.posX = x;
+                m_query.posZ = z;
+                if (enabled)
+                {
+                        if (Spectrum != null)
+                        {
+                                Spectrum.QueryWaves(m_query);
+                        }
+                        if (OverlayManager != null)
+                        {
+                                OverlayManager.QueryWaves(m_query);
+                        }
+                }
+                return m_query.result.height + level;                                                                                                                }
+
+--- QUERYWAVES METHOD 2 ---
+QueryWaves(x, z - num);
+                float num4 = QueryWaves(x + num, z);
+                float num5 = QueryWaves(x, z + num);
+                float num6 = num2 - num4;
+                float num7 = num3 - num5;
+                return new Vector3(num6, Mathf.Sqrt(1f - num6 * num6 - num7 * num7), num7);
+        }
+
+        public float QueryWaves(float x, float z)
+        {
+                m_query.result.Clear();
+                m_query.posX = x;
+                m_query.posZ = z;
+                if (enabled)
+                {
+                        if (Spectrum != null)
+                        {
+                                Spectrum.QueryWaves(m_query);
+                        }
+                        if (OverlayManager != null)
+                        {
+                                OverlayManager.QueryWaves(m_query);
+                        }
+                }
+                return m_query.result.height + level;
+        }
+
+--- QUERYWAVES METHOD 3 ---
+QueryWaves(x + num, z);
+                float num5 = QueryWaves(x, z + num);
+                float num6 = num2 - num4;
+                float num7 = num3 - num5;
+                return new Vector3(num6, Mathf.Sqrt(1f - num6 * num6 - num7 * num7), num7);
+        }
+
+        public float QueryWaves(float x, float z)
+        {
+                m_query.result.Clear();
+                m_query.posX = x;
+                m_query.posZ = z;
+                if (enabled)
+                {
+                        if (Spectrum != null)
+                        {
+                                Spectrum.QueryWaves(m_query);
+                        }
+                        if (OverlayManager != null)
+                        {
+                                OverlayManager.QueryWaves(m_query);
+                        }
+                }
+                return m_query.result.height + level;
+        }
+
+--- QUERYWAVES METHOD 4 ---
+QueryWaves(x, z + num);
+                float num6 = num2 - num4;
+                float num7 = num3 - num5;
+                return new Vector3(num6, Mathf.Sqrt(1f - num6 * num6 - num7 * num7), num7);
+        }
+
+        public float QueryWaves(float x, float z)
+        {
+                m_query.result.Clear();
+                m_query.posX = x;
+                m_query.posZ = z;
+                if (enabled)
+                {
+                        if (Spectrum != null)
+                        {
+                                Spectrum.QueryWaves(m_query);
+                        }
+                        if (OverlayManager != null)
+                        {
+                                OverlayManager.QueryWaves(m_query);
+                        }
+                }
+                return m_query.result.height + level;
+        }
+
+--- QUERYWAVES METHOD 5 ---
+QueryWaves(float x, float z)
+        {
+                m_query.result.Clear();
+                m_query.posX = x;
+                m_query.posZ = z;
+                if (enabled)
+                {
+                        if (Spectrum != null)
+                        {
+                                Spectrum.QueryWaves(m_query);
+                        }
+                        if (OverlayManager != null)
+                        {
+                                OverlayManager.QueryWaves(m_query);
+                        }
+                }
+                return m_query.result.height + level;
+        }
+
+--- QUERYWAVES METHOD 6 ---
+QueryWaves(m_query);
+                        }
+                        if (OverlayManager != null)
+                        {
+                                OverlayManager.QueryWaves(m_query);
+                        }
+
+--- QUERYWAVES METHOD 7 ---
+QueryWaves(m_query);
+                        }
+                }
+                return m_query.result.height + level;
+        }
+
+        public float QueryWaves(float x, float z, out bool isClipped)
+        {
+                m_query.result.Clear();
+                m_query.posX = x;
+                m_query.posZ = z;
+                if (enabled)
+                {
+                        if (Spectrum != null)
+                        {
+                                Spectrum.QueryWaves(m_query);
+                        }
+                        if (OverlayManager != null)
+                        {
+                                OverlayManager.QueryWaves(m_query);
+                        }
+                }
+                isClipped = m_query.result.isClipped;
+                return m_query.result.height + level;
+        }
+
+--- QUERYWAVES METHOD 8 ---
+QueryWaves(float x, float z, out bool isClipped)
+        {
+                m_query.result.Clear();
+                m_query.posX = x;
+                m_query.posZ = z;
+                if (enabled)
+                {
+                        if (Spectrum != null)
+                        {
+                                Spectrum.QueryWaves(m_query);
+                        }
+                        if (OverlayManager != null)
+                        {
+                                OverlayManager.QueryWaves(m_query);
+                        }
+                }
+                isClipped = m_query.result.isClipped;
+                return m_query.result.height + level;
+        }
+
+--- QUERYWAVES METHOD 9 ---
+QueryWaves(m_query);
+                        }
+                        if (OverlayManager != null)
+                        {
+                                OverlayManager.QueryWaves(m_query);
+                        }
+
+--- QUERYWAVES METHOD 10 ---
+QueryWaves(m_query);
+                        }
+                }
+                isClipped = m_query.result.isClipped;
+                return m_query.result.height + level;
+        }
+
+        public void QueryWaves(WaveQuery query)
+        {
+                query.result.Clear();
+                if (enabled)
+                {
+                        if (Spectrum != null)
+                        {
+                                Spectrum.QueryWaves(query);
+                        }
+                        if (OverlayManager != null)
+                        {
+                                OverlayManager.QueryWaves(query);
+                        }
+                }
+                query.result.height += level;
+        }
+
+--- QUERYWAVES METHOD 11 ---
+QueryWaves(WaveQuery query)                                                                                                                                          {                                                                                                                                                                    query.result.Clear();
+                if (enabled)
+                {
+                        if (Spectrum != null)
+                        {
+                                Spectrum.QueryWaves(query);
+                        }
+                        if (OverlayManager != null)
+                        {
+                                OverlayManager.QueryWaves(query);
+                        }
+                }
+                query.result.height += level;
+        }
+
+--- QUERYWAVES METHOD 12 ---
+QueryWaves(query);
+                        }
+                        if (OverlayManager != null)
+                        {
+                                OverlayManager.QueryWaves(query);
+                        }
+
+--- QUERYWAVES METHOD 13 ---
+QueryWaves(query);
+                        }
+                }
+                query.result.height += level;
+        }
+
+        public void QueryWaves(IEnumerable<WaveQuery> querys)
+        {
+                foreach (WaveQuery query in querys)
+                {
+                        query.result.Clear();
+                        if (enabled)
+                        {
+                                if (Spectrum != null)
+                                {
+                                        Spectrum.QueryWaves(query);
+                                }
+                                if (OverlayManager != null)
+                                {
+                                        OverlayManager.QueryWaves(query);
+                                }
+                        }
+                        query.result.height += level;
+                }
+        }
+
+--- QUERYWAVES METHOD 14 ---
+QueryWaves(IEnumerable<WaveQuery> querys)
+        {
+                foreach (WaveQuery query in querys)
+                {
+                        query.result.Clear();
+                        if (enabled)
+                        {
+                                if (Spectrum != null)
+                                {
+                                        Spectrum.QueryWaves(query);
+                                }
+                                if (OverlayManager != null)
+                                {
+                                        OverlayManager.QueryWaves(query);
+                                }
+                        }
+                        query.result.height += level;
+                }
+        }
+
+--- QUERYWAVES METHOD 15 ---
+QueryWaves(query);
+                                }
+                                if (OverlayManager != null)
+                                {
+                                        OverlayManager.QueryWaves(query);
+                                }
+
+--- QUERYWAVES METHOD 16 ---
+QueryWaves(query);
+                                }
+                        }
+                        query.result.height += level;
+                }
+        }
+
+        public void QueryWavesWithAsyncTask(WaveQueryTask task)
+        {
+                if (task != null && m_scheduler != null && (!task.IsScheduled || task.Done) && enabled)
+                {
+                        task.Reset(Spectrum, PositionOffset, level);
+                        if (task.SupportsOverlays)
+                        {
+                                task.OverlaySampler = OverlayManager;
+                        }
+                        else
+                        {
+                                task.OverlaySampler = null;
+                        }
+                        task.IsScheduled = true;
+                        m_scheduler.Run(task);
+                }
+        }
+
+============================================================================
+QUERYWAVES CALL-SITE CONTEXTS (MAX 8)
+354:            }
+355:    }
+356:
+357:    public void CheckIfInWater()
+358:    {
+359:            float num = Ceto.Ocean.Instance.QueryWaves(transform.position.x, transform.position.z) + 0.1f;
+360:            _isInWater = num >= transform.position.y;
+361:    }
+362: }
+
+FILE=Beam/BuoyancyManager.cs
+SHA256=6ad63b4ffb40735ace4443ab7773d6a59182d6651332f5d8097bd88318b2cfe3
+54:     }
+55:
+56:     private void DoQueries()
+57:     {
+58:             foreach (IQueryWaves query in _queries)
+----------------------------------------
+61:                     {
+62:                             continue;
+63:                     }
+64:                     foreach (WaveQuery waveQuery in query.WaveQueries)
+65:                     {
+66:                             Ceto.Ocean.Instance.QueryWaves(waveQuery);
+67:                     }
+68:             }
+69:             _queriesDoneThisFrame = true;
+70:     }
+71:
+72:     private void Poll_InvokeRepeating()
+73:     {
+74:             foreach (IQueryWaves query in _queries)
+75:             {
+76:                     if (!query.Active)
+77:                     {
+----------------------------------------
+157:    {
+158:            if (Ceto.Ocean.Instance == null || t == null)
+159:            {                                                                                                                                            160:                    return false;
+161:            }
+162:            return t.position.y < Ceto.Ocean.Instance.QueryWaves(t.position.x, t.position.z);
+163:    }
+164:
+165:    public static bool IsVisible(Bounds bounds)
+166:    {
+167:            for (int i = 0; i < _AllCameras.Count; i++)
+168:            {
+169:                    IGameCamera gameCamera = _AllCameras[i];
+170:                    BeamGeometryUtility.CalculateFrustumPlanes(_planes, gameCamera.Camera.projectionMatrix * gameCamera.Camera.worldToCameraMatrix);
+171:                    if (GeometryUtility.TestPlanesAABB(_planes, bounds))
+172:                    {
+173:                            return true;
+----------------------------------------
+1642:           touchingWater = transform.position.y - _playerControllerHeight * 0.5f < _oceanHeight;
+1643:   }
+1644:
+1645:   private void CheckOceanHeight()
+1646:   {
+1647:           _oceanHeight = Ceto.Ocean.Instance.QueryWaves(transform.position.x, transform.position.z) + _playerFloatOffset;
+1648:           _oceanHeight += Mathf.Cos(Time.time * 2f) * 0.1f;
+1649:   }
+1650:
+1651:   private bool CheckCollisionUp()
+1652:   {
+1653:           return Physics.SphereCast(new Ray(PlayerPosition, transform.up), _characterController.radius, _ccRayDistance - _characterController.radius, clipMask.value, QueryTriggerInteraction.Ignore);
+1654:   }
+1655:
+1656:   private bool CheckCollisionDown()
+1657:   {
+1658:           groundedAnimal = false;
+----------------------------------------
+10:
+11:     public override bool Check(Placement placement, Connector connector)
+12:     {
+13:             if (!AllowedUnderwater)
+14:             {
+15:                     float num = Ceto.Ocean.Instance.QueryWaves(placement.Position.x, placement.Position.z);
+16:                     return placement.Position.y > num;
+17:             }
+18:             return base.Check(placement, connector);
+19:     }
+20: }
+
+FILE=Beam.Crafting/PlacementModifier_SnapToWater.cs
+SHA256=4c51b5397e4088624c085b1d67df828ec783516b2d73d5e13fbef2b2979e96a7
+15:     public override Placement Modify(Placement placement, BeamRay ray)
+16:     {
+17:             if (Physics.Raycast(new Ray(placement.Position + Vector3.up * 0.1f, Vector3.down), out var hitInfo, float.PositiveInfinity, 1 << Layers.TERRAIN) && hitInfo.point.y > 0f - _depth)
+----------------------------------------
+22:     }
+23:
+24:     private Placement SnapToWater(Placement placement)
+25:     {
+26:             Vector3 position = placement.Position;
+27:             position.y = Ceto.Ocean.Instance.QueryWaves(position.x, position.z) + _offset;
+28:             float z = Mathf.Cos(Time.time * (MathF.PI * 2f)) * 2f;
+29:             float x = Mathf.Sin(Time.time * (MathF.PI * 2f)) * 2f;
+30:             placement.Position = position;
+31:             placement.Rotation *= Quaternion.Euler(new Vector3(x, 0f, z));
+32:             return placement;
+33:     }
+34: }
+
+FILE=Beam.PostEffects/UnderwaterEffectController.cs
+SHA256=ec543bef5a06d3258ab467a1afcb6f8225f1729595007cf610a76d77b6f29e9f
+96:     private bool UnderWaterIsVisible(Camera cam)
+----------------------------------------
+103:            if (disableOnClip)
+104:            {
+105:                    _query.posX = position.x;
+106:                    _query.posZ = position.z;
+107:                    _query.mode = QUERY_MODE.CLIP_TEST;
+108:                    Ceto.Ocean.Instance.QueryWaves(_query);
+109:                    if (_query.result.isClipped)
+110:                    {
+111:                            return false;
+112:                    }
+113:            }
+114:            float num = Ceto.Ocean.Instance.FindMaxDisplacement(inculdeOverlays: true) + Ceto.Ocean.Instance.level;
+115:            if (position.y < num)
+116:            {
+117:                    return true;
+118:            }
+119:            Matrix4x4 inverse = (cam.projectionMatrix * cam.worldToCameraMatrix).inverse;
+----------------------------------------
+111:            float num = transform.position.y;
+112:            Vector3 position = transform.position;
+113:            Vector3 forward = transform.forward;
+114:            if (mustBeBelowWater)
+115:            {
+116:                    num = Ocean.Instance.QueryWaves(position.x, position.z);
+117:            }
+118:            if (num < position.y || (forward.x == 0f && forward.z == 0f))
+119:            {
+120:                    m_lastTime = Time.time;
+121:                    return;
+122:            }
+123:            float num2 = Time.time - m_lastTime;
+124:            forward = forward.normalized;
+125:            position.y = 0f;
+126:            Vector3 vector = forward * momentum;
+127:            m_remainingTime += num2;
+----------------------------------------
+CALLSITE_CONTEXTS_SHOWN = 8
+REPORT_MODIFIED=NO
+SOURCE_MODIFIED=NO
+IMPLEMENTATION_STARTED=NO
+~ $
