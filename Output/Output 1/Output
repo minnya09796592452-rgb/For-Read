@@ -1,0 +1,373 @@
+ROOT="$HOME/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER"
+~ $
+~ $ echo "=== 1. QUEUE RETRIEVAL PROBE ==="
+=== 1. QUEUE RETRIEVAL PROBE ===
+~ $ sha256sum "$ROOT/tests/nyamist_queue_retrieval_probe.cpp"
+170aa9d8fd3bfaeabd401e2ba038f9f962d3c94a3955aacc0d878e60963e93ad  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_queue_retrieval_probe.cpp
+~ $ sed -n '1,260p' "$ROOT/tests/nyamist_queue_retrieval_probe.cpp"
+#include <vulkan/vulkan.h>
+#include <cstdio>
+
+int main() {
+    VkInstance instance = VK_NULL_HANDLE;
+    VkDevice device = VK_NULL_HANDLE;
+    VkResult result;
+
+    VkApplicationInfo app{};
+    app.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+    app.pApplicationName = "NYAMIST Queue Retrieval Probe";
+    app.apiVersion = VK_API_VERSION_1_0;
+
+    VkInstanceCreateInfo ici{};
+    ici.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+    ici.pApplicationInfo = &app;
+
+    result = vkCreateInstance(&ici, nullptr, &instance);
+    if (result != VK_SUCCESS) {
+        std::printf("[FAIL] vkCreateInstance: %d\n", result);
+        return 1;
+    }
+    std::printf("[PASS] Vulkan instance created.\n");
+
+    uint32_t gpu_count = 0;
+    result = vkEnumeratePhysicalDevices(instance, &gpu_count, nullptr);
+    if (result != VK_SUCCESS || gpu_count == 0) {
+        std::printf("[FAIL] Physical device enumeration: %d count=%u\n",
+                    result, gpu_count);
+        vkDestroyInstance(instance, nullptr);
+        return 2;
+    }
+
+    VkPhysicalDevice gpu = VK_NULL_HANDLE;
+    result = vkEnumeratePhysicalDevices(instance, &gpu_count, &gpu);
+    if (result != VK_SUCCESS) {
+        std::printf("[FAIL] Physical device retrieval: %d\n", result);
+        vkDestroyInstance(instance, nullptr);
+        return 3;
+    }
+
+    uint32_t family_count = 0;
+    vkGetPhysicalDeviceQueueFamilyProperties(gpu, &family_count, nullptr);
+    if (family_count == 0) {
+        std::printf("[FAIL] No queue families.\n");
+        vkDestroyInstance(instance, nullptr);
+        return 4;
+    }
+
+    VkQueueFamilyProperties families[16]{};
+    if (family_count > 16) {
+        std::printf("[FAIL] Unexpected queue family count: %u\n", family_count);
+        vkDestroyInstance(instance, nullptr);
+        return 5;
+    }
+
+    vkGetPhysicalDeviceQueueFamilyProperties(
+        gpu, &family_count, families);
+
+    const uint32_t family = 0;
+    const VkQueueFlags required =
+        VK_QUEUE_GRAPHICS_BIT |
+        VK_QUEUE_COMPUTE_BIT |
+        VK_QUEUE_TRANSFER_BIT;
+
+    std::printf("Queue family count: %u\n", family_count);
+    std::printf("Family 0 flags: 0x%08x queueCount: %u\n",
+                families[family].queueFlags,
+                families[family].queueCount);
+
+    if ((families[family].queueFlags & required) != required ||
+        families[family].queueCount < 2) {
+        std::printf("[FAIL] Family 0 does not expose two required queues.\n");
+        vkDestroyInstance(instance, nullptr);
+        return 6;
+    }
+    std::printf("[PASS] Family 0 exposes at least two required queues.\n");
+
+    const float priorities[2] = {1.0f, 1.0f};
+
+    VkDeviceQueueCreateInfo qci{};
+    qci.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+    qci.queueFamilyIndex = family;
+    qci.queueCount = 2;
+    qci.pQueuePriorities = priorities;
+
+    VkDeviceCreateInfo dci{};
+    dci.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+    dci.queueCreateInfoCount = 1;
+    dci.pQueueCreateInfos = &qci;
+
+    result = vkCreateDevice(gpu, &dci, nullptr, &device);
+    if (result != VK_SUCCESS) {
+        std::printf("[FAIL] vkCreateDevice queueCount=2: %d\n", result);
+        vkDestroyInstance(instance, nullptr);
+        return 7;
+    }
+    std::printf("[PASS] Device created with queueCount=2.\n");
+
+    VkQueue queue0 = VK_NULL_HANDLE;
+    VkQueue queue1 = VK_NULL_HANDLE;
+
+    vkGetDeviceQueue(device, family, 0, &queue0);
+    vkGetDeviceQueue(device, family, 1, &queue1);
+
+    const bool valid0 = queue0 != VK_NULL_HANDLE;
+    const bool valid1 = queue1 != VK_NULL_HANDLE;
+    const bool distinct = valid0 && valid1 && queue0 != queue1;
+
+    std::printf("Queue 0 handle: %p\n", (void*)queue0);
+    std::printf("Queue 1 handle: %p\n", (void*)queue1);
+
+    if (!valid0 || !valid1) {
+        std::printf("[FAIL] One or both queue handles are null.\n");
+        vkDestroyDevice(device, nullptr);
+        vkDestroyInstance(instance, nullptr);
+        return 8;
+    }
+    std::printf("[PASS] Queue index 0 retrieved.\n");
+    std::printf("[PASS] Queue index 1 retrieved.\n");
+
+    if (!distinct) {
+        std::printf("[FAIL] Queue handles are not distinct.\n");
+        vkDestroyDevice(device, nullptr);
+        vkDestroyInstance(instance, nullptr);
+        return 9;
+    }
+
+    std::printf("[PASS] Queue handles are distinct.\n");
+
+    vkDestroyDevice(device, nullptr);
+    vkDestroyInstance(instance, nullptr);
+
+    std::printf("NYAMIST_QUEUE_RETRIEVAL_PROBE_PASS\n");
+    return 0;
+}
+~ $
+~ $ echo
+
+~ $ echo "=== 2. QUEUE FAMILY PROBE ==="
+=== 2. QUEUE FAMILY PROBE ===
+~ $ sha256sum "$ROOT/results/QUEUE_FAMILY_RUNTIME_PROBE/nyamist_queue_family_probe.cpp"
+1a8aa7387b8ea40ba095c5a8f9184abe6a789424d6196d9e41d966f219a2e58e  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/results/QUEUE_FAMILY_RUNTIME_PROBE/nyamist_queue_family_probe.cpp
+~ $ sed -n '1,260p' "$ROOT/results/QUEUE_FAMILY_RUNTIME_PROBE/nyamist_queue_family_probe.cpp"
+#include <cstdint>
+#include <cstdio>
+#include <vector>
+#include <dlfcn.h>
+
+using VkFlags = uint32_t;
+using VkBool32 = uint32_t;
+using VkResult = int32_t;
+using VkInstance = void*;
+using VkPhysicalDevice = void*;
+
+constexpr VkResult VK_SUCCESS = 0;
+constexpr uint32_t VK_STRUCTURE_TYPE_APPLICATION_INFO = 0;
+constexpr uint32_t VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO = 1;
+
+constexpr VkFlags VK_QUEUE_GRAPHICS_BIT = 0x1;
+constexpr VkFlags VK_QUEUE_COMPUTE_BIT  = 0x2;
+constexpr VkFlags VK_QUEUE_TRANSFER_BIT = 0x4;
+constexpr VkFlags VK_QUEUE_SPARSE_BINDING_BIT = 0x8;
+constexpr VkFlags VK_QUEUE_PROTECTED_BIT = 0x10;
+
+struct VkApplicationInfo {
+    uint32_t sType;
+    const void* pNext;
+    const char* pApplicationName;
+    uint32_t applicationVersion;
+    const char* pEngineName;
+    uint32_t engineVersion;
+    uint32_t apiVersion;
+};
+
+struct VkInstanceCreateInfo {
+    uint32_t sType;
+    const void* pNext;
+    VkFlags flags;
+    const VkApplicationInfo* pApplicationInfo;
+    uint32_t enabledLayerCount;
+    const char* const* ppEnabledLayerNames;
+    uint32_t enabledExtensionCount;
+    const char* const* ppEnabledExtensionNames;
+};
+
+struct VkExtent3D {
+    uint32_t width;
+    uint32_t height;
+    uint32_t depth;
+};
+
+struct VkQueueFamilyProperties {
+    VkFlags queueFlags;
+    uint32_t queueCount;
+    uint32_t timestampValidBits;
+    VkExtent3D minImageTransferGranularity;
+};
+
+using PFN_CreateInstance =
+    VkResult (*)(const VkInstanceCreateInfo*, const void*, VkInstance*);
+
+using PFN_DestroyInstance =
+    void (*)(VkInstance, const void*);
+
+using PFN_EnumeratePhysicalDevices =
+    VkResult (*)(VkInstance, uint32_t*, VkPhysicalDevice*);
+
+using PFN_GetQueueFamilyProperties =
+    void (*)(VkPhysicalDevice, uint32_t*, VkQueueFamilyProperties*);
+
+static void print_flags(VkFlags flags) {
+    bool first = true;
+    auto show = [&](const char* name) {
+        std::printf("%s%s", first ? "" : " | ", name);
+        first = false;
+    };
+
+    if (flags & VK_QUEUE_GRAPHICS_BIT) show("GRAPHICS");
+    if (flags & VK_QUEUE_COMPUTE_BIT) show("COMPUTE");
+    if (flags & VK_QUEUE_TRANSFER_BIT) show("TRANSFER");
+    if (flags & VK_QUEUE_SPARSE_BINDING_BIT) show("SPARSE_BINDING");
+    if (flags & VK_QUEUE_PROTECTED_BIT) show("PROTECTED");
+
+    if (first) std::printf("NONE");
+}
+
+int main() {
+    std::printf("=== NYAMIST QUEUE FAMILY RUNTIME PROBE ===\n");
+
+    void* lib = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
+    if (!lib) {
+        std::printf("[FAIL] Cannot load libvulkan.so: %s\n", dlerror());
+        return 1;
+    }
+
+    auto create = reinterpret_cast<PFN_CreateInstance>(
+        dlsym(lib, "vkCreateInstance"));
+
+    auto get_proc = reinterpret_cast<void* (*)(VkInstance, const char*)>(
+        dlsym(lib, "vkGetInstanceProcAddr"));
+
+    if (!create || !get_proc) {
+        std::printf("[FAIL] Vulkan entrypoint missing\n");
+        dlclose(lib);
+        return 2;
+    }
+
+    VkApplicationInfo app{};
+    app.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+    app.pApplicationName = "NYAMIST_QUEUE_AUDIT";
+    app.applicationVersion = 1;
+    app.pEngineName = "NYAMIST";
+    app.engineVersion = 1;
+    app.apiVersion = (1u << 22);
+
+    VkInstanceCreateInfo info{};
+    info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+    info.pApplicationInfo = &app;
+
+    VkInstance instance = nullptr;
+    VkResult result = create(&info, nullptr, &instance);
+
+    if (result != VK_SUCCESS || !instance) {
+        std::printf("[FAIL] vkCreateInstance result=%d\n", result);
+        dlclose(lib);
+        return 3;
+    }
+
+    auto destroy = reinterpret_cast<PFN_DestroyInstance>(
+        get_proc(instance, "vkDestroyInstance"));
+
+    auto enumerate = reinterpret_cast<PFN_EnumeratePhysicalDevices>(
+        get_proc(instance, "vkEnumeratePhysicalDevices"));
+
+    auto get_queues = reinterpret_cast<PFN_GetQueueFamilyProperties>(
+        get_proc(instance, "vkGetPhysicalDeviceQueueFamilyProperties"));
+
+    if (!destroy || !enumerate || !get_queues) {
+        std::printf("[FAIL] Instance function resolution failed\n");
+        if (destroy) destroy(instance, nullptr);
+        dlclose(lib);
+        return 4;
+    }
+
+    uint32_t gpu_count = 0;
+    result = enumerate(instance, &gpu_count, nullptr);
+
+    if (result != VK_SUCCESS || gpu_count == 0) {
+        std::printf("[FAIL] No physical GPU found, result=%d\n", result);
+        destroy(instance, nullptr);
+        dlclose(lib);
+        return 5;
+    }
+
+    std::vector<VkPhysicalDevice> gpus(gpu_count);
+    result = enumerate(instance, &gpu_count, gpus.data());
+
+    if (result != VK_SUCCESS) {
+        std::printf("[FAIL] GPU enumeration result=%d\n", result);
+        destroy(instance, nullptr);
+        dlclose(lib);
+        return 6;
+    }
+
+    std::printf("Physical GPU count: %u\n", gpu_count);
+    std::printf("Selected GPU index: 0 (same first-device policy)\n");
+
+    uint32_t count = 0;
+    get_queues(gpus[0], &count, nullptr);
+
+    if (count == 0) {
+        std::printf("[FAIL] Queue family count is zero\n");
+        destroy(instance, nullptr);
+        dlclose(lib);
+        return 7;
+    }
+
+    std::vector<VkQueueFamilyProperties> props(count);
+    get_queues(gpus[0], &count, props.data());
+
+    bool has_graphics_compute = false;
+    bool has_compute_only = false;
+    bool has_transfer_only = false;
+
+    std::printf("\nQueue family count: %u\n", count);
+
+    for (uint32_t i = 0; i < count; ++i) {
+        const VkFlags flags = props[i].queueFlags;
+
+        const bool graphics = (flags & VK_QUEUE_GRAPHICS_BIT) != 0;
+        const bool compute = (flags & VK_QUEUE_COMPUTE_BIT) != 0;
+        const bool transfer = (flags & VK_QUEUE_TRANSFER_BIT) != 0;
+
+        has_graphics_compute |= graphics && compute;
+        has_compute_only |= compute && !graphics;
+        has_transfer_only |= transfer && !graphics && !compute;
+
+        std::printf("\n[FAMILY %u]\n", i);
+        std::printf("queueFlags: 0x%08x [", flags);
+        print_flags(flags);
+        std::printf("]\n");
+        std::printf("queueCount: %u\n", props[i].queueCount);
+        std::printf("timestampValidBits: %u\n",
+                    props[i].timestampValidBits);
+
+        std::printf("graphics: %s\n", graphics ? "YES" : "NO");
+        std::printf("compute:  %s\n", compute ? "YES" : "NO");
+        std::printf("transfer: %s\n", transfer ? "YES" : "NO");
+    }
+
+    std::printf("\n=== SUMMARY ===\n");
+    std::printf("Graphics+Compute family: %s\n",
+                has_graphics_compute ? "YES" : "NO");
+    std::printf("Compute without Graphics: %s\n",
+                has_compute_only ? "YES" : "NO");
+    std::printf("Transfer without Graphics/Compute: %s\n",
+                has_transfer_only ? "YES" : "NO");
+
+    std::printf("\n[PASS] READ-ONLY QUEUE ENUMERATION COMPLETE\n");
+
+    destroy(instance, nullptr);
+    dlclose(lib);
+    return 0;
+}
+~ $
