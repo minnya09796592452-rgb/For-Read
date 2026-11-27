@@ -1,0 +1,288 @@
+                                                                                                              ~ $ SRC="/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts"
+~ $
+~ $ FILES=(
+> "Beam/SlotStorage.cs"
+> "Beam.Crafting/Crafter.cs"
+> "Beam/Statistics.cs"
+> "Atmosphere.cs"
+> "Beam/Character.cs"                                                                                                                                        > "Beam/IQueryWaves.cs"                                                                                                                                      > )                                                                                                                                                          ~ $
+~ $ echo "=== NYAMIST CSHARP METHOD STRUCTURE SCAN ==="                                                                                                      === NYAMIST CSHARP METHOD STRUCTURE SCAN ===
+~ $                                                                                                                                                          ~ $ for FILE in "${FILES[@]}"; do
+>     PATH_TO_FILE="$SRC/$FILE"                                                                                                                              >
+>     echo                                                                                                                                                   >     echo "================================================"
+>     echo "FILE: $FILE"                                                                                                                                     >     echo "================================================"
+>                                                                                                                                                            >     if [ ! -f "$PATH_TO_FILE" ]; then
+>         echo "[MISSING]"
+>         continue                                                                                                                                           >     fi
+>
+>     wc -l "$PATH_TO_FILE"                                                                                                                                  >
+>     echo "--- METHOD / PROPERTY / EVENT CANDIDATES ---"                                                                                                    >
+>     grep -nE \                                                                                                                                             >       '^[[:space:]]*(public|protected|internal|private)[[:space:]].*(\(|\{|=>)' \
+>       "$PATH_TO_FILE" | head -100                                                                                                                          >                                                                                                                                                            >     echo "--- INTERFACE / INHERITANCE / UNITY REFERENCES ---"                                                                                              >
+>     grep -nE \                                                                                                                                             >       ':[[:space:]]|MonoBehaviour|ISaveable|IQueryWaves|Ceto|UnityEngine|IEnumerator' \
+>       "$PATH_TO_FILE" | head -60
+> done                                                                                                                                                       
+================================================
+FILE: Beam/SlotStorage.cs
+================================================
+708 /storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam/SlotStorage.cs                                            --- METHOD / PROPERTY / EVENT CANDIDATES ---
+39:             public override void Write(UdpPacket packet)                                                                                                 45:             public override void Read(UdpPacket packet)
+51:             public override void OnPeer()                                                                                                                73:             public override string ToString()                                                                                                            137:    public int SlotCount => _slotCount;                                                                                                                  139:    public string Name { get; set; } = "Storage";                                                                                                        141:    public bool IsOpened => _openPlayerId != -1;                                                                                                         143:    public LoadState LoadState => _loadState;
+145:    public bool Modified => _modified;                                                                                                                   157:    public IEnumerable<StorageSlot<IPickupable>> GetSlots(IComparer<StorageSlot<IPickupable>> comparer = null)
+173:    public IEnumerable<IPickupable> GetStored()                                                                                                          184:    protected virtual void OnSelectionChanged(IPickupable pickupable)                                                                                    189:    protected virtual void OnPushed(IPickupable pickupable, bool success)                                                                                194:    protected virtual void OnPopped(IPickupable pickupable)                                                                                              199:    protected virtual void OnOpened()                                                                                                                    204:    protected virtual void OnClosed()
+209:    public void Initialize()                                                                                                                             223:    public void ClearEventSubscribers()
+232:    public void ReserveFor(int playerId)                                                                                                                 237:    public void Open(int playerId)
+243:    public void Close()
+249:    public void OnDisconnect(PlayerDisconnectedEvent @event)                                                                                             257:    public bool CanPush(IPickupable pickupable, bool notification = true)
+262:    private bool CanPush(IPickupable pickupable, bool force, bool notification)
+287:    public bool Has(IPickupable pickupable)
+303:    public void Pop(IPickupable pickupable)
+320:    public void PopNext(IPickupable pickupable)                                                                                                          343:    public bool Push(IPickupable pickupable)
+348:    private bool Push(IPickupable pickupable, bool force)
+372:    public void Select(IPickupable pickupable)                                                                                                           378:    public void Select(int index)
+395:    private T Get<T>(Func<IPickupable, bool> predicate) where T : class, IPickupable
+407:    public T Get<T>() where T : class, IPickupable
+412:    public T Get<T>(CraftingType craftingType) where T : class, IPickupable
+417:    public T Get<T>(MiniGuid referenceId) where T : class, IPickupable
+422:    public StorageSlot<IPickupable> FindSlot(CraftingType type)
+427:    public StorageSlot<IPickupable> FindSlot(InteractiveType iType, AttributeType mType)
+444:    public StorageSlot<IPickupable> FindSlot(IPickupable pickupable)                                                                                     457:    public StorageSlot<IPickupable> GetSlot(InteractiveType interactiveType, AttributeType attributeType, bool assign = true)
+486:    public StorageSlot<IPickupable> GetSlot(CraftingType type, bool assign = true)                                                                       491:    public void SortSlots()
+508:    private int GetStackSize(CraftingType type)                                                                                                          517:    private bool CheckTypesMatch(CraftingType craftingType, InteractiveType interactiveType, AttributeType attributeType)
+538:    public void ReplicatedOpen(int playerId)                                                                                                             551:    public void ReplicatedClose()
+563:    public void ReplicatedPop(IPickupable pickupable)
+576:    public void ReplicatedPush(IPickupable pickupable)                                                                                                   589:    public void ReplicatedSelect(IPickupable pickupable)
+602:    public JObject Save()
+632:    public void Load(JObject data)
+687:    private void OrderedPush(List<IPickupable> items, JObject slotsData)
+--- INTERFACE / INHERITANCE / UNITY REFERENCES ---                                                                                                           10:using UnityEngine;
+15:public class SlotStorage : ISlotStorage<IPickupable>, IMultiplayerStorage<IPickupable>, IStorage<IPickupable>, IMultiplayerStorageReference
+17:     private class ReplicateStorageCommand : I_MultiplayerMessage                                                                                         259:            return CanPush(pickupable, force: false, notification);
+272:                            OnPushed(pickupable, success: false);
+276:            if (GetSlot(pickupable.CraftingType, assign: false) == null)
+280:                            OnPushed(pickupable, success: false);
+345:            return Push(pickupable, force: false);                                                                                                       350:            if (CanPush(pickupable, force, notification: true))
+364:                            OnPushed(pickupable, success: true);                                                                                         395:    private T Get<T>(Func<IPickupable, bool> predicate) where T : class, IPickupable
+407:    public T Get<T>() where T : class, IPickupable                                                                                                       412:    public T Get<T>(CraftingType craftingType) where T : class, IPickupable                                                                              417:    public T Get<T>(MiniGuid referenceId) where T : class, IPickupable
+623:                                    Debug.LogError($"Inventory::Save:: Error saving an inventory object for slot: [{i}, {j}] {storageSlot.CraftingType}");                                                                                                                                                            
+================================================
+FILE: Beam.Crafting/Crafter.cs
+================================================
+1361 /storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam.Crafting/Crafter.cs                                      --- METHOD / PROPERTY / EVENT CANDIDATES ---
+27:             public override void OnPeer()
+41:             public override void OnPeer()
+58:             public override void OnPeer()
+72:             public override void OnPeer()
+90:             public override void OnPeer()
+109:            public override void OnPeer()
+139:            public ReplicateFinishPlacing()
+143:            public ReplicateFinishPlacing(IPlayer player, BeamRay ray, float yRotation, ICraftable craftable)
+158:            public override void OnPeer()
+169:            public override void OnPeer()
+192:    private List<ICraftingMaterialProvider> _pilesForCrafting = new List<ICraftingMaterialProvider>();
+194:    private List<IBase> _backupCraftedMaterials = new List<IBase>();
+230:    private Dictionary<CraftingType, IList<IBase>> _cachedMaterialsLookup = new Dictionary<CraftingType, IList<IBase>>();
+274:    public bool IsPlacing => _isPlacing;
+276:    public ICraftable PlacingCraftable => _placingCraftable;
+278:    public IPickupable CurrentCraftable => _currentCraftable;
+280:    public CraftingCombinations CraftingCombinations => _craftingCombinations;
+282:    public CraftingInfo LastCraftingInfo { get; private set; }
+292:    private void Awake()
+302:    public void SetPlayer(IPlayer player)
+308:    private void OnDestroy()
+324:    public void BeginPollMaterials()
+333:    public void EndPollMaterials()
+339:    private void PollMaterials_InvokeRepeating()
+347:    public void PollMaterials()
+353:    private void Holder_PickedUp(IPickupable pickupable)
+358:    private IDictionary<CraftingType, IList<IBase>> GetPlayerCraftingMaterials()
+375:    private IDictionary<CraftingType, IList<IBase>> GetProximityCraftingMaterials()
+455:    private void AddMaterial(IBase obj)
+466:    private void InsertMaterial(int index, IBase obj)                                                                                                    477:    private bool RemoveMaterial(IBase obj)
+487:    public IDictionary<CraftingType, IList<IBase>> GetCraftingMaterials()                                                                                496:    private CraftingInfo GetCraftingInfo()
+528:    public IList<CraftingCombination> GetCraftingCombinations()                                                                                          542:    private float GetCraftingDelay()
+552:    private void DisableCraftingInput(bool enable)                                                                                                       559:    public IEnumerator PlaceCraftable_Sequence(ICraftable craftable)
+783:    private void DoRefills(ICraftable craftable)                                                                                                         803:    private IEnumerator<float> WaitForExistence(MiniGuid referenceId, Action<SaveablePrefab> callback)
+824:    private bool IsCraftingFree()
+829:    private bool IsPileMaterialAvailable(ICraftingMaterial material)
+856:    private bool AreAllMaterialsAvailable()
+934:    public bool CraftingWithMaterial(IPickupable pickupable)
+946:    private void FinishPlacing(Vector3 pos, Quaternion rot, BeamRay ray, float yRotation, ICraftable craftable)
+954:    private void FinishPlacingByRecalculation(BeamRay orgRay, float yRotation, Connector snppedConnector)
+982:    private void CleanupCachedMaterials()
+991:    public void CancelPlacing()
+998:    public void Craft(CraftingCombination combination, MiniGuid referenceId)
+1042:   private void Craft(SaveablePrefab obj)
+1085:   public void PlacePickupable(IPickupable pickupable)
+1091:   private void PickupAndHandle(ICraftable craftable, bool animate)
+1114:   private float GetRefills(ICraftable craftable)
+1142:   private static void ForceRefills(SaveablePrefab instance, float units)
+1154:   private void FinishCrafting(ICraftable craftable)
+1173:   public void CancelCrafting(ICraftable craftable)
+1181:   public void SetHighlightColor(Color color)
+1187:   public void ResetHighlightColor()
+1192:   public void EnableProjector(bool enable)
+1197:   private void ConfirmConstruction(Vector3 position)
+1207:   private void DestroyBackupMaterials()
+1219:   private void ReplicatedSetActive(ICraftable craftable, bool active, float delay = 0f)
+1245:   private void ReplicatedPlacePickupable(IPickupable pickupable)
+1257:   public void ReplicatedPickupAndHandle(ICraftable craftable, bool animate)
+1270:   public IList<CraftingCombination> ReplicatedGetCraftingCombinations()
+1283:   public IDictionary<CraftingType, IList<IBase>> ReplicatedGetCraftingMaterials()
+1295:   public void ReplicatedCraft(CraftingCombination combination)
+1325:   private void ReplicatedFinishPlacing(Vector3 pos, Quaternion rot, BeamRay ray, float yRotation, ICraftable craftable)
+1334:   private void ReplicatedCancelPlacing()
+1345:   public JObject Save()
+1356:   public void Load(JObject data)
+--- INTERFACE / INHERITANCE / UNITY REFERENCES ---
+13:using UnityEngine;
+17:public class Crafter : MonoBehaviour, INeedPlayerComponent, ISaveable
+19:     private class ReplicateSetActive : I_MultiplayerMessage
+33:     private class ReplicatePlacePickupable : I_MultiplayerMessage
+47:     private class ReplicatePickupAndHandle : I_MultiplayerMessage
+64:     private class ReplicateGetCraftingMaterials : MultiplayerMessage
+79:     private class ReplicateGetCraftingCombinations : MultiplayerMessage                                                                                  88:             public ISaveablePrefab RaycasterCurrentObject;
+98:     private class ReplicateCraft : MultiplayerMessage                                                                                                    116:    private class ReplicateFinishPlacing : MultiplayerMessage
+164:    private class ReplicateCancelPlacing : MultiplayerMessage                                                                                            559:    public IEnumerator PlaceCraftable_Sequence(ICraftable craftable)
+565:                    DisableCraftingInput(enable: true);                                                                                                  573:            ReplicatedSetActive(craftable, active: false);
+678:                    Color highlightColor = (flag ? _craftingHighlightColor : Color.red);                                                                 750:                                    ReplicatedSetActive(craftable, active: true, MultiplayerMng.GetRoundTrip());
+756:                                    bool num2 = (craftable as ISaveablePrefab)?.IsMultiplayerEntity ?? false;                                            757:                                    bool flag3 = num2 && ((ISaveablePrefab)craftable).IsOwner;
+767:                                            craftable.gameObject.SetActive(value: true);                                                                 778:                    DisableCraftingInput(enable: false);
+803:    private IEnumerator<float> WaitForExistence(MiniGuid referenceId, Action<SaveablePrefab> callback)                                                   861:                    List<CraftingType> list = _currentCombination.Materials.Skip(_currentCombination.IsExtension ? 1 : 0).ToList();
+1002:           foreach (CraftingType item in _currentCombination.Materials.Skip(_currentCombination.IsExtension ? 1 : 0))                                   1020:                   DisableCraftingInput(enable: true);
+1026:                           DisableCraftingInput(enable: false);                                                                                         1061:                                           ReplicatedPickupAndHandle(craftable, animate: false);
+1080:                   UnityEngine.Debug.LogError("Crafter::Construct:: No [Constructing] component found on [" + obj.name + "]");                          1098:           if (_player.Holder.Pickup(pickupable, animate: false))
+1277:                   replicateGetCraftingCombinations.RaycasterCurrentObject = _player.User.Controller.Raycaster.CurrentObject as ISaveablePrefab;        1310:                           DisableCraftingInput(enable: true);
+1316:                                   DisableCraftingInput(enable: false);
+
+================================================
+FILE: Beam/Statistics.cs
+================================================
+1263 /storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam/Statistics.cs
+--- METHOD / PROPERTY / EVENT CANDIDATES ---
+44:             public override void OnPeer()
+55:             public override void OnPeer()                                                                                                                72:             public override void OnPeer()
+92:             public override void OnPeer()                                                                                                                212:    private HashSet<PlayerEffect> _playerEffects = new HashSet<PlayerEffect>(new PlayerEffectComparer());
+245:    public float HealthPercent => _health / 700f;                                                                                                        247:    public float CaloriesPercent => _calories / 700f;
+249:    public float FibresPercent => _fibres / 700f;                                                                                                        251:    public float FatsPercent => _fats / 700f;
+253:    public float ProteinsPercent => _proteins / 700f;                                                                                                    255:    public float FluidsPercent => _fluids / 700f;
+257:    public float SleepPercent => _sleep / 700f;                                                                                                          259:    public bool OutOfBreath => _outOfBreath;
+261:    public float DrowningTimer => _drownTimer;                                                                                                           263:    public float Oxygen => _oxygen;
+265:    public float MaxOxygen => _maxOxygen * _player.PlayerSkills.PhysicalMultiplier;                                                                      279:    public bool IsReviving { get; set; }
+281:    public bool CanEat { get; set; } = true;                                                                                                             299:    public IEnumerable<PlayerEffect> PlayerEffects => _playerEffects;
+303:    public bool IsInitialized => _initialized;                                                                                                           339:    public TEffect GetPlayerEffect<TEffect>() where TEffect : class, IPlayerEffect
+344:    protected virtual void OnPlayerEffectApplied(PlayerEffect effect)                                                                                    349:    protected virtual void OnPlayerEffectRemoved(PlayerEffect effect)
+354:    protected virtual void OnDirectionalDamage(IndicatorDataBase data)                                                                                   359:    protected virtual void OnDamaged()
+364:    protected virtual void OnPoisoned()                                                                                                                  369:    protected virtual void OnVomited(float vomitTime)
+374:    protected virtual void OnPooped(float poopTime)                                                                                                      379:    protected virtual void OnDived()
+384:    protected virtual void OnResurfaced(float underwaterTime)
+389:    protected virtual void OnStaminaUpdated(float stamina)
+394:    protected virtual void OnDrowningUpdated(float value)                                                                                                399:    protected virtual void OnDrowningRestored()
+404:    protected virtual void OnOxygenUpdated(float value)                                                                                                  409:    protected virtual void OnOxygenRestored()
+414:    public void Initialize()                                                                                                                             427:    public void SetPlayer(IPlayer player)
+436:    private void ClampClientVitals()                                                                                                                     456:    private void SetDifficultyParams()
+467:    private void EventManager_FreezePlayerEffects(FreezePlayerEffectsEvent e)                                                                            471:    private void EventManager_DifficultyChangedEvent(DifficultyChangedEvent e)
+476:    private void OnDestroy()                                                                                                                             502:    private void FixedUpdate()
+552:    private void UpdateVitals(bool healthy = true)                                                                                                       562:    private void UpdatePlayerHealth(bool healthy)
+580:    private void UpdatePlayerHunger()                                                                                                                    605:    private void UpdatePlayerThirst()
+621:    private void UpdatePlayerSleep()                                                                                                                     626:    private void UpdateOxygen()
+698:    private void UpdateStamina()                                                                                                                         722:    private void UpdateFoods_InvokeRepeating()
+738:    private void UpdatePlayerTemperature(float effectTemperature)                                                                                        746:    private void UpdateServerClientCopy()
+755:    public void SetHealth(float health)                                                                                                                  761:    public void AddHealth(float health)
+767:    public void AddOxygen(float oxygen)                                                                                                                  773:    private void SleepForHours(float sleptTime)
+788:    private PlayerEffect GetHealthStatusEffect()
+800:    private void GameTime_HourChanged(float hours)                                                                                                       806:    public void ApplyDamage(float damage, Vector3 direction, string attackCause = "")
+815:    public void ApplyDamage(float damage, string attackCause = "")                                                                                       831:    public void Eat(InteractiveType type, MeatProvenance provenance, int calorieGain, int fibresGain, int fatGain, int proteinsGain, float fluidGain = 0f, float vomitChance = 0f, bool canCauseDiarrhoea = false)                                                                                                    857:    private bool CheckDiarrhoea(InteractiveType type)
+869:    private void Poop(float poopTime = 3f)                                                                                                               875:    private IEnumerator<float> Poop_Sequence(float poopTime)
+888:    private void Vomit(float vomitTime = 3f)                                                                                                             894:    private IEnumerator<float> Vomit_Sequence(float vomitTime)
+906:    private void ReplicatedKnockout()                                                                                                                    917:    private void Knockout()
+922:    private IEnumerator<float> Knockout_Sequence()                                                                                                       944:    public void Die()
+948:    public void Revive(Transform RagdollRevivePos)                                                                                                       978:    private void Reset_Vitals()
+1002:   public bool HasStatusEffect(PlayerEffect effect)                                                                                                     1007:   public bool ApplyStatusEffect(PlayerEffect effect, bool force = false)
+1072:   public bool RemoveStatusEffect(PlayerEffect effect)                                                                                                  1082:   private void RemoveNegativeStatusEffects()
+1098:   public IList<string> GetStatusEffects()                                                                                                              1103:   public IList<string> GetNegativeStatusEffects()
+1110:   public IList<string> GetStatusEffectsWatch()
+1115:   private void Apply(DebugCommand command)                                                                                                             1134:   private void ReplicatedApply(DebugCommand command)
+1146:   public void ReplicatedApplyDamage(float damage, Vector3 direction, string attackCause = "")
+1160:   public void ReplicatedApplyDamage(float damage, string attackCause = "")                                                                             1173:   public JObject Save()
+1206:   public void Load(JObject data)
+--- INTERFACE / INHERITANCE / UNITY REFERENCES ---                                                                                                           12:using UnityEngine;
+17:public class Statistics : MonoBehaviour, INeedPlayerComponent, ISaveable, IIdleUntilInitialized
+36:     private class ReplicateApply : MultiplayerMessage                                                                                                    50:     private class ReplicateKnockOut : MultiplayerMessage
+61:     private class ReplicateApplyDamage : MultiplayerMessage                                                                                              78:     private class ReplicateApplyDamageDir : MultiplayerMessage
+339:    public TEffect GetPlayerEffect<TEffect>() where TEffect : class, IPlayerEffect                                                                       459:            CALORIE_POINTS_PER_DAY = 700f / (flag ? 1f : 2f);
+460:            NUTRIENT_POINTS_PER_DAY = 700f / (flag ? 0.5f : 1f);                                                                                         461:            THIRST_POINTS_PER_DAY = 700f / (flag ? 0.5f : 1f);
+462:            SLEEP_POINTS_PER_DAY = 700f / (flag ? 1.5f : 3f);                                                                                            523:                    IEnumerator<PlayerEffect> enumerator = _playerEffects.GetEnumerator();
+582:            float num = (_extremeCalorieBurn ? 1.2f : 1f);                                                                                               607:            float num = (_extremeCalorieBurn ? 1.2f : 1f);
+656:                            _oxygen -= GameTime.RealDeltaTime * (_oxygenDrainSpeed * (flag2 ? 0.5f : 1f));                                               700:            float num = (_extremeCalorieBurn ? (-5f) : 5f);
+833:            ((fluidGain > (float)calorieGain) ? Drank : Ate)?.Invoke(type, provenance);                                                                  834:            bool flag = (float)UnityEngine.Random.Range(0, 100) < vomitChance;
+875:    private IEnumerator<float> Poop_Sequence(float poopTime)                                                                                             894:    private IEnumerator<float> Vomit_Sequence(float vomitTime)
+922:    private IEnumerator<float> Knockout_Sequence()                                                                                                       926:                    KnockedOut?.Invoke(obj: true);
+950:            KnockedOut?.Invoke(obj: false);                                                                                                              1112:           return _playerEffects.Select((PlayerEffect effect) => (effect.PositiveEffect ? "+ " : "- ") + effect.DisplayName).ToList();
+1244:                                           if (!ApplyStatusEffect(playerEffect, force: true))                                                           1246:                                                   Debug.Log("Statistics::Load:: Effect already added.", this);
+1251:                                           Debug.LogError("Statistics::Load:: Error loading effect.", this);                                            1256:                   Debug.Log("Statistics::Load:: Loaded.", this);
+1260:                   Debug.LogError("Statistics::Load:: Save data was null or empty.", this);                                                             
+================================================                                                                                                             FILE: Atmosphere.cs
+================================================                                                                                                             476 /storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Atmosphere.cs
+--- METHOD / PROPERTY / EVENT CANDIDATES ---                                                                                                                 31:             public GameObject GameObject => _gameObject;
+45:             public float Intensity => _intensity;
+59:             public Gradient Gradient => _gradient;                                                                                                       61:             public void Enable()
+70:             public void Disable()                                                                                                                        148:    public Illuminary SunIlluminary => _sunIlluminary;                                                                                                   150:    public Illuminary MoonIlluminary => _moonIlluminary;                                                                                                 164:    public bool DayTime => _dayTime;
+166:    public float Altitude => _altitude;                                                                                                                  168:    public Gradient AmbientGroundColorGradient => _ambientGroundColorGradient;
+170:    public Gradient AmbientUnderwaterGroundColorGradient => _ambientUnderwaterGroundColorGradient;                                                       172:    public Texture2D Transmittance => _transmittance;
+174:    public Texture2D Inscatter => _inscatter;                                                                                                            176:    public Texture2D Irradiance => _irradiance;
+180:    private bool CheckUpdate()                                                                                                                           200:    protected virtual void OnSunsetEvent()
+205:    private void Awake()                                                                                                                                 217:    public RenderTexture CreateBRDFTexture()
+226:    public Material CreateBRDFMaterial()                                                                                                                 239:    private void Start()
+244:    protected override void OnDestroy()                                                                                                                  253:    private void Camera_OnPreCull(Camera camera)                                                                                                         263:    public static Texture3D ConvertLookUpTable(Texture2D texture)                                                                                        298:    private void SetStaticShaderUniforms()
+306:    private void SetDynamicShaderUniforms()                                                                                                              315:    public void SetMaterialUniforms(Material material)
+333:    private void ClampSkyPosition(Vector3 position)                                                                                                      340:    private void Update()
+352:    public void ComputeAtmosphereLookupTexture(Material lookupMaterial, float normalizedTime)
+359:    private void CalculateIlluminaryPositions()                                                                                                          416:    private void CalculateIlluminaryColors(Camera camera)
+439:    private void CalculateAmbientColor(Camera camera)
+464:    private Vector3 SphericalToCartesian(float radius, float theta, float phi)                                                                           --- INTERFACE / INHERITANCE / UNITY REFERENCES ---
+5:using UnityEngine;                                                                                                                                         6:using UnityEngine.Rendering;
+8:public class Atmosphere : Singleton<Atmosphere>                                                                                                            235:            Debug.LogError("Atmosphere::Start: Atmosphere BRDF Shader could not be found.");
+269:                            Debug.LogWarning("Atmosphere::ConvertLookUpTable: The given 2D texture " + texture.name + " cannot be used as a 3D LUT.");   287:                    Texture3D texture3D = new Texture3D(num, height, num2, TextureFormat.ARGB32, mipChain: false);
+294:            Debug.LogError("Atmosphere::ConvertLookUpTable(): Couldn't load 3D LUT texture. Texture3D will be disabled.");                               393:                    _sunIlluminary.CurrentIntensity = ((num13 < num14) ? num16 : _sunIlluminary.Intensity);
+406:                    _moonIlluminary.CurrentIntensity = ((num13 < num15) ? num17 : _moonIlluminary.Intensity);                                            432:                    float num = Singleton<CetoSettings>.Instance.BelowVisibility * 1.5f;
+444:            _ambientGroundColor = (flag ? _ambientUnderwaterGroundColorGradient.Evaluate(normalizedTime) : _ambientGroundColorGradient.Evaluate(normalizedTime));                                                                                                                                                     453:                    float num = Singleton<CetoSettings>.Instance.BelowVisibility * 1.5f;
+                                                                                                                                                             ================================================                                                                                                             FILE: Beam/Character.cs                                                                                                                                      ================================================                                                                                                             774 /storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam/Character.cs                                              --- METHOD / PROPERTY / EVENT CANDIDATES ---                                                                                                                 95:     private Vector3 _CompassCrouchPos = new Vector3(-0.133f, -0.12f, 0.04f);                                                                             97:     public CharacterRenderer CharacterFirstPerson => _characterFirstPerson;                                                                              99:     public CharacterRenderer CharacterThirdPerson => _characterThirdPerson;                                                                              101:    public Transform CameraRigTransform => _cameraRigTransform;                                                                                          103:    public Transform WatchPosition => _watchPosition;                                                                                                    105:    public Transform HoldingPosition => _holdingPosition;                                                                                                107:    public Transform ItemProxiesHand => _itemProxiesHand;                                                                                                109:    public Transform ItemProxiesBody => _itemProxiesBody;                                                                                                111:    public Animater Animater => _animater;
+113:    public AnimatorOverrideController AnimatorOverrideController => _animatorOverrideController;
+115:    public Transform PlayerCharacterPosition => _playerCharacterPosition;                                                                                129:    public Transform AimTarget => _aimTarget;
+143:    public Transform LadderHelperPosition => _ladderHelperPosition;                                                                                      151:    protected virtual void OnShowLeftArm()                                                                                                               156:    protected virtual void OnHideLeftArm()                                                                                                               161:    public void SetPlayer(IPlayer player)                                                                                                                170:    private void CreateCharacters(IPlayer player)
+194:    private void Initialize()                                                                                                                            206:    public void RefreshPosition()                                                                                                                        212:    public void RefreshRotation()                                                                                                                        218:    private void OnDestroy()                                                                                                                             227:    public void SpyGlassRendering(bool value)                                                                                                            232:    private void PlayerCamera_RenderingCameraChanged(bool ourCamera)                                                                                     288:    private void PlayerStatistics_KnockedOut(bool obj)                                                                                                   293:    public void ResetValuesOnKnockout()                                                                                                                  300:    public void SetCameraMode(PlayerCameraMode mode)
+307:    private void SetPositions()                                                                                                                          329:    public void SetPosition(Vector3 position)
+335:    public void SetRotation(Quaternion rotation)                                                                                                         341:    private void Update()
+361:    public void CrossFade(string name, float transitionTime = 0.3f, int layer = -1, float offset = 0f)                                                   367:    public void Play(string name, int layer = -1, float offset = 0f)
+373:    public void SetTrigger(string name)                                                                                                                  379:    public void SetFloat(string name, float val)
+385:    public void SetInteger(string name, int val)                                                                                                         391:    public void SetBool(string name, bool val)
+397:    public void Hold(IPickupable pickupable)                                                                                                             413:    public void PlayPickupAnimation()
+418:    public void PlayWarmUpCharacterAnimation(int val = 0)                                                                                                424:    public void PlayDeathAnimation()                                                                                                                     429:    public void PlayEventAnimation(string animName)                                                                                                      434:    public Coroutine PlayUseAnimation(AnimationType type, float animationSpeed, float normalizedTime, float delay, bool useAnimation = true, Action Callback = null, AnimationBlendMode blend = AnimationBlendMode.Crossfade)                                                                                         441:    private IEnumerator PlayUseAnimation_Sequence(AnimationType type, float animationSpeed, float normalizedTime, float delay, bool useAnimation, Action Callback, AnimationBlendMode blend)                                                                                                                          497:    public void PlayUseAnimation(string typeName, float animationSpeed = 1f)                                                                             510:    public float PlayAnimationAsync(string name)
+515:    public CoroutineHandle PlayAnimation(string name)                                                                                                    520:    public IEnumerator<float> PlayAnimation_Sequence(string clipName)                                                                                    533:    public IEnumerator PlayEventAnimation(string animationClip, float WaitTime = 0f, float AnimationSpeed = 1f)                                          540:    public void PlayIdleAnimation(AnimationType type)                                                                                                    545:    public void PlayIdleAnimation(string clipName)                                                                                                       558:    public void ShowCurrentItem()                                                                                                                        564:    public void HideCurrentItem()                                                                                                                        570:    public void NoNull(bool value)                                                                                                                       575:    public bool CheckIfUseStateNull()                                                                                                                    581:    private void CheckWatch()                                                                                                                            609:    private void ScaleWatch()                                                                                                                            625:    public void Moving(float inputXRaw, float inputYRaw)                                                                                                 721:    public IEnumerator ClimbAnimation()                                                                                                                  729:    public void Jump()                                                                                                                                   735:    private IEnumerator jumptimer(float waitTime)                                                                                                        741:    public void Sliding()                                                                                                                                745:    public void Land()                                                                                                                                   750:    public void Fall_Land()                                                                                                                              755:    private void CheckBrokenBones()                                                                                                                      761:    public void DoSunburnEffect(float value)                                                                                                             766:    private Vector3 FixCompassPosition()                                                                                                                 --- INTERFACE / INHERITANCE / UNITY REFERENCES ---                                                                                                           7:using UnityEngine;                                                                                                                                         8:using UnityEngine.Serialization;                                                                                                                           12:public class Character : MonoBehaviour, INeedPlayerComponent                                                                                              174:                    Debug.LogError("Character :: Not Enough Assigned 'PlayerCharacters' for number of players");                                         179:            _characterFirstPerson = UnityEngine.Object.Instantiate(original, transform.position, transform.rotation, transform);                         183:            _characterThirdPerson = UnityEngine.Object.Instantiate(original, transform.position, transform.rotation, transform);                         239:                    _characterFirstPerson.SetHeadRenderers(flag, shadowsOnly: true);                                                                     244:                    _holdingPosition.parent = (flag ? _characterFirstPerson : _characterThirdPerson).HoldingPosition;                                    248:                    _itemProxiesHand.parent = (flag ? _characterFirstPerson : _characterThirdPerson).HoldingPosition;                                    252:                    _itemProxiesBody.parent = (flag ? _characterFirstPerson : _characterThirdPerson).ProxyBodyPosition;                                  256:                    _watchPosition.transform.parent = (flag ? _characterFirstPerson : _characterThirdPerson).WatchPosition;                              263:                    _characterFirstPerson.SetRenderers(enabled: false);                                                                                  264:                    _characterFirstPerson.SetArmEffectActive(enabled: false);                                                                            265:                    _characterFirstPerson.SetHeadRenderers(enabled: false);
+266:                    _characterThirdPerson.SetRenderers(enabled: true);
+267:                    _characterThirdPerson.SetArmEffectActive(enabled: true);                                                                             268:                    _characterThirdPerson.SetHeadRenderers(enabled: true);
+355:                            _playerLocalVelocity = ((_player.Movement.Vehicle != null) ? Vector3.zero : transform.InverseTransformDirection(_playerVelocity));                                                                                                                                                        356:                            _mouseTurning = Mathf.Lerp(_mouseTurning, _player.Movement.IsBusy ? 0f : _player.Input.GetAxis(2), Time.deltaTime * 8f);
+441:    private IEnumerator PlayUseAnimation_Sequence(AnimationType type, float animationSpeed, float normalizedTime, float delay, bool useAnimation, Action Callback, AnimationBlendMode blend)
+520:    public IEnumerator<float> PlayAnimation_Sequence(string clipName)
+533:    public IEnumerator PlayEventAnimation(string animationClip, float WaitTime = 0f, float AnimationSpeed = 1f)                                          542:            PlayIdleAnimation((type == AnimationType.NONE) ? "NULL" : type.ToString());
+561:            PlayIdleAnimation((!_player.Holder.CurrentObject.IsNullOrDestroyed()) ? _player.Holder.CurrentObject.Idle : AnimationType.NONE);
+653:                            val = ((!(_playerLocalVelocity.y < -0.005f)) ? 0f : (-1f));
+687:                                    val = ((!(vector.z < -0.01f)) ? 1f : (-1f));
+703:                            val = ((!(vector.z < -0.01f)) ? 1f : (-1f));
+721:    public IEnumerator ClimbAnimation()                                                                                                                  735:    private IEnumerator jumptimer(float waitTime)                                                                                                                                                                                                                                                                     ================================================                                                                                                             FILE: Beam/IQueryWaves.cs                                                                                                                                    ================================================                                                                                                             15 /storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam/IQueryWaves.cs                                             --- METHOD / PROPERTY / EVENT CANDIDATES ---                                                                                                                 --- INTERFACE / INHERITANCE / UNITY REFERENCES ---                                                                                                           2:using Ceto;                                                                                                                                                6:public interface IQueryWaves                                                                                                                               ~ $                                                                                                                                                          ~ $ echo                                                                                                                                                                                                                                                                                                                  ~ $ echo "=== COMPLETE IQueryWaves INTERFACE ==="
+=== COMPLETE IQueryWaves INTERFACE ===
+~ $ cat "$SRC/Beam/IQueryWaves.cs"                                                                                                                           using System.Collections.Generic;
+using Ceto;                                                                                                                                                                                                                                                                                                               namespace Beam;
+                                                                                                                                                             public interface IQueryWaves
+{                                                                                                                                                                    bool Active { get; }
+
+        IEnumerable<WaveQuery> WaveQueries { get; }
+
+        void InRange();
+                                                                                                                                                                     void OutOfRange();
+}
+~ $                                                                                                                                                          ~ $ echo
+
+~ $ echo "SOURCE_MODIFIED = NO"                                                                                                                              SOURCE_MODIFIED = NO
+~ $
