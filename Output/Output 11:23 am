@@ -1,0 +1,443 @@
+~ $ ROOT="$HOME/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER"
+~ $ SRC="$ROOT/tests/nyamist_cross_queue_semaphore_probe.cpp"
+~ $ OUT="$ROOT/results/CROSS_QUEUE_SYNC_AUDIT"
+~ $
+R~ $ mkdir -p "$OUT"
+  ~ $
+~ $ STAMP="$(date +%Y%m%d_%H%M%S)"
+sha256sum "$REPORT"
+
+    echo
+  ~ $ REPORT="$OUT/NYAMIST_CROSS_QUEUE_SYNC_AUDIT_$STAMP.txt"
+~ $
+~ $ echo "=== NYAMIST CROSS-QUEUE SYNCHRONIZATION AUDIT ==="
+=== NYAMIST CROSS-QUEUE SYNCHRONIZATION AUDIT ===
+~ $ echo "Source: $SRC"
+Source: /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_cross_queue_semaphore_probe.cpp
+~ $ echo "Report: $REPORT"
+Report: /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/results/CROSS_QUEUE_SYNC_AUDIT/NYAMIST_CROSS_QUEUE_SYNC_AUDIT_20261127_112132.txt
+~ $ echo
+
+~ $
+~ $ if [ ! -f "$SRC" ]; then
+>     echo "[FAIL] Source file not found"
+> else
+>
+>     SRC_HASH_BEFORE="$(sha256sum "$SRC" | awk '{print $1}')"
+>
+>     echo "=== SOURCE HASH BEFORE AUDIT ==="
+>     echo "$SRC_HASH_BEFORE"
+>     echo
+>
+>     python - "$SRC" <<'PY' | tee "$REPORT"
+> import sys
+> import re
+> import hashlib
+> from pathlib import Path
+>
+> path = Path(sys.argv[1])
+> source = path.read_text(errors="replace")
+> lines = source.splitlines()
+>
+> print("NYAMIST CROSS-QUEUE SYNCHRONIZATION AUDIT")
+> print("=" * 64)
+> print(f"Source: {path}")
+> print(f"Lines: {len(lines)}")
+> print()
+>
+> patterns = {
+>     "RESOURCE DECLARATIONS": (
+>         r"Vk(Device|Instance|Queue|Semaphore|Fence|CommandPool|"
+>         r"CommandBuffer)\b|VK_NULL_HANDLE"
+>     ),
+>     "RESOURCE CREATION": (
+>         r"create(Instance|Device|Semaphore|CommandPool|Fences?)\s*\("
+>         r"|allocateCommandBuffers\s*\("
+>     ),
+>     "QUEUE SUBMISSION": (
+>         r"queueSubmit\s*\(|vkQueueSubmit|"
+>         r"signalSemaphoreCount|waitSemaphoreCount"
+>     ),
+>     "SYNCHRONIZATION": (
+>         r"waitForFences\s*\(|deviceWaitIdle\s*\(|"
+>         r"VK_PIPELINE_STAGE_ALL_COMMANDS_BIT|"
+>         r"pWaitSemaphores|pSignalSemaphores"
+>     ),
+>     "ERROR HANDLING": (
+>         r"VK_SUCCESS|VK_TIMEOUT|VK_ERROR|"
+>         r"if\s*\(|return\s+(false|true|EXIT_FAILURE|EXIT_SUCCESS)|"
+>         r"queue[01]Submitted"
+>     ),
+>     "RESOURCE DESTRUCTION": (
+>         r"destroy(Semaphore|Fence|CommandPool|Device|Instance)\s*\("
+>         r"|vkDestroy|dlclose\s*\("
+>     ),
+>     "CLEANUP CONTROL FLOW": (
+>         r"cleanup|goto\s+\w+|break\s*;|continue\s*;"
+>     ),
+> }
+>
+> for title, pattern in patterns.items():
+>     print()
+>     print(f"=== {title} ===")
+>     print("-" * 64)
+>
+>     found = False
+>     for number, line in enumerate(lines, 1):
+>         if re.search(pattern, line, re.IGNORECASE):
+>             print(f"{number:04d}: {line.rstrip()}")
+>             found = True
+>
+>     if not found:
+>         print("[NO MATCH]")
+>
+> print()
+> print("=== ORDERED LIFECYCLE MARKERS ===")
+> print("-" * 64)
+>
+> lifecycle = re.compile(
+>     r"createSemaphore|destroySemaphore|"
+>     r"createCommandPool|destroyCommandPool|"
+>     r"allocateCommandBuffers|"
+>     r"createFences?|destroyFences?|"
+>     r"queueSubmit|waitForFences|deviceWaitIdle|"
+>     r"destroyDevice|destroyInstance|dlclose",
+>     re.IGNORECASE
+> )
+>
+> for number, line in enumerate(lines, 1):
+>     if lifecycle.search(line):
+>         print(f"{number:04d}: {line.rstrip()}")
+>
+> print()
+> print("=== STATIC REVIEW CHECKS ===")
+> print("-" * 64)
+>
+> checks = {
+>     "Semaphore creation API": r"createSemaphore",
+>     "Semaphore destruction API": r"destroySemaphore",
+>     "Queue submission API": r"queueSubmit",
+>     "Fence wait API": r"waitForFences",
+>     "Device idle API": r"deviceWaitIdle",
+>     "Queue 0 submission tracking": r"queue0Submitted",
+>     "Queue 1 submission tracking": r"queue1Submitted",
+>     "Semaphore signal operation": r"pSignalSemaphores",
+>     "Semaphore wait operation": r"pWaitSemaphores",
+>     "Semaphore destruction": r"destroySemaphore\s*\(",
+> }
+>
+> for name, pattern in checks.items():
+>     result = bool(re.search(pattern, source))
+>     print(f"[{'FOUND' if result else 'MISSING'}] {name}")
+>
+> print()
+> print("=== AUDIT LIMITATION ===")
+> print("This is a read-only static source inspection.")
+> print("FOUND means source text exists; it does not prove runtime correctness.")
+> print("Manual review of control flow and Vulkan lifetime rules is still required.")
+> print()
+> print("=== SOURCE SHA256 ===")
+> print(hashlib.sha256(source.encode()).hexdigest())
+> print()
+> print("READ_ONLY_AUDIT_COLLECTION=COMPLETE")
+> PY
+>
+>     echo
+>     SRC_HASH_AFTER="$(sha256sum "$SRC" | awk '{print $1}')"
+>
+>     echo "=== SOURCE INTEGRITY CHECK ==="
+>     echo "BEFORE=$SRC_HASH_BEFORE"
+>     echo "AFTER =$SRC_HASH_AFTER"
+>
+>     if [ "$SRC_HASH_BEFORE" = "$SRC_HASH_AFTER" ]; then
+>         echo "[PASS] Source unchanged"
+>     else
+>         echo "[FAIL] Source hash changed"
+>     fi
+>
+>     echo
+>     echo "=== AUDIT REPORT HASH ==="
+>     sha256sum "$REPORT"
+>
+>     echo
+>     echo "=== AUDIT REPORT LOCATION ==="
+>     echo "$REPORT"
+> fi
+=== SOURCE HASH BEFORE AUDIT ===
+7db176b0b94e786a5d655652467748944b5cba14cecdcbf9e76c32be7f865351
+
+NYAMIST CROSS-QUEUE SYNCHRONIZATION AUDIT
+================================================================
+Source: /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_cross_queue_semaphore_probe.cpp
+Lines: 491
+
+
+=== RESOURCE DECLARATIONS ===
+----------------------------------------------------------------
+0010:     VkInstance instance,
+0018:     VkDevice device,
+0033:     VkInstance instance = VK_NULL_HANDLE;
+0034:     VkDevice device = VK_NULL_HANDLE;
+0036:     VkCommandPool pools[2] = {
+0037:         VK_NULL_HANDLE, VK_NULL_HANDLE
+0039:     VkCommandBuffer buffers[2] = {
+0040:         VK_NULL_HANDLE, VK_NULL_HANDLE
+0042:     VkFence fences[2] = {
+0043:         VK_NULL_HANDLE, VK_NULL_HANDLE
+0045:     VkSemaphore semaphore = VK_NULL_HANDLE;
+0078:             gipa, VK_NULL_HANDLE, "vkCreateInstance");
+0292:     VkQueue queues[2] = {
+0293:         VK_NULL_HANDLE, VK_NULL_HANDLE
+
+=== RESOURCE CREATION ===
+----------------------------------------------------------------
+0099:         createInstance(&instanceInfo, nullptr, &instance),
+0215:         createDevice(physical, &deviceInfo, nullptr, &device),
+0216:         "vkCreateDevice(queueCount=2)")) {
+0319:             createCommandPool(
+0337:             allocateCommandBuffers(
+0375:             createFence(device, &fenceInfo, nullptr, &fences[i]),
+0388:             createSemaphore(
+
+=== QUEUE SUBMISSION ===
+----------------------------------------------------------------
+0271:         load_device<PFN_vkQueueSubmit>(
+0272:             gdpa, device, "vkQueueSubmit");
+0402:         submit0.signalSemaphoreCount = 1;
+0406:             queueSubmit(queues[0], 1, &submit0, fences[0]),
+0421:         submit1.waitSemaphoreCount = 1;
+0428:             queueSubmit(queues[1], 1, &submit1, fences[1]),
+
+=== SYNCHRONIZATION ===
+----------------------------------------------------------------
+0403:         submit0.pSignalSemaphores = &semaphore;
+0417:             VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+0422:         submit1.pWaitSemaphores = &semaphore;
+0445:             VkResult result = waitForFences(
+0453:         VkResult idleResult = deviceWaitIdle(device);
+
+=== ERROR HANDLING ===
+----------------------------------------------------------------
+0025:         result == VK_SUCCESS ? "PASS" : "FAIL",
+0027:     return result == VK_SUCCESS;
+0046:     bool queue0Submitted = false;
+0047:     bool queue1Submitted = false;
+0060:     if (!loader) {
+0070:     if (!gipa) {
+0080:     if (!createInstance) {
+0098:     if (!report(
+0130:     if (!destroyInstance || !enumeratePhysicalDevices ||
+0134:         if (destroyInstance) destroyInstance(instance, nullptr);
+0140:     if (!report(
+0151:     if (physicalCount > 16) physicalCount = 16;
+0153:     if (!report(
+0172:     if (familyCount > 32) familyCount = 32;
+0187:         if (families[i].queueCount >= 2 &&
+0194:     if (familyIndex == UINT32_MAX) {
+0214:     if (!report(
+0278:     if (!destroyDevice || !deviceWaitIdle ||
+0286:         if (destroyDevice) destroyDevice(device, nullptr);
+0299:     if (!queues[0] || !queues[1] || queues[0] == queues[1]) {
+0318:         if (!report(
+0336:         if (!report(
+0353:         if (!report(
+0363:         if (!report(endCommandBuffer(buffers[i]), label)) {
+0374:         if (!report(
+0382:     if (success) {
+0387:         if (report(
+0397:     if (success) {
+0405:         if (report(
+0408:             queue0Submitted = true;
+0415:     if (success) {
+0427:         if (report(
+0430:             queue1Submitted = true;
+0438:         if (fences[i] &&
+0439:             ((i == 0 && queue0Submitted) ||
+0440:              (i == 1 && queue1Submitted))) {
+0448:             if (!report(result, label)) success = false;
+0452:     if (deviceWaitIdle) {
+0455:         if (idleResult != VK_SUCCESS) success = false;
+0458:     if (semaphore && destroySemaphore) {
+0464:         if (fences[i] && destroyFence) {
+0467:         if (pools[i] && destroyCommandPool) {
+0472:     if (device && destroyDevice) {
+0477:     if (instance && destroyInstance) {
+0482:     if (loader) {
+
+=== RESOURCE DESTRUCTION ===
+----------------------------------------------------------------
+0049:     PFN_vkDestroyInstance destroyInstance = nullptr;
+0050:     PFN_vkDestroyDevice destroyDevice = nullptr;
+0051:     PFN_vkDestroyCommandPool destroyCommandPool = nullptr;
+0052:     PFN_vkDestroyFence destroyFence = nullptr;
+0053:     PFN_vkDestroySemaphore destroySemaphore = nullptr;
+0072:         dlclose(loader);
+0082:         dlclose(loader);
+0101:         dlclose(loader);
+0106:         load_instance<PFN_vkDestroyInstance>(
+0107:             gipa, instance, "vkDestroyInstance");
+0134:         if (destroyInstance) destroyInstance(instance, nullptr);
+0135:         dlclose(loader);
+0145:         destroyInstance(instance, nullptr);
+0146:         dlclose(loader);
+0157:         destroyInstance(instance, nullptr);
+0158:         dlclose(loader);
+0196:         destroyInstance(instance, nullptr);
+0197:         dlclose(loader);
+0217:         destroyInstance(instance, nullptr);
+0218:         dlclose(loader);
+0223:         load_device<PFN_vkDestroyDevice>(
+0224:             gdpa, device, "vkDestroyDevice");
+0239:         load_device<PFN_vkDestroyCommandPool>(
+0240:             gdpa, device, "vkDestroyCommandPool");
+0263:         load_device<PFN_vkDestroySemaphore>(
+0264:             gdpa, device, "vkDestroySemaphore");
+0267:         load_device<PFN_vkDestroyFence>(
+0268:             gdpa, device, "vkDestroyFence");
+0286:         if (destroyDevice) destroyDevice(device, nullptr);
+0287:         destroyInstance(instance, nullptr);
+0288:         dlclose(loader);
+0459:         destroySemaphore(device, semaphore, nullptr);
+0465:             destroyFence(device, fences[i], nullptr);
+0468:             destroyCommandPool(device, pools[i], nullptr);
+0473:         destroyDevice(device, nullptr);
+0478:         destroyInstance(instance, nullptr);
+0483:         dlclose(loader);
+
+=== CLEANUP CONTROL FLOW ===
+----------------------------------------------------------------
+0190:             break;
+0323:             break;
+0341:             break;
+0357:             break;
+0365:             break;
+0378:             break;
+0454:         report(idleResult, "Device idle before cleanup");
+
+=== ORDERED LIFECYCLE MARKERS ===
+----------------------------------------------------------------
+0049:     PFN_vkDestroyInstance destroyInstance = nullptr;
+0050:     PFN_vkDestroyDevice destroyDevice = nullptr;
+0051:     PFN_vkDestroyCommandPool destroyCommandPool = nullptr;
+0052:     PFN_vkDestroyFence destroyFence = nullptr;
+0053:     PFN_vkDestroySemaphore destroySemaphore = nullptr;
+0054:     PFN_vkDeviceWaitIdle deviceWaitIdle = nullptr;
+0072:         dlclose(loader);
+0082:         dlclose(loader);
+0101:         dlclose(loader);
+0105:     destroyInstance =
+0106:         load_instance<PFN_vkDestroyInstance>(
+0107:             gipa, instance, "vkDestroyInstance");
+0130:     if (!destroyInstance || !enumeratePhysicalDevices ||
+0134:         if (destroyInstance) destroyInstance(instance, nullptr);
+0135:         dlclose(loader);
+0145:         destroyInstance(instance, nullptr);
+0146:         dlclose(loader);
+0157:         destroyInstance(instance, nullptr);
+0158:         dlclose(loader);
+0196:         destroyInstance(instance, nullptr);
+0197:         dlclose(loader);
+0217:         destroyInstance(instance, nullptr);
+0218:         dlclose(loader);
+0222:     destroyDevice =
+0223:         load_device<PFN_vkDestroyDevice>(
+0224:             gdpa, device, "vkDestroyDevice");
+0226:     deviceWaitIdle =
+0227:         load_device<PFN_vkDeviceWaitIdle>(
+0228:             gdpa, device, "vkDeviceWaitIdle");
+0234:     auto createCommandPool =
+0235:         load_device<PFN_vkCreateCommandPool>(
+0236:             gdpa, device, "vkCreateCommandPool");
+0238:     destroyCommandPool =
+0239:         load_device<PFN_vkDestroyCommandPool>(
+0240:             gdpa, device, "vkDestroyCommandPool");
+0242:     auto allocateCommandBuffers =
+0243:         load_device<PFN_vkAllocateCommandBuffers>(
+0244:             gdpa, device, "vkAllocateCommandBuffers");
+0254:     auto createFence =
+0255:         load_device<PFN_vkCreateFence>(
+0256:             gdpa, device, "vkCreateFence");
+0258:     auto createSemaphore =
+0259:         load_device<PFN_vkCreateSemaphore>(
+0260:             gdpa, device, "vkCreateSemaphore");
+0262:     destroySemaphore =
+0263:         load_device<PFN_vkDestroySemaphore>(
+0264:             gdpa, device, "vkDestroySemaphore");
+0266:     destroyFence =
+0267:         load_device<PFN_vkDestroyFence>(
+0268:             gdpa, device, "vkDestroyFence");
+0270:     auto queueSubmit =
+0271:         load_device<PFN_vkQueueSubmit>(
+0272:             gdpa, device, "vkQueueSubmit");
+0274:     auto waitForFences =
+0275:         load_device<PFN_vkWaitForFences>(
+0276:             gdpa, device, "vkWaitForFences");
+0278:     if (!destroyDevice || !deviceWaitIdle ||
+0279:         !getDeviceQueue || !createCommandPool ||
+0280:         !destroyCommandPool || !allocateCommandBuffers ||
+0282:         !createFence || !destroyFence ||
+0283:         !createSemaphore || !destroySemaphore ||
+0284:         !queueSubmit || !waitForFences) {
+0286:         if (destroyDevice) destroyDevice(device, nullptr);
+0287:         destroyInstance(instance, nullptr);
+0288:         dlclose(loader);
+0319:             createCommandPool(
+0337:             allocateCommandBuffers(
+0375:             createFence(device, &fenceInfo, nullptr, &fences[i]),
+0388:             createSemaphore(
+0406:             queueSubmit(queues[0], 1, &submit0, fences[0]),
+0428:             queueSubmit(queues[1], 1, &submit1, fences[1]),
+0445:             VkResult result = waitForFences(
+0452:     if (deviceWaitIdle) {
+0453:         VkResult idleResult = deviceWaitIdle(device);
+0458:     if (semaphore && destroySemaphore) {
+0459:         destroySemaphore(device, semaphore, nullptr);
+0464:         if (fences[i] && destroyFence) {
+0465:             destroyFence(device, fences[i], nullptr);
+0467:         if (pools[i] && destroyCommandPool) {
+0468:             destroyCommandPool(device, pools[i], nullptr);
+0472:     if (device && destroyDevice) {
+0473:         destroyDevice(device, nullptr);
+0477:     if (instance && destroyInstance) {
+0478:         destroyInstance(instance, nullptr);
+0483:         dlclose(loader);
+
+=== STATIC REVIEW CHECKS ===
+----------------------------------------------------------------
+[FOUND] Semaphore creation API
+[FOUND] Semaphore destruction API
+[FOUND] Queue submission API
+[FOUND] Fence wait API
+[FOUND] Device idle API
+[FOUND] Queue 0 submission tracking
+[FOUND] Queue 1 submission tracking
+[FOUND] Semaphore signal operation
+[FOUND] Semaphore wait operation
+[FOUND] Semaphore destruction
+
+=== AUDIT LIMITATION ===
+This is a read-only static source inspection.
+FOUND means source text exists; it does not prove runtime correctness.
+Manual review of control flow and Vulkan lifetime rules is still required.
+
+=== SOURCE SHA256 ===
+7db176b0b94e786a5d655652467748944b5cba14cecdcbf9e76c32be7f865351
+
+READ_ONLY_AUDIT_COLLECTION=COMPLETE
+
+=== SOURCE INTEGRITY CHECK ===
+BEFORE=7db176b0b94e786a5d655652467748944b5cba14cecdcbf9e76c32be7f865351
+AFTER =7db176b0b94e786a5d655652467748944b5cba14cecdcbf9e76c32be7f865351
+[PASS] Source unchanged
+
+=== AUDIT REPORT HASH ===
+e3f09252f1cd898b20bc1c06f2891788fd7a356956ac6385404bb49492266248  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/results/CROSS_QUEUE_SYNC_AUDIT/NYAMIST_CROSS_QUEUE_SYNC_AUDIT_20261127_112132.txt
+
+=== AUDIT REPORT LOCATION ===
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/results/CROSS_QUEUE_SYNC_AUDIT/NYAMIST_CROSS_QUEUE_SYNC_AUDIT_20261127_112132.txt
+~ $
+~ $ echo
+
+~ $ echo "=== TERMUX SHELL REMAINS OPEN ==="
+=== TERMUX SHELL REMAINS OPEN ===
+~ $
