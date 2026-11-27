@@ -1,0 +1,21 @@
+Could not open module param file '/sys/module/mali_kbase/parameters/large_page_conf'
+=== NYAMIST QUEUE FAMILY RUNTIME PROBE ===
+Physical GPU count: 1
+Selected GPU index: 0 (same first-device policy)
+
+Queue family count: 1
+
+[FAMILY 0]
+queueFlags: 0x00000017 [GRAPHICS | COMPUTE | TRANSFER | PROTECTED]
+queueCount: 2
+timestampValidBits: 64
+graphics: YES
+compute:  YES
+transfer: YES
+
+=== SUMMARY ===
+Graphics+Compute family: YES
+Compute without Graphics: NO
+Transfer without Graphics/Compute: NO
+
+[PASS] READ-ONLY QUEUE ENUMERATION COMPLETE
