@@ -1,0 +1,1657 @@
+> } > "$REPORT"
+~ $
+~ $ echo "=== API REVIEW COMPLETE ==="
+=== API REVIEW COMPLETE ===
+~ $ echo "REPORT=$REPORT"
+REPORT=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/05_REPORTS/NYAMIST_PHASE01_02_INTEGRATION_API_REVIEW.txt
+~ $ echo
+
+~ $ echo "=== REPORT CONTENT ==="
+=== REPORT CONTENT ===
+~ $ cat "$REPORT"
+=== NYAMIST PHASE 1 + 2 INTEGRATION API REVIEW ===
+Fri Nov 27 19:22:38 +0630 2026
+
+=== SOURCE HASHES BEFORE REVIEW ===
+719c562dcaa0eecf0a35195a62e5c8b5603651b44a2868b6f307d7335720c1d8  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/CraftingSystem.cs
+9a77a741927abe341cf22f71fc553c895b4d0c3cceef2ad83a7c824c16e246ac  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/CraftingTransaction.cs
+10564da997412bb41e5729332664de0e2a916a26b169e8ec9fdc62a2b8223e95  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/DamageSystem.cs
+e1f315c27d8132d6c34b91eb379b378633af61fe80be08e8781c340b1a936356  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/InventoryModel.cs
+549402e746f75a3359a03353e6857c61ea75999705ac675f986c01c496d48430  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/InventoryRules.cs
+24fff795f070e1da3624e335401b20d6462aed626ab7f9eb216d479fa351218b  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/InventorySystem.cs
+0159318de23651d52db10bdbd6bd8247bd22d5ac2e602ef168b21c8869670235  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/ItemDefinition.cs
+ab103e4348f5f8b5b71a9c883ee8681325a0947b8d41ca71cdf5f04c82c287fe  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/PlayerStateMachine.cs
+46537f976d771a0834356d93f330806477f42b1a0862ecc281e7fb60cce8ca27  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/RecipeDefinition.cs
+ff767ef44e809b3ca2f4c7ef311417ddd3e14fcd82c221ac5a0ce05308252db3  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/RecipeEvaluator.cs
+718c4cf92c9cbad02bc0edbdf2822e76b2b8c8e844bd1c2b2327209532753848  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/StatusEffectSystem.cs
+d500e2834357027bf8bd1b513ca535c0e53a5209c421bb34b012162385c59469  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/SurvivalSaveAdapter.cs
+75df33fddafd751b0bf586efac2179a15b0ebc1d07e662613505529dae9229c2  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/SurvivalStats.cs
+91ac3878c9cfeca5c98bf4e4fd4f3143b928a2d112af8e7bc73feb8168c396b4  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/SurvivalSystem.cs
+
+
+==================================================
+FILE: ItemDefinition.cs
+==================================================
+using System;
+
+namespace NYAMIST.Gameplay
+{
+    public sealed class ItemDefinition
+    {
+        public string ItemId { get; }
+        public string DisplayName { get; }
+        public int MaxStack { get; }
+
+        public ItemDefinition(string itemId, string displayName, int maxStack)
+        {
+            if (string.IsNullOrWhiteSpace(itemId))
+                throw new ArgumentException("Item ID is required.", nameof(itemId));
+
+            if (string.IsNullOrWhiteSpace(displayName))
+                throw new ArgumentException("Display name is required.", nameof(displayName));
+
+            if (maxStack < 1)
+                throw new ArgumentOutOfRangeException(nameof(maxStack));
+
+            ItemId = itemId.Trim();
+            DisplayName = displayName.Trim();
+            MaxStack = maxStack;
+        }
+    }
+}
+
+==================================================
+FILE: InventoryModel.cs
+==================================================
+using System;
+using System.Collections.Generic;
+
+namespace NYAMIST.Gameplay                                                                                                                                   {
+    public sealed class InventorySlot
+    {
+        public string ItemId { get; internal set; }
+        public int Count { get; internal set; }
+
+        public bool IsEmpty => string.IsNullOrEmpty(ItemId) || Count <= 0;
+
+        internal InventorySlot(string itemId, int count)
+        {
+            ItemId = itemId;                                                                                                                                             Count = count;
+        }
+
+        internal InventorySlot Clone()
+        {
+            return new InventorySlot(ItemId, Count);
+        }
+    }
+
+    public sealed class InventorySaveData
+    {
+        public const int CurrentSchemaVersion = 1;
+
+        public int SchemaVersion { get; set; } = CurrentSchemaVersion;
+        public int Capacity { get; set; }
+        public List<InventorySlotSaveData> Slots { get; set; }
+            = new List<InventorySlotSaveData>();
+    }
+
+    public sealed class InventorySlotSaveData
+    {
+        public string ItemId { get; set; }
+        public int Count { get; set; }
+    }
+
+    public sealed class InventoryModel
+    {
+        private readonly List<InventorySlot> _slots;
+
+        public int Capacity => _slots.Count;
+        public IReadOnlyList<InventorySlot> Slots => _slots.AsReadOnly();
+
+        public InventoryModel(int capacity)
+        {
+            if (capacity < 1)
+                throw new ArgumentOutOfRangeException(nameof(capacity));
+
+            _slots = new List<InventorySlot>(capacity);
+
+            for (int i = 0; i < capacity; i++)
+                _slots.Add(new InventorySlot(null, 0));
+        }
+
+        public int CountOf(string itemId)
+        {
+            if (string.IsNullOrWhiteSpace(itemId))
+                return 0;
+
+            int total = 0;
+
+            foreach (InventorySlot slot in _slots)
+            {
+                if (!slot.IsEmpty &&
+                    string.Equals(slot.ItemId, itemId, StringComparison.Ordinal))
+                {
+                    total += slot.Count;
+                }
+            }
+
+            return total;
+        }
+
+        public InventoryModel Clone()
+        {
+            InventoryModel clone = new InventoryModel(Capacity);
+
+            for (int i = 0; i < Capacity; i++)
+                clone._slots[i] = _slots[i].Clone();
+
+            return clone;
+        }
+
+        internal bool TryAddUnchecked(ItemDefinition item, int count)
+        {
+            if (item == null || count <= 0)
+                return false;
+
+            int remaining = count;
+
+            // Fill existing compatible stacks first.
+            for (int i = 0; i < Capacity && remaining > 0; i++)
+            {
+                InventorySlot slot = _slots[i];
+
+                if (slot.IsEmpty || slot.ItemId != item.ItemId)
+                    continue;
+
+                int available = item.MaxStack - slot.Count;
+
+                if (available <= 0)
+                    continue;
+
+                int amount = Math.Min(available, remaining);
+                slot.Count += amount;
+                remaining -= amount;
+            }
+
+            // Then use empty slots.
+            for (int i = 0; i < Capacity && remaining > 0; i++)
+            {
+                InventorySlot slot = _slots[i];
+
+                if (!slot.IsEmpty)
+                    continue;
+
+                int amount = Math.Min(item.MaxStack, remaining);
+                slot.ItemId = item.ItemId;
+                slot.Count = amount;
+                remaining -= amount;
+            }
+
+            return remaining == 0;
+        }
+
+        internal bool TryRemoveUnchecked(string itemId, int count)
+        {
+            if (string.IsNullOrWhiteSpace(itemId) || count <= 0)
+                return false;
+
+            if (CountOf(itemId) < count)
+                return false;
+
+            int remaining = count;
+
+            for (int i = 0; i < Capacity && remaining > 0; i++)
+            {
+                InventorySlot slot = _slots[i];
+
+                if (slot.IsEmpty || slot.ItemId != itemId)
+                    continue;
+
+                int amount = Math.Min(slot.Count, remaining);
+                slot.Count -= amount;
+                remaining -= amount;
+
+                if (slot.Count == 0)
+                    slot.ItemId = null;
+            }
+
+            return remaining == 0;
+        }
+
+        internal void ReplaceWith(InventoryModel source)
+        {
+            if (source == null)
+                throw new ArgumentNullException(nameof(source));
+
+            if (source.Capacity != Capacity)
+                throw new InvalidOperationException("Inventory capacity mismatch.");
+
+            for (int i = 0; i < Capacity; i++)
+                _slots[i] = source._slots[i].Clone();
+        }
+
+        public InventorySaveData ToSaveData()
+        {
+            InventorySaveData data = new InventorySaveData
+            {
+                SchemaVersion = InventorySaveData.CurrentSchemaVersion,
+                Capacity = Capacity
+            };
+
+            foreach (InventorySlot slot in _slots)
+            {
+                data.Slots.Add(new InventorySlotSaveData
+                {
+                    ItemId = slot.IsEmpty ? null : slot.ItemId,
+                    Count = slot.IsEmpty ? 0 : slot.Count
+                });
+            }
+
+            return data;
+        }
+
+        public static bool TryFromSaveData(
+            InventorySaveData data,
+            IReadOnlyDictionary<string, ItemDefinition> definitions,
+            out InventoryModel inventory,
+            out string error)
+        {
+            inventory = null;
+            error = null;
+
+            if (data == null)
+            {
+                error = "Save data is null.";
+                return false;
+            }
+
+            if (data.SchemaVersion != InventorySaveData.CurrentSchemaVersion)
+            {
+                error = "Unsupported inventory save schema version.";
+                return false;
+            }
+
+            if (data.Capacity < 1 || data.Slots == null ||
+                data.Slots.Count != data.Capacity)
+            {
+                error = "Invalid inventory capacity or slot data.";
+                return false;
+            }
+
+            if (definitions == null)
+            {
+                error = "Item definition registry is missing.";
+                return false;
+            }
+
+            InventoryModel candidate = new InventoryModel(data.Capacity);
+
+            for (int i = 0; i < data.Slots.Count; i++)
+            {
+                InventorySlotSaveData saved = data.Slots[i];
+
+                if (saved == null)
+                {
+                    error = "Invalid slot entry.";
+                    return false;
+                }
+
+                bool empty = string.IsNullOrEmpty(saved.ItemId);
+
+                if (empty)
+                {
+                    if (saved.Count != 0)
+                    {
+                        error = "Empty slot has a non-zero count.";
+                        return false;
+                    }
+
+                    continue;
+                }
+
+                if (saved.Count < 1 ||
+                    !definitions.TryGetValue(saved.ItemId, out ItemDefinition item) ||
+                    item == null ||
+                    saved.Count > item.MaxStack)
+                {
+                    error = "Invalid saved item or stack count: " + saved.ItemId;
+                    return false;
+                }
+
+                candidate._slots[i].ItemId = item.ItemId;
+                candidate._slots[i].Count = saved.Count;
+            }
+
+            inventory = candidate;
+            return true;
+        }
+    }
+}
+
+==================================================
+FILE: InventoryRules.cs
+==================================================
+using System;
+
+namespace NYAMIST.Gameplay
+{
+    public static class InventoryRules
+    {
+        public static bool CanAdd(
+            InventoryModel inventory,
+            ItemDefinition item,
+            int count)
+        {
+            if (inventory == null || item == null || count <= 0)
+                return false;
+
+            InventoryModel projected = inventory.Clone();
+            return projected.TryAddUnchecked(item, count);
+        }
+
+        public static bool CanRemove(
+            InventoryModel inventory,
+            string itemId,
+            int count)
+        {
+            return inventory != null &&
+                   !string.IsNullOrWhiteSpace(itemId) &&
+                   count > 0 &&
+                   inventory.CountOf(itemId) >= count;
+        }
+    }
+}
+
+==================================================
+FILE: InventorySystem.cs
+==================================================
+using System;
+
+namespace NYAMIST.Gameplay
+{
+    public sealed class InventorySystem
+    {
+        public bool TryAdd(
+            InventoryModel inventory,
+            ItemDefinition item,
+            int count,
+            out string error)
+        {
+            error = null;
+
+            if (inventory == null || item == null || count <= 0)
+            {
+                error = "Invalid inventory add request.";
+                return false;
+            }
+
+            InventoryModel candidate = inventory.Clone();
+
+            if (!candidate.TryAddUnchecked(item, count))
+            {
+                error = "Not enough inventory capacity.";
+                return false;
+            }
+
+            inventory.ReplaceWith(candidate);
+            return true;
+        }
+
+        public bool TryRemove(
+            InventoryModel inventory,
+            string itemId,
+            int count,
+            out string error)
+        {
+            error = null;
+
+            if (inventory == null ||
+                string.IsNullOrWhiteSpace(itemId) ||
+                count <= 0)
+            {
+                error = "Invalid inventory remove request.";
+                return false;
+            }
+
+            InventoryModel candidate = inventory.Clone();
+
+            if (!candidate.TryRemoveUnchecked(itemId, count))
+            {
+                error = "Insufficient item quantity.";
+                return false;
+            }
+
+            inventory.ReplaceWith(candidate);
+            return true;
+        }
+    }
+}
+
+==================================================
+FILE: RecipeDefinition.cs
+==================================================
+using System;
+using System.Collections.Generic;
+
+namespace NYAMIST.Gameplay
+{
+    public sealed class MaterialRequirement
+    {
+        public string ItemId { get; }
+        public int Count { get; }
+
+        public MaterialRequirement(string itemId, int count)
+        {
+            if (string.IsNullOrWhiteSpace(itemId))
+                throw new ArgumentException("Required item ID is missing.");
+
+            if (count < 1)
+                throw new ArgumentOutOfRangeException(nameof(count));
+
+            ItemId = itemId.Trim();
+            Count = count;
+        }
+    }
+
+    public sealed class RecipeDefinition
+    {
+        private readonly List<MaterialRequirement> _requirements;
+
+        public string RecipeId { get; }
+        public string OutputItemId { get; }
+        public int OutputCount { get; }
+        public float CraftingDurationSeconds { get; }
+        public IReadOnlyList<MaterialRequirement> Requirements
+            => _requirements.AsReadOnly();
+
+        public RecipeDefinition(
+            string recipeId,
+            string outputItemId,
+            int outputCount,
+            float craftingDurationSeconds,
+            IEnumerable<MaterialRequirement> requirements)
+        {
+            if (string.IsNullOrWhiteSpace(recipeId))
+                throw new ArgumentException("Recipe ID is required.");
+
+            if (string.IsNullOrWhiteSpace(outputItemId))
+                throw new ArgumentException("Output item ID is required.");
+
+            if (outputCount < 1)
+                throw new ArgumentOutOfRangeException(nameof(outputCount));
+
+            if (float.IsNaN(craftingDurationSeconds) ||
+                float.IsInfinity(craftingDurationSeconds) ||
+                craftingDurationSeconds < 0f)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(craftingDurationSeconds));
+            }
+
+            if (requirements == null)
+                throw new ArgumentNullException(nameof(requirements));
+
+            RecipeId = recipeId.Trim();
+            OutputItemId = outputItemId.Trim();
+            OutputCount = outputCount;
+            CraftingDurationSeconds = craftingDurationSeconds;
+            _requirements = new List<MaterialRequirement>();
+
+            foreach (MaterialRequirement requirement in requirements)
+            {
+                if (requirement == null)
+                    throw new ArgumentException("Null material requirement.");
+
+                _requirements.Add(requirement);
+            }
+
+            if (_requirements.Count == 0)
+                throw new ArgumentException(
+                    "Recipe must define at least one material requirement.");
+        }
+    }
+}
+
+==================================================
+FILE: RecipeEvaluator.cs
+==================================================
+using System;
+using System.Collections.Generic;
+
+namespace NYAMIST.Gameplay
+{
+    public sealed class RecipeEvaluator
+    {
+        public bool TryEvaluate(
+            RecipeDefinition recipe,
+            InventoryModel inventory,
+            IReadOnlyDictionary<string, ItemDefinition> definitions,
+            out InventoryModel resultingInventory,
+            out string error)
+        {
+            resultingInventory = null;
+            error = null;
+
+            if (recipe == null || inventory == null || definitions == null)
+            {
+                error = "Recipe, inventory, or item registry is missing.";
+                return false;
+            }
+
+            if (!definitions.TryGetValue(
+                    recipe.OutputItemId, out ItemDefinition outputItem) ||
+                outputItem == null)
+            {
+                error = "Recipe output item definition not found.";
+                return false;
+            }
+
+            InventoryModel candidate = inventory.Clone();
+
+            // Consume requirements only in the private candidate model.
+            foreach (MaterialRequirement requirement in recipe.Requirements)
+            {
+                if (!definitions.ContainsKey(requirement.ItemId))
+                {
+                    error = "Required item definition not found: " +
+                            requirement.ItemId;
+                    return false;
+                }
+
+                if (!candidate.TryRemoveUnchecked(
+                        requirement.ItemId, requirement.Count))
+                {
+                    error = "Insufficient materials: " + requirement.ItemId;
+                    return false;
+                }
+            }
+
+            // Output capacity is checked after material removal.
+            if (!candidate.TryAddUnchecked(outputItem, recipe.OutputCount))
+            {
+                error = "Inventory has no capacity for recipe output.";
+                return false;
+            }
+
+            resultingInventory = candidate;
+            return true;
+        }
+    }
+}
+
+==================================================
+FILE: CraftingTransaction.cs
+==================================================
+using System;
+
+namespace NYAMIST.Gameplay
+{
+    public enum CraftingTransactionState
+    {
+        Pending = 0,
+        Completed = 1,
+        Failed = 2,
+        Cancelled = 3
+    }
+
+    public sealed class CraftingTransaction
+    {
+        public RecipeDefinition Recipe { get; }
+        public float ElapsedSeconds { get; private set; }
+        public CraftingTransactionState State { get; private set; }
+
+        public float Progress
+        {
+            get
+            {
+                if (Recipe.CraftingDurationSeconds <= 0f)
+                    return State == CraftingTransactionState.Completed ? 1f : 0f;
+
+                float value = ElapsedSeconds / Recipe.CraftingDurationSeconds;
+                return Math.Max(0f, Math.Min(1f, value));
+            }
+        }
+
+        internal CraftingTransaction(RecipeDefinition recipe)
+        {
+            Recipe = recipe ?? throw new ArgumentNullException(nameof(recipe));
+            State = CraftingTransactionState.Pending;
+            ElapsedSeconds = 0f;
+        }
+
+        internal void Advance(float deltaSeconds)
+        {
+            if (State != CraftingTransactionState.Pending)
+                return;
+
+            if (float.IsNaN(deltaSeconds) ||
+                float.IsInfinity(deltaSeconds) ||
+                deltaSeconds < 0f)
+            {
+                throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
+            }
+
+            ElapsedSeconds = Math.Min(
+                Recipe.CraftingDurationSeconds,
+                ElapsedSeconds + deltaSeconds);
+        }
+
+        internal void Complete()
+        {
+            if (State == CraftingTransactionState.Pending)
+                State = CraftingTransactionState.Completed;
+        }
+
+        internal void Fail()
+        {
+            if (State == CraftingTransactionState.Pending)
+                State = CraftingTransactionState.Failed;
+        }
+
+        public void Cancel()
+        {
+            if (State == CraftingTransactionState.Pending)
+                State = CraftingTransactionState.Cancelled;
+        }
+    }
+}
+
+==================================================
+FILE: CraftingSystem.cs
+==================================================
+using System;
+using System.Collections.Generic;
+
+namespace NYAMIST.Gameplay
+{
+    public sealed class CraftingSystem
+    {
+        private readonly RecipeEvaluator _evaluator;
+        private readonly IReadOnlyDictionary<string, ItemDefinition> _definitions;
+
+        private CraftingTransaction _activeTransaction;
+        private InventoryModel _targetInventory;
+
+        public CraftingTransaction ActiveTransaction => _activeTransaction;
+
+        public CraftingSystem(
+            IReadOnlyDictionary<string, ItemDefinition> definitions)
+        {
+            _definitions = definitions ??
+                throw new ArgumentNullException(nameof(definitions));
+
+            _evaluator = new RecipeEvaluator();
+        }
+
+        public bool TryStart(
+            RecipeDefinition recipe,
+            InventoryModel inventory,
+            out CraftingTransaction transaction,
+            out string error)
+        {
+            transaction = null;
+            error = null;
+
+            if (_activeTransaction != null &&
+                _activeTransaction.State == CraftingTransactionState.Pending)
+            {
+                error = "Another crafting transaction is already active.";
+                return false;
+            }
+
+            if (recipe == null || inventory == null)
+            {
+                error = "Recipe or inventory is missing.";
+                return false;
+            }
+
+            // Initial validation. No real inventory mutation occurs here.
+            if (!_evaluator.TryEvaluate(
+                    recipe, inventory, _definitions,
+                    out InventoryModel ignored, out error))
+            {
+                return false;
+            }
+
+            CraftingTransaction candidate =
+                new CraftingTransaction(recipe);
+
+            _activeTransaction = candidate;
+            _targetInventory = inventory;
+            transaction = candidate;
+
+            if (recipe.CraftingDurationSeconds == 0f)
+                CommitActiveTransaction(out error);
+
+            return error == null;
+        }
+
+        public bool Advance(
+            float deltaSeconds,
+            out string error)
+        {
+            error = null;
+
+            if (_activeTransaction == null ||
+                _activeTransaction.State != CraftingTransactionState.Pending)
+            {
+                error = "No active crafting transaction.";
+                return false;
+            }
+
+            if (float.IsNaN(deltaSeconds) ||
+                float.IsInfinity(deltaSeconds) ||
+                deltaSeconds < 0f)
+            {
+                error = "deltaSeconds must be finite and non-negative.";
+                return false;
+            }
+
+            _activeTransaction.Advance(deltaSeconds);
+
+            if (_activeTransaction.ElapsedSeconds <
+                _activeTransaction.Recipe.CraftingDurationSeconds)
+            {
+                return true;
+            }
+
+            return CommitActiveTransaction(out error);
+        }
+
+        private bool CommitActiveTransaction(out string error)
+        {
+            error = null;
+
+            if (_activeTransaction == null || _targetInventory == null)
+            {
+                error = "Crafting transaction context is missing.";
+                return false;
+            }
+
+            // Re-evaluate against current inventory before committing.
+            // This catches inventory changes made during the crafting delay.
+            if (!_evaluator.TryEvaluate(
+                    _activeTransaction.Recipe,
+                    _targetInventory,
+                    _definitions,
+                    out InventoryModel candidate,
+                    out error))
+            {
+                _activeTransaction.Fail();
+                ClearActiveContext();
+                return false;
+            }
+
+            // Single replacement is the commit point.
+            _targetInventory.ReplaceWith(candidate);
+            _activeTransaction.Complete();
+            ClearActiveContext();
+            return true;
+        }
+
+        public bool CancelActive()
+        {
+            if (_activeTransaction == null ||
+                _activeTransaction.State != CraftingTransactionState.Pending)
+            {
+                return false;
+            }
+
+            _activeTransaction.Cancel();
+            ClearActiveContext();
+            return true;
+        }
+
+        private void ClearActiveContext()
+        {
+            _activeTransaction = null;
+            _targetInventory = null;
+        }
+    }
+}
+
+==================================================
+FILE: SurvivalStats.cs
+==================================================
+using System;
+
+namespace NYAMIST.Gameplay
+{
+    public sealed class SurvivalStats
+    {
+        public float Health { get; private set; }
+        public float Calories { get; private set; }
+        public float Fluids { get; private set; }
+        public float Oxygen { get; private set; }
+        public float Stamina { get; private set; }
+
+        public float MaxHealth { get; private set; }
+        public float MaxCalories { get; private set; }
+        public float MaxFluids { get; private set; }
+        public float MaxOxygen { get; private set; }
+        public float MaxStamina { get; private set; }
+
+        public SurvivalStats(
+            float maxHealth, float health,
+            float maxCalories, float calories,
+            float maxFluids, float fluids,
+            float maxOxygen, float oxygen,
+            float maxStamina, float stamina)
+        {
+            ValidateRange("Health", health, maxHealth);
+            ValidateRange("Calories", calories, maxCalories);
+            ValidateRange("Fluids", fluids, maxFluids);
+            ValidateRange("Oxygen", oxygen, maxOxygen);
+            ValidateRange("Stamina", stamina, maxStamina);
+
+            MaxHealth = maxHealth;
+            Health = health;
+            MaxCalories = maxCalories;
+            Calories = calories;
+            MaxFluids = maxFluids;
+            Fluids = fluids;
+            MaxOxygen = maxOxygen;
+            Oxygen = oxygen;
+            MaxStamina = maxStamina;
+            Stamina = stamina;
+        }
+
+        internal bool TryApplyDeltas(
+            float healthDelta,
+            float caloriesDelta,
+            float fluidsDelta,
+            float oxygenDelta,
+            float staminaDelta,
+            out string error)
+        {
+            error = null;
+
+            if (!IsFinite(healthDelta) ||
+                !IsFinite(caloriesDelta) ||
+                !IsFinite(fluidsDelta) ||
+                !IsFinite(oxygenDelta) ||
+                !IsFinite(staminaDelta))
+            {
+                error = "Stat deltas must be finite.";
+                return false;
+            }
+
+            // Reject arithmetic overflow before clamping.
+            float rawHealth = Health + healthDelta;
+            float rawCalories = Calories + caloriesDelta;
+            float rawFluids = Fluids + fluidsDelta;
+            float rawOxygen = Oxygen + oxygenDelta;
+            float rawStamina = Stamina + staminaDelta;
+
+            if (!IsFinite(rawHealth) ||
+                !IsFinite(rawCalories) ||
+                !IsFinite(rawFluids) ||
+                !IsFinite(rawOxygen) ||
+                !IsFinite(rawStamina))
+            {
+                error = "Stat calculation overflowed.";
+                return false;
+            }
+
+            float nextHealth = Clamp(rawHealth, MaxHealth);
+            float nextCalories = Clamp(rawCalories, MaxCalories);
+            float nextFluids = Clamp(rawFluids, MaxFluids);
+            float nextOxygen = Clamp(rawOxygen, MaxOxygen);
+            float nextStamina = Clamp(rawStamina, MaxStamina);
+
+            // Commit only after all five calculations are valid.
+            Health = nextHealth;
+            Calories = nextCalories;
+            Fluids = nextFluids;
+            Oxygen = nextOxygen;
+            Stamina = nextStamina;
+            return true;
+        }
+
+        private static float Clamp(float value, float maximum)
+        {
+            return Math.Max(0f, Math.Min(maximum, value));
+        }
+
+        private static void ValidateRange(
+            string name, float value, float maximum)
+        {
+            if (!IsFinite(maximum) || maximum <= 0f)
+                throw new ArgumentOutOfRangeException(
+                    "maximum", name + " maximum must be finite and positive.");
+
+            if (!IsFinite(value) || value < 0f || value > maximum)
+                throw new ArgumentOutOfRangeException(
+                    "value", name + " must be between zero and its maximum.");
+        }
+
+        internal static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+    }
+}
+
+==================================================
+FILE: SurvivalSystem.cs
+==================================================
+using System;
+
+namespace NYAMIST.Gameplay
+{
+    public sealed class SurvivalRates
+    {
+        public float HealthPerSecond { get; private set; }
+        public float CaloriesPerSecond { get; private set; }
+        public float FluidsPerSecond { get; private set; }
+        public float OxygenPerSecond { get; private set; }
+        public float StaminaPerSecond { get; private set; }
+
+        public SurvivalRates(
+            float healthPerSecond,
+            float caloriesPerSecond,
+            float fluidsPerSecond,
+            float oxygenPerSecond,
+            float staminaPerSecond)
+        {
+            if (!SurvivalStats.IsFinite(healthPerSecond) ||
+                !SurvivalStats.IsFinite(caloriesPerSecond) ||
+                !SurvivalStats.IsFinite(fluidsPerSecond) ||
+                !SurvivalStats.IsFinite(oxygenPerSecond) ||
+                !SurvivalStats.IsFinite(staminaPerSecond))
+                throw new ArgumentOutOfRangeException(
+                    "rates", "All survival rates must be finite.");
+
+            HealthPerSecond = healthPerSecond;
+            CaloriesPerSecond = caloriesPerSecond;
+            FluidsPerSecond = fluidsPerSecond;
+            OxygenPerSecond = oxygenPerSecond;
+            StaminaPerSecond = staminaPerSecond;
+        }
+    }
+
+    public sealed class SurvivalSystem
+    {
+        public bool Advance(
+            SurvivalStats stats,
+            SurvivalRates rates,
+            float deltaSeconds,
+            out string error)
+        {
+            error = null;
+
+            if (stats == null || rates == null)
+            {
+                error = "Survival stats or rates are missing.";
+                return false;
+            }
+
+            if (!SurvivalStats.IsFinite(deltaSeconds) ||
+                deltaSeconds < 0f)
+            {
+                error = "deltaSeconds must be finite and non-negative.";
+                return false;
+            }
+
+            return stats.TryApplyDeltas(
+                rates.HealthPerSecond * deltaSeconds,
+                rates.CaloriesPerSecond * deltaSeconds,
+                rates.FluidsPerSecond * deltaSeconds,
+                rates.OxygenPerSecond * deltaSeconds,
+                rates.StaminaPerSecond * deltaSeconds,
+                out error);
+        }
+    }
+}
+
+==================================================
+FILE: DamageSystem.cs
+==================================================
+using System;
+
+namespace NYAMIST.Gameplay
+{
+    public sealed class DamageSystem
+    {
+        public bool TryApplyDamage(
+            SurvivalStats stats,
+            float amount,
+            out bool isDead,
+            out string error)
+        {
+            isDead = false;
+            error = null;
+
+            if (stats == null)
+            {
+                error = "Survival stats are missing.";
+                return false;
+            }
+
+            if (!SurvivalStats.IsFinite(amount) || amount < 0f)
+            {
+                error = "Damage must be finite and non-negative.";
+                return false;
+            }
+
+            if (!stats.TryApplyDeltas(
+                -amount, 0f, 0f, 0f, 0f, out error))
+                return false;
+
+            isDead = stats.Health <= 0f;
+            return true;
+        }
+
+        public bool TryApplyHealing(
+            SurvivalStats stats,
+            float amount,
+            out string error)
+        {
+            error = null;
+
+            if (stats == null)
+            {                                                                                                                                                                error = "Survival stats are missing.";
+                return false;
+            }
+
+            if (!SurvivalStats.IsFinite(amount) || amount < 0f)
+            {
+                error = "Healing must be finite and non-negative.";
+                return false;
+            }
+
+            return stats.TryApplyDeltas(
+                amount, 0f, 0f, 0f, 0f, out error);
+        }
+    }
+}
+
+==================================================
+FILE: StatusEffectSystem.cs
+==================================================
+using System;
+using System.Collections.Generic;
+
+namespace NYAMIST.Gameplay
+{
+    public sealed class StatusEffectDefinition
+    {
+        public string EffectId { get; private set; }
+        public float DurationSeconds { get; private set; }
+
+        public float HealthPerSecond { get; private set; }
+        public float CaloriesPerSecond { get; private set; }
+        public float FluidsPerSecond { get; private set; }
+        public float OxygenPerSecond { get; private set; }
+        public float StaminaPerSecond { get; private set; }
+
+        public StatusEffectDefinition(
+            string effectId,
+            float durationSeconds,
+            float healthPerSecond,
+            float caloriesPerSecond,
+            float fluidsPerSecond,
+            float oxygenPerSecond,
+            float staminaPerSecond)
+        {
+            if (string.IsNullOrWhiteSpace(effectId))
+                throw new ArgumentException("Effect ID is required.");
+
+            if (!SurvivalStats.IsFinite(durationSeconds) ||
+                durationSeconds <= 0f)
+                throw new ArgumentOutOfRangeException("durationSeconds");
+
+            if (!SurvivalStats.IsFinite(healthPerSecond) ||
+                !SurvivalStats.IsFinite(caloriesPerSecond) ||
+                !SurvivalStats.IsFinite(fluidsPerSecond) ||
+                !SurvivalStats.IsFinite(oxygenPerSecond) ||
+                !SurvivalStats.IsFinite(staminaPerSecond))
+                throw new ArgumentOutOfRangeException(
+                    "rates", "Effect rates must be finite.");
+
+            EffectId = effectId;
+            DurationSeconds = durationSeconds;
+            HealthPerSecond = healthPerSecond;
+            CaloriesPerSecond = caloriesPerSecond;
+            FluidsPerSecond = fluidsPerSecond;
+            OxygenPerSecond = oxygenPerSecond;
+            StaminaPerSecond = staminaPerSecond;
+        }
+    }
+
+    public sealed class StatusEffectSaveData
+    {
+        public string EffectId { get; set; }
+        public float RemainingSeconds { get; set; }
+        public float HealthPerSecond { get; set; }
+        public float CaloriesPerSecond { get; set; }
+        public float FluidsPerSecond { get; set; }
+        public float OxygenPerSecond { get; set; }
+        public float StaminaPerSecond { get; set; }
+    }
+
+    public sealed class StatusEffectSystem
+    {
+        private sealed class ActiveEffect
+        {
+            public StatusEffectDefinition Definition;
+            public float RemainingSeconds;
+        }
+
+        private readonly Dictionary<string, ActiveEffect> _active =
+            new Dictionary<string, ActiveEffect>(StringComparer.Ordinal);
+
+        public int ActiveCount
+        {
+            get { return _active.Count; }
+        }
+
+        // Applying an existing ID intentionally refreshes its definition
+        // and resets its remaining duration.
+        public bool TryApply(
+            StatusEffectDefinition definition,
+            out string error)
+        {
+            error = null;
+
+            if (definition == null)
+            {
+                error = "Status effect definition is missing.";
+                return false;
+            }
+
+            _active[definition.EffectId] = new ActiveEffect
+            {
+                Definition = definition,
+                RemainingSeconds = definition.DurationSeconds
+            };
+
+            return true;
+        }
+
+        public bool Remove(string effectId)
+        {
+            if (string.IsNullOrWhiteSpace(effectId))
+                return false;
+
+            return _active.Remove(effectId);
+        }
+
+        public List<StatusEffectSaveData> CaptureActiveEffects()
+        {
+            List<string> ids = new List<string>(_active.Keys);
+            ids.Sort(StringComparer.Ordinal);
+
+            List<StatusEffectSaveData> result =
+                new List<StatusEffectSaveData>(ids.Count);
+
+            foreach (string id in ids)
+            {
+                ActiveEffect active = _active[id];
+                StatusEffectDefinition d = active.Definition;
+
+                result.Add(new StatusEffectSaveData
+                {                                                                                                                                                                EffectId = id,
+                    RemainingSeconds = active.RemainingSeconds,
+                    HealthPerSecond = d.HealthPerSecond,
+                    CaloriesPerSecond = d.CaloriesPerSecond,                                                                                                                     FluidsPerSecond = d.FluidsPerSecond,
+                    OxygenPerSecond = d.OxygenPerSecond,
+                    StaminaPerSecond = d.StaminaPerSecond
+                });
+            }
+
+            return result;
+        }
+                                                                                                                                                                     // Validate the complete replacement before changing current state.
+        public bool TryReplaceActiveEffects(
+            IReadOnlyCollection<StatusEffectSaveData> savedEffects,
+            out string error)
+        {
+            error = null;
+
+            if (savedEffects == null)
+            {                                                                                                                                                                error = "Saved status effects are missing.";
+                return false;
+            }                                                                                                                                                
+            Dictionary<string, ActiveEffect> candidate =
+                new Dictionary<string, ActiveEffect>(StringComparer.Ordinal);
+
+            foreach (StatusEffectSaveData saved in savedEffects)
+            {
+                if (saved == null ||
+                    string.IsNullOrWhiteSpace(saved.EffectId))
+                {
+                    error = "Saved status effect entry is invalid.";
+                    return false;
+                }
+
+                if (candidate.ContainsKey(saved.EffectId))
+                {
+                    error = "Duplicate saved status effect ID.";
+                    return false;
+                }
+
+                if (!SurvivalStats.IsFinite(saved.RemainingSeconds) ||
+                    saved.RemainingSeconds <= 0f)
+                {
+                    error = "Saved remaining duration must be finite and positive.";
+                    return false;
+                }
+
+                StatusEffectDefinition definition;
+
+                try
+                {
+                    definition = new StatusEffectDefinition(
+                        saved.EffectId,
+                        saved.RemainingSeconds,
+                        saved.HealthPerSecond,
+                        saved.CaloriesPerSecond,
+                        saved.FluidsPerSecond,
+                        saved.OxygenPerSecond,
+                        saved.StaminaPerSecond);
+                }
+                catch (ArgumentException ex)
+                {
+                    error = "Invalid saved status effect: " + ex.Message;
+                    return false;
+                }
+
+                candidate.Add(saved.EffectId, new ActiveEffect
+                {
+                    Definition = definition,
+                    RemainingSeconds = saved.RemainingSeconds
+                });
+            }
+
+            _active.Clear();
+
+            foreach (KeyValuePair<string, ActiveEffect> pair in candidate)
+                _active.Add(pair.Key, pair.Value);
+
+            return true;
+        }
+
+        public bool Advance(
+            SurvivalStats stats,
+            float deltaSeconds,
+            out string error)
+        {
+            error = null;
+
+            if (stats == null)
+            {
+                error = "Survival stats are missing.";
+                return false;
+            }
+
+            if (!SurvivalStats.IsFinite(deltaSeconds) ||
+                deltaSeconds < 0f)
+            {
+                error = "deltaSeconds must be finite and non-negative.";
+                return false;
+            }
+
+            float healthDelta = 0f;
+            float caloriesDelta = 0f;
+            float fluidsDelta = 0f;
+            float oxygenDelta = 0f;
+            float staminaDelta = 0f;
+
+            List<string> expired = new List<string>();
+            List<string> ids = new List<string>(_active.Keys);
+            ids.Sort(StringComparer.Ordinal);
+
+            // Stable ordinal ordering keeps float aggregation deterministic.
+            foreach (string id in ids)
+            {
+                ActiveEffect active = _active[id];
+                float effectiveSeconds = Math.Min(
+                    deltaSeconds, active.RemainingSeconds);
+
+                StatusEffectDefinition d = active.Definition;
+
+                healthDelta += d.HealthPerSecond * effectiveSeconds;
+                caloriesDelta += d.CaloriesPerSecond * effectiveSeconds;
+                fluidsDelta += d.FluidsPerSecond * effectiveSeconds;
+                oxygenDelta += d.OxygenPerSecond * effectiveSeconds;
+                staminaDelta += d.StaminaPerSecond * effectiveSeconds;
+
+                if (effectiveSeconds >= active.RemainingSeconds)
+                    expired.Add(id);
+            }
+
+            if (!stats.TryApplyDeltas(
+                healthDelta,
+                caloriesDelta,
+                fluidsDelta,
+                oxygenDelta,
+                staminaDelta,
+                out error))
+                return false;
+
+            foreach (string id in ids)
+            {
+                if (!expired.Contains(id))
+                    _active[id].RemainingSeconds -= deltaSeconds;
+            }
+
+            foreach (string id in expired)
+                _active.Remove(id);
+
+            return true;
+        }
+    }
+}
+
+==================================================
+FILE: PlayerStateMachine.cs
+==================================================
+using System;
+using System.Collections.Generic;
+
+namespace NYAMIST.Gameplay
+{
+    public sealed class PlayerStateMachine
+    {
+        private readonly Dictionary<string, HashSet<string>> _transitions;
+        private readonly HashSet<string> _knownStates;
+
+        public string CurrentState { get; private set; }
+
+        public PlayerStateMachine(
+            string initialState,
+            IReadOnlyDictionary<string, IReadOnlyCollection<string>>
+                allowedTransitions)
+        {
+            if (string.IsNullOrWhiteSpace(initialState))
+                throw new ArgumentException("Initial state is required.");
+
+            if (allowedTransitions == null)
+                throw new ArgumentNullException(nameof(allowedTransitions));
+
+            _transitions = new Dictionary<string, HashSet<string>>(
+                StringComparer.Ordinal);
+
+            _knownStates = new HashSet<string>(StringComparer.Ordinal);
+
+            foreach (KeyValuePair<string, IReadOnlyCollection<string>> pair
+                in allowedTransitions)
+            {
+                if (string.IsNullOrWhiteSpace(pair.Key) ||
+                    pair.Value == null)
+                    throw new ArgumentException(
+                        "Transition definitions are invalid.");
+
+                HashSet<string> targets = new HashSet<string>(
+                    StringComparer.Ordinal);
+
+                _knownStates.Add(pair.Key);
+
+                foreach (string target in pair.Value)
+                {
+                    if (string.IsNullOrWhiteSpace(target))
+                        throw new ArgumentException(
+                            "Transition target is invalid.");
+
+                    targets.Add(target);
+                    _knownStates.Add(target);
+                }
+
+                _transitions.Add(pair.Key, targets);
+            }
+
+            // A terminal state is valid if it appears as a target,
+            // even when it has no outgoing transition entry.
+            if (!_knownStates.Contains(initialState))
+                throw new ArgumentException(
+                    "Initial state is not defined in the transition graph.");
+
+            CurrentState = initialState;
+        }
+
+        public bool TryTransition(
+            string nextState,
+            out string error)
+        {
+            error = null;
+
+            if (string.IsNullOrWhiteSpace(nextState))
+            {
+                error = "Next state is required.";
+                return false;
+            }
+
+            if (string.Equals(
+                CurrentState, nextState, StringComparison.Ordinal))
+                return true;
+
+            HashSet<string> allowed;
+
+            if (!_transitions.TryGetValue(CurrentState, out allowed) ||
+                !allowed.Contains(nextState))
+            {
+                error = "State transition is not allowed.";
+                return false;
+            }
+
+            CurrentState = nextState;
+            return true;
+        }
+    }
+}
+
+==================================================
+FILE: SurvivalSaveAdapter.cs
+==================================================
+using System;
+using System.Collections.Generic;
+
+namespace NYAMIST.Gameplay
+{
+    public sealed class SurvivalSaveData
+    {
+        public int SchemaVersion { get; set; }
+
+        public float Health { get; set; }
+        public float Calories { get; set; }
+        public float Fluids { get; set; }
+        public float Oxygen { get; set; }
+        public float Stamina { get; set; }
+
+        public float MaxHealth { get; set; }
+        public float MaxCalories { get; set; }
+        public float MaxFluids { get; set; }
+        public float MaxOxygen { get; set; }
+        public float MaxStamina { get; set; }
+
+        public List<StatusEffectSaveData> ActiveEffects { get; set; }
+        public string CurrentPlayerState { get; set; }
+    }
+
+    public sealed class SurvivalSaveAdapter
+    {
+        public const int CurrentSchemaVersion = 2;
+        private const int PreviousSchemaVersion = 1;
+
+        // Compatibility overload for stats-only callers.
+        public SurvivalSaveData Capture(SurvivalStats stats)
+        {
+            return Capture(stats, null, null);
+        }
+
+        public SurvivalSaveData Capture(
+            SurvivalStats stats,
+            StatusEffectSystem statusEffects,
+            PlayerStateMachine stateMachine)
+        {
+            if (stats == null)
+                throw new ArgumentNullException(nameof(stats));
+
+            return new SurvivalSaveData
+            {
+                SchemaVersion = CurrentSchemaVersion,
+
+                Health = stats.Health,
+                Calories = stats.Calories,                                                                                                                                   Fluids = stats.Fluids,
+                Oxygen = stats.Oxygen,
+                Stamina = stats.Stamina,
+
+                MaxHealth = stats.MaxHealth,
+                MaxCalories = stats.MaxCalories,
+                MaxFluids = stats.MaxFluids,
+                MaxOxygen = stats.MaxOxygen,
+                MaxStamina = stats.MaxStamina,
+
+                ActiveEffects = statusEffects == null                                                                                                                            ? new List<StatusEffectSaveData>()
+                    : statusEffects.CaptureActiveEffects(),
+
+                CurrentPlayerState = stateMachine == null
+                    ? null
+                    : stateMachine.CurrentState
+            };
+        }
+
+        // Stats-only restore supports schema 1 and schema 2.
+        public bool TryRestore(
+            SurvivalSaveData data,
+            out SurvivalStats stats,
+            out string error)
+        {
+            stats = null;
+            error = null;
+
+            if (data == null)
+            {
+                error = "Survival save data is missing.";
+                return false;
+            }
+
+            if (data.SchemaVersion != PreviousSchemaVersion &&
+                data.SchemaVersion != CurrentSchemaVersion)
+            {
+                error = "Unsupported survival save schema version.";
+                return false;
+            }                                                                                                                                                
+            return TryRestoreStats(data, out stats, out error);
+        }
+
+        // Full schema 2 restore. The supplied graph defines valid states.
+        public bool TryRestore(
+            SurvivalSaveData data,
+            IReadOnlyDictionary<string, IReadOnlyCollection<string>>
+                allowedTransitions,
+            out SurvivalStats stats,
+            out StatusEffectSystem statusEffects,
+            out PlayerStateMachine stateMachine,
+            out string error)
+        {
+            stats = null;
+            statusEffects = null;
+            stateMachine = null;
+            error = null;
+
+            if (data == null)
+            {
+                error = "Survival save data is missing.";
+                return false;
+            }
+
+            if (data.SchemaVersion != CurrentSchemaVersion)
+            {
+                error = "Full restore requires save schema version 2.";
+                return false;
+            }
+
+            if (allowedTransitions == null)
+            {
+                error = "Player transition graph is missing.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(data.CurrentPlayerState))
+            {
+                error = "Saved current player state is missing.";
+                return false;
+            }
+
+            SurvivalStats restoredStats;
+
+            if (!TryRestoreStats(data, out restoredStats, out error))
+                return false;
+
+            PlayerStateMachine restoredState;
+
+            try
+            {
+                restoredState = new PlayerStateMachine(
+                    data.CurrentPlayerState, allowedTransitions);
+            }
+            catch (ArgumentException ex)
+            {
+                error = "Invalid saved player state: " + ex.Message;
+                return false;
+            }
+
+            StatusEffectSystem restoredEffects = new StatusEffectSystem();
+
+            if (!restoredEffects.TryReplaceActiveEffects(
+                data.ActiveEffects, out error))
+                return false;
+
+            // Publish outputs only after every component is valid.
+            stats = restoredStats;
+            statusEffects = restoredEffects;
+            stateMachine = restoredState;
+            return true;
+        }
+
+        private static bool TryRestoreStats(
+            SurvivalSaveData data,
+            out SurvivalStats stats,
+            out string error)
+        {
+            stats = null;
+            error = null;
+
+            try
+            {
+                stats = new SurvivalStats(
+                    data.MaxHealth, data.Health,
+                    data.MaxCalories, data.Calories,
+                    data.MaxFluids, data.Fluids,
+                    data.MaxOxygen, data.Oxygen,
+                    data.MaxStamina, data.Stamina);
+
+                return true;
+            }
+            catch (ArgumentException ex)
+            {
+                error = "Invalid survival save data: " + ex.Message;
+                stats = null;
+                return false;
+            }
+        }
+    }
+}
+
+=== SOURCE HASHES AFTER REVIEW ===
+719c562dcaa0eecf0a35195a62e5c8b5603651b44a2868b6f307d7335720c1d8  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/CraftingSystem.cs
+9a77a741927abe341cf22f71fc553c895b4d0c3cceef2ad83a7c824c16e246ac  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/CraftingTransaction.cs
+10564da997412bb41e5729332664de0e2a916a26b169e8ec9fdc62a2b8223e95  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/DamageSystem.cs
+e1f315c27d8132d6c34b91eb379b378633af61fe80be08e8781c340b1a936356  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/InventoryModel.cs
+549402e746f75a3359a03353e6857c61ea75999705ac675f986c01c496d48430  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/InventoryRules.cs
+24fff795f070e1da3624e335401b20d6462aed626ab7f9eb216d479fa351218b  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/InventorySystem.cs
+0159318de23651d52db10bdbd6bd8247bd22d5ac2e602ef168b21c8869670235  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/ItemDefinition.cs
+ab103e4348f5f8b5b71a9c883ee8681325a0947b8d41ca71cdf5f04c82c287fe  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/PlayerStateMachine.cs
+46537f976d771a0834356d93f330806477f42b1a0862ecc281e7fb60cce8ca27  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/RecipeDefinition.cs
+ff767ef44e809b3ca2f4c7ef311417ddd3e14fcd82c221ac5a0ce05308252db3  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/RecipeEvaluator.cs
+718c4cf92c9cbad02bc0edbdf2822e76b2b8c8e844bd1c2b2327209532753848  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/StatusEffectSystem.cs
+d500e2834357027bf8bd1b513ca535c0e53a5209c421bb34b012162385c59469  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/SurvivalSaveAdapter.cs
+75df33fddafd751b0bf586efac2179a15b0ebc1d07e662613505529dae9229c2  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/SurvivalStats.cs
+91ac3878c9cfeca5c98bf4e4fd4f3143b928a2d112af8e7bc73feb8168c396b4  /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/SurvivalSystem.cs
+
+=== REVIEW RESULT ===                                                                                                                                        SOURCE_MODIFIED_BY_REVIEW=NO
+INTEGRATION_TESTS_CREATED=NO
+INTEGRATION_TESTS_RUN=NO
+~ $
