@@ -1,0 +1,613 @@
+> PY
+============================================================================
+NYAMIST PHASE 3 — READ-ONLY SEMANTIC CODE AUDIT
+============================================================================
+TIME=2026-11-27T21:07:34
+WORKSPACE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK
+SOURCE_DIR=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP
+MODE=READ_ONLY
+SOURCE_MODIFICATION=PROHIBITED
+ORIGINAL_SOURCE_MODIFICATION=PROHIBITED
+
+============================================================================
+SECTION 0 — PHASE 3 SOURCE INVENTORY
+============================================================================
+[FOUND] AtmosphereModel.cs SHA256=6f4f60c8c00d568f1ba8a8166f577e0b96e185defa32ba486123e9fccf6665a8
+[FOUND] BuoyancyModels.cs SHA256=8fe96e9cef92deed91933ffbcaa14800ca8b08c2b5a485111400223fdd2a78aa
+[FOUND] CurrentField.cs SHA256=0ea248c929549694248d369e8d0d0db5a4d8e1816cc90e7c22dc148497c64ad1
+[FOUND] DayNightEvaluator.cs SHA256=91709dd91468151ad93fedd462d723a9fc46029a272964e9d02092550acd550d
+[FOUND] GameCalendar.cs SHA256=056f3a6e6e2c5ffa9e1b9c114fb099b9ac48ac0c7f04daad079fe57798726de2
+[FOUND] GameClock.cs SHA256=7bca2d9449228518b7ae0c21724a6f4213300bec8a0091163e995323b56b7f8d
+[FOUND] IWaveQueryProvider.cs SHA256=208e72228ac38dca46322878532000692f03cb28d217cf0bffca8e6498089dae                                                        [FOUND] QUERY_MODE.cs SHA256=98a6ec6ed456f8bf4ac19b0fc4894b688cd87ba418f1970d8606cbd889855156
+[FOUND] SolarPositionCalculator.cs SHA256=b843ee511f45766da8f6dc928595639d3ca6289e5723dfff51f1eefce46a2e9d
+[FOUND] WaveQuery.cs SHA256=7376540046247c210e7203ed17bf760c3878880cfd57981cfd826fc6b42bc9c2
+[FOUND] WaveQueryScheduler.cs SHA256=cf673bc67dcc83ae60ab8fac12813f3327f0cb010267a6eeb6fe6fd93d87a015
+[FOUND] WeatherSimulation.cs SHA256=752c2b97b2d6f0dcd663f2763061525175307fdb45d071ba3a0d98e2e3f6a517
+
+EXPECTED_FILES=12
+READ_SUCCESS=12
+MISSING=0
+READ_ERRORS=0
+                                                                                                                                                             [PASS] Phase 3 source inventory                                                                                                                                - All 12 expected Phase 3 source files were read.
+  - SHA256 fingerprints recorded for every file.
+
+============================================================================
+SECTION 1 — NUMERICAL OVERFLOW & INVALID INPUT
+============================================================================
+[PASS] Numerical overflow and invalid input handling
+  - Finite-value checks and invalid-input rejection patterns exist.
+  - This is structural evidence, not proof that every numeric path is safe.
+  - Numeric validation evidence:
+  - L13: if (!double.IsFinite(weatherVisibility))
+  - L14: throw new ArgumentOutOfRangeException(nameof(weatherVisibility));
+  - L39: if (!double.IsFinite(centerY) || !double.IsFinite(halfHeight) ||
+  - L40: !double.IsFinite(waterHeight) || halfHeight <= 0)
+  - L41: throw new ArgumentOutOfRangeException(nameof(halfHeight));
+  - L49: if (!double.IsFinite(radius) || radius <= 0 ||
+  - L50: !double.IsFinite(waterDepth))
+  - L51: throw new ArgumentOutOfRangeException(nameof(radius));
+  - L86: if (!double.IsFinite(density) || density <= 0 ||
+  - L87: !double.IsFinite(gravity) || gravity < 0 ||
+  - L88: !double.IsFinite(damping) || damping < 0)
+  - L89: throw new ArgumentOutOfRangeException(nameof(density));
+  - L99: if (!double.IsFinite(mass) || mass <= 0 ||
+  - L100: !double.IsFinite(fluidDensity) || fluidDensity <= 0 ||
+  - L101: !double.IsFinite(gravityMagnitude) || gravityMagnitude < 0 ||
+  - L102: !double.IsFinite(dragCoefficient) || dragCoefficient < 0)
+  - L103: throw new ArgumentOutOfRangeException(nameof(mass));
+  - L127: if (threshold <= 0) throw new ArgumentOutOfRangeException(nameof(threshold));
+  - Float/vector conversion evidence:
+  - L77: Vector3 buoyancy = new Vector3(0, (float)lift, 0);
+  - L78: Vector3 drag = -voxel.Velocity * (float)(damping * voxel.Mass);
+  - L106: Vector3 lift = new Vector3(0,
+  - L107: (float)(fluidDensity * volume * gravityMagnitude), 0);
+  - L111: (float)(0.5 * dragCoefficient * fluidDensity * volume * speed * speed)
+  - L170: public Vector2 Velocity => new Vector2(
+  - L171: (float)(Math.Cos(DirectionRadians) * SpeedMetersPerSecond),
+  - L172: (float)(Math.Sin(DirectionRadians) * SpeedMetersPerSecond));
+  - L178: return Velocity * (float)deltaSeconds;
+  - Range/zero guard evidence:
+  - L16: double daylight = Math.Clamp(Math.Sin(sun.AltitudeRadians), 0, 1);
+  - L17: double visibility = Math.Clamp(weatherVisibility, 0, 1);
+  - L44: return Math.Clamp((waterHeight - bottom) / (top - bottom), 0, 1);
+  - L52: double h = Math.Clamp(waterDepth + radius, 0, 2 * radius);
+  - L73: if (voxel.Volume <= 0 || voxel.Mass < 0) continue;
+  - L127: if (threshold <= 0) throw new ArgumentOutOfRangeException(nameof(threshold));
+  - L240: if (length <= 0) throw new ArgumentOutOfRangeException(nameof(daysPerMonth));
+  - L250: if (count < 0 || count > 100000000) return false;
+  - L368: double altitude = Math.Asin(Math.Clamp(sinAlt, -1, 1));
+  - L517: if (events == null || events.Count == 0) return false;
+  - L526: if (total <= 0) return false;
+  - L533: if (item == null || item.Weight <= 0) continue;
+
+============================================================================
+SECTION 2 — WEATHER RANDOM-STATE DETERMINISM
+============================================================================
+[PASS] Weather random-state determinism
+  - Explicit random-state and seed protection patterns were found.
+  - Repeatability still needs same-seed/same-input replay testing.
+  - L47: public ulong RandomState { get; set; }
+  - L52: private ulong _randomState;
+  - L55: public WeatherSimulation(ulong seed)
+  - L57: _randomState = seed == 0 ? 0x9E3779B97F4A7C15UL : seed;
+  - L62: ulong x = _randomState;
+  - L64: _randomState = x;
+  - L90: selected ??= FindLastWeighted(events);
+  - L100: private static WeatherEventDefinition FindLastWeighted(
+  - L129: RandomState = _randomState
+  - L139: data.WindSpeedMetersPerSecond < 0 || data.RandomState == 0)
+  - L146: _randomState = data.RandomState;
+
+============================================================================
+SECTION 3 — SAVE / RESTORE ATOMICITY
+============================================================================
+[REVIEW] Save/Restore atomicity
+  - Staged restore or temporary-state pattern not detected.
+  - Check whether object fields are mutated before all validation completes.
+  - GameClock.cs:
+  -   L5: public sealed class GameClockSaveData
+  -   L7: public int SchemaVersion { get; set; } = 1;
+  -   L18: return false;
+  -   L20: if (!double.IsFinite(next)) return false;
+  -   L25: public GameClockSaveData Capture() =>
+  -   L26: new GameClockSaveData { ElapsedSeconds = ElapsedSeconds };
+  -   L28: public bool TryRestore(GameClockSaveData data)
+  -   L30: if (data == null || data.SchemaVersion != 1 ||
+  -   L32: data.ElapsedSeconds < 0) return false;
+  -   L33: ElapsedSeconds = data.ElapsedSeconds;
+  - GameCalendar.cs:
+  -   L5: public sealed class GameCalendarSaveData
+  -   L7: public int SchemaVersion { get; set; } = 1;
+  -   L25: throw new ArgumentException("Calendar requires 12 month lengths.");
+  -   L27: if (length <= 0) throw new ArgumentOutOfRangeException(nameof(daysPerMonth));
+  -   L31: throw new ArgumentOutOfRangeException(nameof(day));
+  -   L37: if (count < 0 || count > 100000000) return false;
+  -   L39: if (total < DaysElapsed) return false;
+  -   L55: public GameCalendarSaveData Capture() => new GameCalendarSaveData
+  -   L60: public bool TryRestore(GameCalendarSaveData data)
+  -   L62: if (data == null || data.SchemaVersion != 1 ||
+  -   L65: data.DaysElapsed < 0) return false;
+  -   L66: Year = data.Year; Month = data.Month; Day = data.Day;
+  -   L67: DaysElapsed = data.DaysElapsed;
+  - WeatherSimulation.cs:
+  -   L24: throw new ArgumentException("Invalid weather event definition.");
+  -   L40: public sealed class WeatherSaveData
+  -   L42: public int SchemaVersion { get; set; } = 1;
+  -   L70: if (events == null || events.Count == 0) return false;
+  -   L77: if (!double.IsFinite(total)) return false;
+  -   L79: if (total <= 0) return false;
+  -   L91: if (selected == null) return false;
+  -   L110: if (!double.IsFinite(deltaSeconds) || deltaSeconds < 0) return false;
+  -   L123: public WeatherSaveData Capture() => new WeatherSaveData
+  -   L132: public bool TryRestore(WeatherSaveData data)
+  -   L134: if (data == null || data.SchemaVersion != 1 ||
+  -   L140: return false;
+  -   L142: State.EventId = data.EventId;
+  -   L143: State.RemainingSeconds = data.RemainingSeconds;
+
+============================================================================
+SECTION 4 — BUOYANCY EQUATION COMPARISON
+============================================================================
+[REVIEW] BuoyancyModels vs original Beam/Ceto equations
+  - New and original equation-related code was located.
+  - Formula parity still requires term-by-term comparison of units, signs, axes, density, mass, drag and force application.
+  - Matching variable names alone is not proof of equivalent physics.
+  - NYAMIST buoyancy evidence:
+  - L7: public static class SubmersionCalculator
+  - L20: public static double SphereSubmergedVolume(double radius, double waterDepth)
+  - L22: if (!double.IsFinite(radius) || radius <= 0 ||
+  - L24: throw new ArgumentOutOfRangeException(nameof(radius));
+  - L25: double h = Math.Clamp(waterDepth + radius, 0, 2 * radius);                                                                                            - L26: return Math.PI * h * h * (radius - h / 3.0);
+  - L31: Vector3 Position, Vector3 Velocity, double Volume,
+  - L32: double Mass, double HalfHeight);
+  - L34: public sealed class VoxelBuoyancyModel                                                                                                                - L37: double waterHeight, double fluidDensity, double gravityMagnitude,
+  - L41: Validate(fluidDensity, gravityMagnitude, damping);
+  - L46: if (voxel.Volume <= 0 || voxel.Mass < 0) continue;
+  - L47: double fraction = SubmersionCalculator.VoxelFraction(
+  - L49: double lift = fluidDensity * voxel.Volume * gravityMagnitude * fraction;
+  - L50: Vector3 buoyancy = new Vector3(0, (float)lift, 0);
+  - L51: Vector3 drag = -voxel.Velocity * (float)(damping * voxel.Mass);
+  - L52: total += buoyancy + drag;
+  - L57: private static void Validate(double density, double gravity, double damping)                                                                          - L59: if (!double.IsFinite(density) || density <= 0 ||
+  - L60: !double.IsFinite(gravity) || gravity < 0 ||
+  - L62: throw new ArgumentOutOfRangeException(nameof(density));
+  - L66: public sealed class SphericalBuoyancyModel
+  - L68: public Vector3 Evaluate(Vector3 velocity, double radius, double mass,
+  - L69: double waterDepth, double fluidDensity, double gravityMagnitude,
+  - L70: double dragCoefficient)
+  - L72: if (!double.IsFinite(mass) || mass <= 0 ||
+  - L73: !double.IsFinite(fluidDensity) || fluidDensity <= 0 ||                                                                                                - L74: !double.IsFinite(gravityMagnitude) || gravityMagnitude < 0 ||
+  - L75: !double.IsFinite(dragCoefficient) || dragCoefficient < 0)
+  - L76: throw new ArgumentOutOfRangeException(nameof(mass));                                                                                                  - Original Beam/Ceto evidence:
+  - ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/Buoyancy.cs
+  - L6: [AddComponentMenu("Ceto/Buoyancy/Buoyancy")]
+  - L7: public class Buoyancy : MonoBehaviour
+  - L17: private float DENSITY_WATER = 999.97f;
+  - L22: public float density = 400f;
+  - L29: public float dragCoefficient = 0.3f;
+  - L33: public float Volume { get; private set; }
+  - L35: public float SubmergedVolume { get; private set; }
+  - L37: public float PercentageSubmerged => SubmergedVolume / Volume;
+  - L45: public Vector3 BuoyantForce { get; private set; }
+  - L47: public Vector3 DragForce { get; private set; }
+  - L51: public Vector3 TotalForces => BuoyantForce + DragForce + Stickyness;
+  - L69: UpdateForces(rigidbody);
+  - ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam/Buoyancy.cs
+  - L10: public class Buoyancy : MonoBehaviour, IQueryWaves
+  - L22: private const float WATER_DENSITY = 1000f;
+  - L35: [FormerlySerializedAs("density")]
+  - L37: private float _density = 500f;
+  - L54: private Vector3 _localArchimedesForce;
+  - L149: float num2 = _rigidbody.mass / _density;
+  - L152: float y = 1000f * Mathf.Abs(Physics.gravity.y) * num2;
+  - L153: _localArchimedesForce = new Vector3(0f, y, 0f) / _voxels.Count;
+  - L186: if ((bool)Singleton<BuoyancyManager>.Instance)
+  - L188: Singleton<BuoyancyManager>.Instance.Add(this);
+  - L198: if ((bool)Singleton<BuoyancyManager>.Instance)
+  - L200: Singleton<BuoyancyManager>.Instance.Remove(this);
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/AddWaveOverlay.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/AddWaveOverlayBase.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/WaveOverlay.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/WaveOverlayData.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/CoroutineWaveQueryTask.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/ThreadedWaveQueryTask.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/WaveQuery.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/WaveQueryTask.cs
+
+============================================================================
+SECTION 5 — CALENDAR ROLLOVER BOUNDARIES
+============================================================================
+[REVIEW] Calendar rollover boundary
+  - Year overflow protection needs manual verification.
+  - Check the maximum accepted day count and year increment behavior.
+  - L8: public int Year { get; set; }
+  - L9: public int Month { get; set; }
+  - L11: public long DaysElapsed { get; set; }
+  - L16: private readonly int[] _daysPerMonth;
+  - L17: public int Year { get; private set; }
+  - L18: public int Month { get; private set; }
+  - L20: public long DaysElapsed { get; private set; }
+  - L22: public GameCalendar(int year, int month, int day, int[] daysPerMonth)
+  - L24: if (daysPerMonth == null || daysPerMonth.Length != 12)
+  - L25: throw new ArgumentException("Calendar requires 12 month lengths.");
+  - L26: foreach (int length in daysPerMonth)
+  - L27: if (length <= 0) throw new ArgumentOutOfRangeException(nameof(daysPerMonth));
+  - L28: _daysPerMonth = (int[])daysPerMonth.Clone();
+  - L29: if (year < 1 || month < 1 || month > 12 ||
+  - L30: day < 1 || day > _daysPerMonth[month - 1])
+  - L32: Year = year; Month = month; Day = day;
+  - L35: public bool AdvanceDays(long count)
+  - L38: long total = DaysElapsed + count;
+  - L39: if (total < DaysElapsed) return false;
+  - L41: int y = Year, m = Month, d = Day;
+  - L42: for (long i = 0; i < count; i++)
+  - L45: if (d > _daysPerMonth[m - 1])
+  - L51: Year = y; Month = m; Day = d; DaysElapsed = total;
+  - L57: Year = Year, Month = Month, Day = Day, DaysElapsed = DaysElapsed
+  - L60: public bool TryRestore(GameCalendarSaveData data)
+  - L63: data.Year < 1 || data.Month < 1 || data.Month > 12 ||
+  - L64: data.Day < 1 || data.Day > _daysPerMonth[data.Month - 1] ||
+  - L65: data.DaysElapsed < 0) return false;
+  - L66: Year = data.Year; Month = data.Month; Day = data.Day;
+  - L67: DaysElapsed = data.DaysElapsed;
+
+============================================================================
+SECTION 6 — WAVE QUERY FAILURE HANDLING
+============================================================================
+[REVIEW] Wave query failure handling
+  - Provider validation and failure-related patterns exist.
+  - Check provider exceptions, invalid samples, partial batches and result ordering.
+  - IWaveQueryProvider.cs:
+  -   L3: public interface IWaveQueryProvider
+  -   L5: bool TrySample(in WaveQuery query, out WaveSample sample);
+  - WaveQuery.cs:
+  -   L5: public readonly record struct WaveQuery
+  -   L7: public string QueryId { get; }
+  -   L10: public QUERY_MODE Mode { get; }
+  -   L12: public WaveQuery(string queryId, double x, double z, QUERY_MODE mode)
+  -   L14: if (string.IsNullOrWhiteSpace(queryId) ||
+  -   L15: !double.IsFinite(x) || !double.IsFinite(z) ||
+  -   L17: throw new ArgumentException("Invalid wave query.");
+  -   L18: QueryId = queryId; X = x; Z = z; Mode = mode;
+  - WaveQueryScheduler.cs:
+  -   L6: public readonly record struct WaveQueryResult(string QueryId, bool Success,
+  -   L9: public sealed class WaveQueryScheduler
+  -   L11: private readonly Dictionary<string, WaveQuery> _queries =
+  -   L12: new Dictionary<string, WaveQuery>(StringComparer.Ordinal);
+  -   L16: public bool Register(WaveQuery query)
+  -   L18: if (_queries.ContainsKey(query.QueryId)) return false;
+  -   L19: _queries.Add(query.QueryId, query);
+  -   L23: public bool Remove(string queryId) => _queries.Remove(queryId);
+  -   L25: public IReadOnlyList<WaveQueryResult> Execute(IWaveQueryProvider provider)
+  -   L27: if (provider == null) throw new ArgumentNullException(nameof(provider));
+  -   L30: var results = new List<WaveQueryResult>(keys.Count);
+  -   L34: WaveQuery query = _queries[key];
+  -   L35: bool ok = provider.TrySample(in query, out WaveSample sample);
+  -   L36: results.Add(new WaveQueryResult(key, ok, sample));
+
+============================================================================
+FINAL AUDIT SUMMARY
+============================================================================
+CHECKS_TOTAL=7
+PASS=3
+REVIEW=4
+FAIL=0
+OVERALL=REVIEW
+
+AUDIT LIMITATIONS:                                                                                                                                           - This is a static semantic screening, not a formal proof.
+- It does not execute the original Unity/Ceto runtime.                                                                                                       - Equation equivalence requires manual term-by-term physics review.
+- Smoke tests are not a substitute for boundary/property tests.                                                                                              - A detected guard does not prove every code path is protected.
+                                                                                                                                                             WRITE SCOPE:
+- Only this report is created: /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/05_REPORTS/NYAMIST_PHASE03_SEMANTIC_AUDIT_20261127_210734.txt
+- Phase 3 source files are read-only.                                                                                                                        - Phase 1/2 source files are not modified.
+- Original game source is read-only.
+- Vulkan driver is not modified.                                                                                                                             ============================================================================
+                                                                                                                                                             === AUDIT REPORT CREATED ===
+REPORT=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/05_REPORTS/NYAMIST_PHASE03_SEMANTIC_AUDIT_20261127_210734.txt                             OVERALL=REVIEW
+PASS=3                                                                                                                                                       REVIEW=4
+FAIL=0                                                                                                                                                       PHASE03_SOURCE_MODIFIED=NO
+PHASE1_2_SOURCE_MODIFIED=NO
+ORIGINAL_GAME_SOURCE_MODIFIED=NO                                                                                                                             VULKAN_DRIVER_MODIFIED=NO
+~ $ LATEST="$(ls -t "$HOME/NYAMIST_STRANDED_DEEP_WORK/05_REPORTS"/NYAMIST_PHASE03_SEMANTIC_AUDIT_*.txt | head -n 1)"                                         ~ $ cat "$LATEST"
+============================================================================
+NYAMIST PHASE 3 — READ-ONLY SEMANTIC CODE AUDIT                                                                                                              ============================================================================
+TIME=2026-11-27T21:07:34                                                                                                                                     WORKSPACE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK
+SOURCE_DIR=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP                                                                             MODE=READ_ONLY
+SOURCE_MODIFICATION=PROHIBITED                                                                                                                               ORIGINAL_SOURCE_MODIFICATION=PROHIBITED
+                                                                                                                                                             ============================================================================
+SECTION 0 — PHASE 3 SOURCE INVENTORY
+============================================================================                                                                                 [FOUND] AtmosphereModel.cs SHA256=6f4f60c8c00d568f1ba8a8166f577e0b96e185defa32ba486123e9fccf6665a8
+[FOUND] BuoyancyModels.cs SHA256=8fe96e9cef92deed91933ffbcaa14800ca8b08c2b5a485111400223fdd2a78aa                                                            [FOUND] CurrentField.cs SHA256=0ea248c929549694248d369e8d0d0db5a4d8e1816cc90e7c22dc148497c64ad1
+[FOUND] DayNightEvaluator.cs SHA256=91709dd91468151ad93fedd462d723a9fc46029a272964e9d02092550acd550d
+[FOUND] GameCalendar.cs SHA256=056f3a6e6e2c5ffa9e1b9c114fb099b9ac48ac0c7f04daad079fe57798726de2
+[FOUND] GameClock.cs SHA256=7bca2d9449228518b7ae0c21724a6f4213300bec8a0091163e995323b56b7f8d
+[FOUND] IWaveQueryProvider.cs SHA256=208e72228ac38dca46322878532000692f03cb28d217cf0bffca8e6498089dae
+[FOUND] QUERY_MODE.cs SHA256=98a6ec6ed456f8bf4ac19b0fc4894b688cd87ba418f1970d8606cbd889855156
+[FOUND] SolarPositionCalculator.cs SHA256=b843ee511f45766da8f6dc928595639d3ca6289e5723dfff51f1eefce46a2e9d
+[FOUND] WaveQuery.cs SHA256=7376540046247c210e7203ed17bf760c3878880cfd57981cfd826fc6b42bc9c2
+[FOUND] WaveQueryScheduler.cs SHA256=cf673bc67dcc83ae60ab8fac12813f3327f0cb010267a6eeb6fe6fd93d87a015
+[FOUND] WeatherSimulation.cs SHA256=752c2b97b2d6f0dcd663f2763061525175307fdb45d071ba3a0d98e2e3f6a517
+
+EXPECTED_FILES=12
+READ_SUCCESS=12
+MISSING=0
+READ_ERRORS=0
+
+[PASS] Phase 3 source inventory
+  - All 12 expected Phase 3 source files were read.
+  - SHA256 fingerprints recorded for every file.
+
+============================================================================
+SECTION 1 — NUMERICAL OVERFLOW & INVALID INPUT
+============================================================================
+[PASS] Numerical overflow and invalid input handling
+  - Finite-value checks and invalid-input rejection patterns exist.
+  - This is structural evidence, not proof that every numeric path is safe.
+  - Numeric validation evidence:
+  - L13: if (!double.IsFinite(weatherVisibility))
+  - L14: throw new ArgumentOutOfRangeException(nameof(weatherVisibility));
+  - L39: if (!double.IsFinite(centerY) || !double.IsFinite(halfHeight) ||
+  - L40: !double.IsFinite(waterHeight) || halfHeight <= 0)
+  - L41: throw new ArgumentOutOfRangeException(nameof(halfHeight));
+  - L49: if (!double.IsFinite(radius) || radius <= 0 ||
+  - L50: !double.IsFinite(waterDepth))
+  - L51: throw new ArgumentOutOfRangeException(nameof(radius));
+  - L86: if (!double.IsFinite(density) || density <= 0 ||
+  - L87: !double.IsFinite(gravity) || gravity < 0 ||
+  - L88: !double.IsFinite(damping) || damping < 0)
+  - L89: throw new ArgumentOutOfRangeException(nameof(density));
+  - L99: if (!double.IsFinite(mass) || mass <= 0 ||
+  - L100: !double.IsFinite(fluidDensity) || fluidDensity <= 0 ||
+  - L101: !double.IsFinite(gravityMagnitude) || gravityMagnitude < 0 ||
+  - L102: !double.IsFinite(dragCoefficient) || dragCoefficient < 0)
+  - L103: throw new ArgumentOutOfRangeException(nameof(mass));
+  - L127: if (threshold <= 0) throw new ArgumentOutOfRangeException(nameof(threshold));
+  - Float/vector conversion evidence:
+  - L77: Vector3 buoyancy = new Vector3(0, (float)lift, 0);
+  - L78: Vector3 drag = -voxel.Velocity * (float)(damping * voxel.Mass);
+  - L106: Vector3 lift = new Vector3(0,
+  - L107: (float)(fluidDensity * volume * gravityMagnitude), 0);
+  - L111: (float)(0.5 * dragCoefficient * fluidDensity * volume * speed * speed)
+  - L170: public Vector2 Velocity => new Vector2(
+  - L171: (float)(Math.Cos(DirectionRadians) * SpeedMetersPerSecond),
+  - L172: (float)(Math.Sin(DirectionRadians) * SpeedMetersPerSecond));
+  - L178: return Velocity * (float)deltaSeconds;
+  - Range/zero guard evidence:
+  - L16: double daylight = Math.Clamp(Math.Sin(sun.AltitudeRadians), 0, 1);
+  - L17: double visibility = Math.Clamp(weatherVisibility, 0, 1);
+  - L44: return Math.Clamp((waterHeight - bottom) / (top - bottom), 0, 1);
+  - L52: double h = Math.Clamp(waterDepth + radius, 0, 2 * radius);
+  - L73: if (voxel.Volume <= 0 || voxel.Mass < 0) continue;
+  - L127: if (threshold <= 0) throw new ArgumentOutOfRangeException(nameof(threshold));
+  - L240: if (length <= 0) throw new ArgumentOutOfRangeException(nameof(daysPerMonth));
+  - L250: if (count < 0 || count > 100000000) return false;
+  - L368: double altitude = Math.Asin(Math.Clamp(sinAlt, -1, 1));
+  - L517: if (events == null || events.Count == 0) return false;
+  - L526: if (total <= 0) return false;
+  - L533: if (item == null || item.Weight <= 0) continue;
+
+============================================================================
+SECTION 2 — WEATHER RANDOM-STATE DETERMINISM
+============================================================================
+[PASS] Weather random-state determinism
+  - Explicit random-state and seed protection patterns were found.
+  - Repeatability still needs same-seed/same-input replay testing.
+  - L47: public ulong RandomState { get; set; }
+  - L52: private ulong _randomState;
+  - L55: public WeatherSimulation(ulong seed)
+  - L57: _randomState = seed == 0 ? 0x9E3779B97F4A7C15UL : seed;
+  - L62: ulong x = _randomState;
+  - L64: _randomState = x;
+  - L90: selected ??= FindLastWeighted(events);
+  - L100: private static WeatherEventDefinition FindLastWeighted(
+  - L129: RandomState = _randomState
+  - L139: data.WindSpeedMetersPerSecond < 0 || data.RandomState == 0)
+  - L146: _randomState = data.RandomState;
+
+============================================================================
+SECTION 3 — SAVE / RESTORE ATOMICITY
+============================================================================
+[REVIEW] Save/Restore atomicity
+  - Staged restore or temporary-state pattern not detected.
+  - Check whether object fields are mutated before all validation completes.
+  - GameClock.cs:
+  -   L5: public sealed class GameClockSaveData
+  -   L7: public int SchemaVersion { get; set; } = 1;
+  -   L18: return false;
+  -   L20: if (!double.IsFinite(next)) return false;
+  -   L25: public GameClockSaveData Capture() =>
+  -   L26: new GameClockSaveData { ElapsedSeconds = ElapsedSeconds };
+  -   L28: public bool TryRestore(GameClockSaveData data)
+  -   L30: if (data == null || data.SchemaVersion != 1 ||
+  -   L32: data.ElapsedSeconds < 0) return false;
+  -   L33: ElapsedSeconds = data.ElapsedSeconds;
+  - GameCalendar.cs:
+  -   L5: public sealed class GameCalendarSaveData
+  -   L7: public int SchemaVersion { get; set; } = 1;
+  -   L25: throw new ArgumentException("Calendar requires 12 month lengths.");
+  -   L27: if (length <= 0) throw new ArgumentOutOfRangeException(nameof(daysPerMonth));
+  -   L31: throw new ArgumentOutOfRangeException(nameof(day));
+  -   L37: if (count < 0 || count > 100000000) return false;
+  -   L39: if (total < DaysElapsed) return false;
+  -   L55: public GameCalendarSaveData Capture() => new GameCalendarSaveData
+  -   L60: public bool TryRestore(GameCalendarSaveData data)
+  -   L62: if (data == null || data.SchemaVersion != 1 ||
+  -   L65: data.DaysElapsed < 0) return false;
+  -   L66: Year = data.Year; Month = data.Month; Day = data.Day;
+  -   L67: DaysElapsed = data.DaysElapsed;
+  - WeatherSimulation.cs:
+  -   L24: throw new ArgumentException("Invalid weather event definition.");
+  -   L40: public sealed class WeatherSaveData
+  -   L42: public int SchemaVersion { get; set; } = 1;
+  -   L70: if (events == null || events.Count == 0) return false;
+  -   L77: if (!double.IsFinite(total)) return false;                                                                                                          -   L79: if (total <= 0) return false;
+  -   L91: if (selected == null) return false;
+  -   L110: if (!double.IsFinite(deltaSeconds) || deltaSeconds < 0) return false;
+  -   L123: public WeatherSaveData Capture() => new WeatherSaveData
+  -   L132: public bool TryRestore(WeatherSaveData data)
+  -   L134: if (data == null || data.SchemaVersion != 1 ||
+  -   L140: return false;
+  -   L142: State.EventId = data.EventId;
+  -   L143: State.RemainingSeconds = data.RemainingSeconds;
+
+============================================================================                                                                                 SECTION 4 — BUOYANCY EQUATION COMPARISON
+============================================================================
+[REVIEW] BuoyancyModels vs original Beam/Ceto equations
+  - New and original equation-related code was located.
+  - Formula parity still requires term-by-term comparison of units, signs, axes, density, mass, drag and force application.
+  - Matching variable names alone is not proof of equivalent physics.
+  - NYAMIST buoyancy evidence:
+  - L7: public static class SubmersionCalculator
+  - L20: public static double SphereSubmergedVolume(double radius, double waterDepth)
+  - L22: if (!double.IsFinite(radius) || radius <= 0 ||
+  - L24: throw new ArgumentOutOfRangeException(nameof(radius));
+  - L25: double h = Math.Clamp(waterDepth + radius, 0, 2 * radius);
+  - L26: return Math.PI * h * h * (radius - h / 3.0);
+  - L31: Vector3 Position, Vector3 Velocity, double Volume,
+  - L32: double Mass, double HalfHeight);
+  - L34: public sealed class VoxelBuoyancyModel
+  - L37: double waterHeight, double fluidDensity, double gravityMagnitude,
+  - L41: Validate(fluidDensity, gravityMagnitude, damping);
+  - L46: if (voxel.Volume <= 0 || voxel.Mass < 0) continue;
+  - L47: double fraction = SubmersionCalculator.VoxelFraction(
+  - L49: double lift = fluidDensity * voxel.Volume * gravityMagnitude * fraction;
+  - L50: Vector3 buoyancy = new Vector3(0, (float)lift, 0);
+  - L51: Vector3 drag = -voxel.Velocity * (float)(damping * voxel.Mass);
+  - L52: total += buoyancy + drag;
+  - L57: private static void Validate(double density, double gravity, double damping)
+  - L59: if (!double.IsFinite(density) || density <= 0 ||
+  - L60: !double.IsFinite(gravity) || gravity < 0 ||
+  - L62: throw new ArgumentOutOfRangeException(nameof(density));
+  - L66: public sealed class SphericalBuoyancyModel
+  - L68: public Vector3 Evaluate(Vector3 velocity, double radius, double mass,                                                                                 - L69: double waterDepth, double fluidDensity, double gravityMagnitude,
+  - L70: double dragCoefficient)
+  - L72: if (!double.IsFinite(mass) || mass <= 0 ||
+  - L73: !double.IsFinite(fluidDensity) || fluidDensity <= 0 ||
+  - L74: !double.IsFinite(gravityMagnitude) || gravityMagnitude < 0 ||
+  - L75: !double.IsFinite(dragCoefficient) || dragCoefficient < 0)
+  - L76: throw new ArgumentOutOfRangeException(nameof(mass));
+  - Original Beam/Ceto evidence:
+  - ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/Buoyancy.cs
+  - L6: [AddComponentMenu("Ceto/Buoyancy/Buoyancy")]
+  - L7: public class Buoyancy : MonoBehaviour
+  - L17: private float DENSITY_WATER = 999.97f;
+  - L22: public float density = 400f;
+  - L29: public float dragCoefficient = 0.3f;
+  - L33: public float Volume { get; private set; }
+  - L35: public float SubmergedVolume { get; private set; }
+  - L37: public float PercentageSubmerged => SubmergedVolume / Volume;
+  - L45: public Vector3 BuoyantForce { get; private set; }
+  - L47: public Vector3 DragForce { get; private set; }
+  - L51: public Vector3 TotalForces => BuoyantForce + DragForce + Stickyness;
+  - L69: UpdateForces(rigidbody);
+  - ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam/Buoyancy.cs
+  - L10: public class Buoyancy : MonoBehaviour, IQueryWaves                                                                                                    - L22: private const float WATER_DENSITY = 1000f;
+  - L35: [FormerlySerializedAs("density")]
+  - L37: private float _density = 500f;
+  - L54: private Vector3 _localArchimedesForce;
+  - L149: float num2 = _rigidbody.mass / _density;
+  - L152: float y = 1000f * Mathf.Abs(Physics.gravity.y) * num2;
+  - L153: _localArchimedesForce = new Vector3(0f, y, 0f) / _voxels.Count;
+  - L186: if ((bool)Singleton<BuoyancyManager>.Instance)
+  - L188: Singleton<BuoyancyManager>.Instance.Add(this);
+  - L198: if ((bool)Singleton<BuoyancyManager>.Instance)
+  - L200: Singleton<BuoyancyManager>.Instance.Remove(this);
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/AddWaveOverlay.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/AddWaveOverlayBase.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/WaveOverlay.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/WaveOverlayData.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/CoroutineWaveQueryTask.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/ThreadedWaveQueryTask.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/WaveQuery.cs
+  - CETO_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/WaveQueryTask.cs
+
+============================================================================
+SECTION 5 — CALENDAR ROLLOVER BOUNDARIES
+============================================================================
+[REVIEW] Calendar rollover boundary
+  - Year overflow protection needs manual verification.
+  - Check the maximum accepted day count and year increment behavior.
+  - L8: public int Year { get; set; }
+  - L9: public int Month { get; set; }
+  - L11: public long DaysElapsed { get; set; }
+  - L16: private readonly int[] _daysPerMonth;
+  - L17: public int Year { get; private set; }
+  - L18: public int Month { get; private set; }
+  - L20: public long DaysElapsed { get; private set; }
+  - L22: public GameCalendar(int year, int month, int day, int[] daysPerMonth)                                                                                 - L24: if (daysPerMonth == null || daysPerMonth.Length != 12)                                                                                                - L25: throw new ArgumentException("Calendar requires 12 month lengths.");
+  - L26: foreach (int length in daysPerMonth)
+  - L27: if (length <= 0) throw new ArgumentOutOfRangeException(nameof(daysPerMonth));
+  - L28: _daysPerMonth = (int[])daysPerMonth.Clone();
+  - L29: if (year < 1 || month < 1 || month > 12 ||
+  - L30: day < 1 || day > _daysPerMonth[month - 1])
+  - L32: Year = year; Month = month; Day = day;
+  - L35: public bool AdvanceDays(long count)
+  - L38: long total = DaysElapsed + count;
+  - L39: if (total < DaysElapsed) return false;
+  - L41: int y = Year, m = Month, d = Day;
+  - L42: for (long i = 0; i < count; i++)
+  - L45: if (d > _daysPerMonth[m - 1])
+  - L51: Year = y; Month = m; Day = d; DaysElapsed = total;
+  - L57: Year = Year, Month = Month, Day = Day, DaysElapsed = DaysElapsed
+  - L60: public bool TryRestore(GameCalendarSaveData data)
+  - L63: data.Year < 1 || data.Month < 1 || data.Month > 12 ||
+  - L64: data.Day < 1 || data.Day > _daysPerMonth[data.Month - 1] ||
+  - L65: data.DaysElapsed < 0) return false;
+  - L66: Year = data.Year; Month = data.Month; Day = data.Day;
+  - L67: DaysElapsed = data.DaysElapsed;
+
+============================================================================
+SECTION 6 — WAVE QUERY FAILURE HANDLING
+============================================================================
+[REVIEW] Wave query failure handling
+  - Provider validation and failure-related patterns exist.
+  - Check provider exceptions, invalid samples, partial batches and result ordering.
+  - IWaveQueryProvider.cs:
+  -   L3: public interface IWaveQueryProvider
+  -   L5: bool TrySample(in WaveQuery query, out WaveSample sample);
+  - WaveQuery.cs:
+  -   L5: public readonly record struct WaveQuery
+  -   L7: public string QueryId { get; }
+  -   L10: public QUERY_MODE Mode { get; }
+  -   L12: public WaveQuery(string queryId, double x, double z, QUERY_MODE mode)
+  -   L14: if (string.IsNullOrWhiteSpace(queryId) ||
+  -   L15: !double.IsFinite(x) || !double.IsFinite(z) ||
+  -   L17: throw new ArgumentException("Invalid wave query.");
+  -   L18: QueryId = queryId; X = x; Z = z; Mode = mode;
+  - WaveQueryScheduler.cs:
+  -   L6: public readonly record struct WaveQueryResult(string QueryId, bool Success,
+  -   L9: public sealed class WaveQueryScheduler
+  -   L11: private readonly Dictionary<string, WaveQuery> _queries =
+  -   L12: new Dictionary<string, WaveQuery>(StringComparer.Ordinal);
+  -   L16: public bool Register(WaveQuery query)
+  -   L18: if (_queries.ContainsKey(query.QueryId)) return false;
+  -   L19: _queries.Add(query.QueryId, query);                                                                                                                 -   L23: public bool Remove(string queryId) => _queries.Remove(queryId);
+  -   L25: public IReadOnlyList<WaveQueryResult> Execute(IWaveQueryProvider provider)
+  -   L27: if (provider == null) throw new ArgumentNullException(nameof(provider));
+  -   L30: var results = new List<WaveQueryResult>(keys.Count);
+  -   L34: WaveQuery query = _queries[key];
+  -   L35: bool ok = provider.TrySample(in query, out WaveSample sample);
+  -   L36: results.Add(new WaveQueryResult(key, ok, sample));
+
+============================================================================
+FINAL AUDIT SUMMARY
+============================================================================                                                                                 CHECKS_TOTAL=7
+PASS=3
+REVIEW=4
+FAIL=0
+OVERALL=REVIEW                                                                                                                                               
+AUDIT LIMITATIONS:
+- This is a static semantic screening, not a formal proof.
+- It does not execute the original Unity/Ceto runtime.
+- Equation equivalence requires manual term-by-term physics review.
+- Smoke tests are not a substitute for boundary/property tests.
+- A detected guard does not prove every code path is protected.
+
+WRITE SCOPE:
+- Only this report is created: /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/05_REPORTS/NYAMIST_PHASE03_SEMANTIC_AUDIT_20261127_210734.txt
+- Phase 3 source files are read-only.
+- Phase 1/2 source files are not modified.
+- Original game source is read-only.
+- Vulkan driver is not modified.
+============================================================================
+~ $
