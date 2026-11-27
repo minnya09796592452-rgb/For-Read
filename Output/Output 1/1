@@ -1,0 +1,493 @@
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ ROOT="$HOME/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER"
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ SRC="$ROOT/source/src/nyamist_vk_driver.cpp"                                                   ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ HDR="$ROOT/source/include/nyamist_vk_driver.hpp"
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ OUT="$ROOT/results/NYAMIST_QUEUE_FAMILY_SELECTION_AUDIT.txt"                                   ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=================================================="                                      ==================================================
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo " NYAMIST QUEUE FAMILY SELECTION AUDIT"                                                    NYAMIST QUEUE FAMILY SELECTION AUDIT
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo " READ-ONLY / NO SOURCE MODIFICATION"                                                      READ-ONLY / NO SOURCE MODIFICATION
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=================================================="                                      ==================================================
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo                                                                                           
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=== 1. ENVIRONMENT ==="
+=== 1. ENVIRONMENT ===                                                                                                                      ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ printf 'PREFIX: '                                                                              PREFIX: ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "$PREFIX"
+/data/data/com.termux/files/usr                                                                                                             ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ printf 'ROOT: '                                                                                ROOT: ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "$ROOT"
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER                                                                   ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ printf 'ANDROID ABI: '                                                                         ANDROID ABI: ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ getprop ro.product.cpu.abi
+arm64-v8a
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $                                                                                                ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ printf 'SOC: '
+SOC: ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ getprop ro.soc.model                                                                      MT6991
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $                                                                                                ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo
+                                                                                                                                            ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=== 2. QUEUE FAMILY STRUCTURE ==="
+=== 2. QUEUE FAMILY STRUCTURE ===                                                                                                           ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ grep -n -A 16 -B 5 \                                                                           >   'struct VkQueueFamilyProperties' "$SRC"
+151-    uint32_t width;                                                                                                                     152-    uint32_t height;
+153-    uint32_t depth;                                                                                                                     154-};
+155-                                                                                                                                        156:struct VkQueueFamilyProperties {
+157-    uint32_t queueFlags;                                                                                                                158-    uint32_t queueCount;
+159-    uint32_t timestampValidBits;                                                                                                        160-    VkExtent3D minImageTransferGranularity;
+161-};                                                                                                                                      162-
+163-struct VkMemoryType {                                                                                                                   164-    uint32_t propertyFlags;
+165-    uint32_t heapIndex;                                                                                                                 166-};
+167-                                                                                                                                        168-struct VkMemoryHeap {
+169-    VkDeviceSize size;                                                                                                                  170-    uint32_t flags;
+171-};
+172-                                                                                                                                        ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo                                                                                           
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=== 3. QUEUE FLAG DEFINITIONS ==="                                                       === 3. QUEUE FLAG DEFINITIONS ===
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $                                                                                                ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ grep -n -E \
+>   'VK_QUEUE_(GRAPHICS|COMPUTE|TRANSFER|SPARSE_BINDING)_BIT' "$SRC"                                                                        40:constexpr uint32_t VK_QUEUE_GRAPHICS_BIT = 0x00000001u;
+41:constexpr uint32_t VK_QUEUE_COMPUTE_BIT  = 0x00000002u;                                                                                  42:constexpr uint32_t VK_QUEUE_TRANSFER_BIT = 0x00000004u;
+567:        if ((qf_props[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0) {                                                                    572:            out_caps.supports_compute = (qf_props[i].queueFlags & VK_QUEUE_COMPUTE_BIT) != 0;
+573:            out_caps.supports_transfer = (qf_props[i].queueFlags & VK_QUEUE_TRANSFER_BIT) != 0;                                         ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo
+
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=== 4. QUEUE FAMILY ENUMERATION ==="                                                     === 4. QUEUE FAMILY ENUMERATION ===
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $                                                                                                ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ grep -n -A 100 -B 20 \
+>   'vkGetPhysicalDeviceQueueFamilyProperties' "$SRC"                                                                                       365-    VkShaderModule module;
+366-    const char* pName;                                                                                                                  367-    const void* pSpecializationInfo;
+368-};                                                                                                                                      369-
+370-struct VkComputePipelineCreateInfo {                                                                                                    371-    uint32_t sType;
+372-    const void* pNext;                                                                                                                  373-    VkFlags flags;
+374-    VkPipelineShaderStageCreateInfo stage;
+375-    VkPipelineLayout layout;
+376-    VkPipeline basePipelineHandle;                                                                                                      377-    int32_t basePipelineIndex;
+378-};                                                                                                                                      379-
+380-using PFN_vkGetInstanceProcAddr = PFN_vkVoidFunction (*)(VkInstance instance, const char* pName);                                       381-using PFN_vkCreateInstance = VkResult (*)(const VkInstanceCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkInstance* pInstance);
+382-using PFN_vkDestroyInstance = void (*)(VkInstance instance, const VkAllocationCallbacks* pAllocator);                                   383-using PFN_vkEnumeratePhysicalDevices = VkResult (*)(VkInstance instance, uint32_t* pPhysicalDeviceCount, VkPhysicalDevice* pPhysicalDevices);                                                                                                                                       384-using PFN_vkGetPhysicalDeviceProperties = void (*)(VkPhysicalDevice physicalDevice, VkPhysicalDeviceProperties* pProperties);
+385:using PFN_vkGetPhysicalDeviceQueueFamilyProperties = void (*)(VkPhysicalDevice physicalDevice, uint32_t* pQueueFamilyPropertyCount, VkQueueFamilyProperties* pQueueFamilyProperties);
+386-using PFN_vkGetPhysicalDeviceMemoryProperties = void (*)(VkPhysicalDevice physicalDevice, VkPhysicalDeviceMemoryProperties* pMemoryProperties);
+387-using PFN_vkCreateDevice = VkResult (*)(VkPhysicalDevice physicalDevice, const VkDeviceCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkDevice* pDevice);
+388-using PFN_vkDestroyDevice = void (*)(VkDevice device, const VkAllocationCallbacks* pAllocator);                                         389-using PFN_vkGetDeviceQueue = void (*)(VkDevice device, uint32_t queueFamilyIndex, uint32_t queueIndex, VkQueue* pQueue);
+390-using PFN_vkCreateCommandPool = VkResult (*)(VkDevice device, const VkCommandPoolCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkCommandPool* pCommandPool);
+391-using PFN_vkDestroyCommandPool = void (*)(VkDevice device, VkCommandPool commandPool, const VkAllocationCallbacks* pAllocator);         392-using PFN_vkAllocateCommandBuffers = VkResult (*)(VkDevice device, const VkCommandBufferAllocateInfo* pAllocateInfo, VkCommandBuffer* pCommandBuffers);                                                                                                                             393-using PFN_vkFreeCommandBuffers = void (*)(VkDevice device, VkCommandPool commandPool, uint32_t commandBufferCount, const VkCommandBuffer* pCommandBuffers);                                                                                                                         394-using PFN_vkBeginCommandBuffer = VkResult (*)(VkCommandBuffer commandBuffer, const VkCommandBufferBeginInfo* pBeginInfo);
+395-using PFN_vkEndCommandBuffer = VkResult (*)(VkCommandBuffer commandBuffer);                                                             396-using PFN_vkCmdCopyBuffer = void (*)(VkCommandBuffer commandBuffer, VkBuffer srcBuffer, VkBuffer dstBuffer, uint32_t regionCount, const VkBufferCopy* pRegions);                                                                                                                    397-using PFN_vkCreateDescriptorSetLayout = VkResult (*)(VkDevice device, const VkDescriptorSetLayoutCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkDescriptorSetLayout* pSetLayout);                                                                              398-using PFN_vkDestroyDescriptorSetLayout = void (*)(VkDevice device, VkDescriptorSetLayout descriptorSetLayout, const VkAllocationCallbacks* pAllocator);                                                                                                                             399-using PFN_vkCreateDescriptorPool = VkResult (*)(VkDevice device, const VkDescriptorPoolCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkDescriptorPool* pDescriptorPool);                                                                                        400-using PFN_vkDestroyDescriptorPool = void (*)(VkDevice device, VkDescriptorPool descriptorPool, const VkAllocationCallbacks* pAllocator);
+401-using PFN_vkAllocateDescriptorSets = VkResult (*)(VkDevice device, const VkDescriptorSetAllocateInfo* pAllocateInfo, VkDescriptorSet* pDescriptorSets);
+402-using PFN_vkUpdateDescriptorSets = void (*)(VkDevice device, uint32_t descriptorWriteCount, const VkWriteDescriptorSet* pDescriptorWrites, uint32_t descriptorCopyCount, const void* pDescriptorCopies);
+403-using PFN_vkCreatePipelineLayout = VkResult (*)(VkDevice device, const VkPipelineLayoutCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkPipelineLayout* pPipelineLayout);
+404-using PFN_vkDestroyPipelineLayout = void (*)(VkDevice device, VkPipelineLayout pipelineLayout, const VkAllocationCallbacks* pAllocator);405-using PFN_vkCreateComputePipelines = VkResult (*)(VkDevice device, VkPipelineCache pipelineCache, uint32_t createInfoCount, const VkComputePipelineCreateInfo* pCreateInfos, const VkAllocationCallbacks* pAllocator, VkPipeline* pPipelines);                                      406-using PFN_vkDestroyPipeline = void (*)(VkDevice device, VkPipeline pipeline, const VkAllocationCallbacks* pAllocator);
+407-using PFN_vkCmdBindPipeline = void (*)(VkCommandBuffer commandBuffer, uint32_t pipelineBindPoint, VkPipeline pipeline);                 408-using PFN_vkCmdBindDescriptorSets = void (*)(VkCommandBuffer commandBuffer, uint32_t pipelineBindPoint, VkPipelineLayout layout, uint32_t firstSet, uint32_t descriptorSetCount, const VkDescriptorSet* pDescriptorSets, uint32_t dynamicOffsetCount, const uint32_t* pDynamicOffsets);
+409-using PFN_vkCmdDispatch = void (*)(VkCommandBuffer commandBuffer, uint32_t groupCountX, uint32_t groupCountY, uint32_t groupCountZ);    410-using PFN_vkCmdPushConstants = void (*)(VkCommandBuffer commandBuffer, VkPipelineLayout layout, VkFlags stageFlags, uint32_t offset, uint32_t size, const void* pValues);                                                                                                           411-using PFN_vkCmdPipelineBarrier = void (*)(
+412-    VkCommandBuffer commandBuffer,                                                                                                      413-    VkFlags srcStageMask,
+414-    VkFlags dstStageMask,                                                                                                               415-    VkFlags dependencyFlags,
+416-    uint32_t memoryBarrierCount,                                                                                                        417-    const VkMemoryBarrier* pMemoryBarriers,
+418-    uint32_t bufferMemoryBarrierCount,
+419-    const void* pBufferMemoryBarriers,                                                                                                  420-    uint32_t imageMemoryBarrierCount,
+421-    const void* pImageMemoryBarriers);                                                                                                  422-using PFN_vkCreateFence = VkResult (*)(VkDevice device, const VkFenceCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkFence* pFence);                                                                                                                            423-using PFN_vkDestroyFence = void (*)(VkDevice device, VkFence fence, const VkAllocationCallbacks* pAllocator);
+424-using PFN_vkWaitForFences = VkResult (*)(VkDevice device, uint32_t fenceCount, const VkFence* pFences, VkBool32 waitAll, uint64_t timeout);                                                                                                                                         425-using PFN_vkQueueSubmit = VkResult (*)(VkQueue queue, uint32_t submitCount, const VkSubmitInfo* pSubmits, VkFence fence);               426-using PFN_vkCreateBuffer = VkResult (*)(VkDevice device, const VkBufferCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkBuffer* pBuffer);                                                                                                                        427-using PFN_vkDestroyBuffer = void (*)(VkDevice device, VkBuffer buffer, const VkAllocationCallbacks* pAllocator);                        428-using PFN_vkGetBufferMemoryRequirements = void (*)(VkDevice device, VkBuffer buffer, VkMemoryRequirements* pMemoryRequirements);        429-using PFN_vkAllocateMemory = VkResult (*)(VkDevice device, const VkMemoryAllocateInfo* pAllocateInfo, const VkAllocationCallbacks* pAllocator, VkDeviceMemory* pMemory);                                                                                                            430-using PFN_vkFreeMemory = void (*)(VkDevice device, VkDeviceMemory memory, const VkAllocationCallbacks* pAllocator);
+431-using PFN_vkBindBufferMemory = VkResult (*)(VkDevice device, VkBuffer buffer, VkDeviceMemory memory, VkDeviceSize memoryOffset);        432-using PFN_vkMapMemory = VkResult (*)(VkDevice device, VkDeviceMemory memory, VkDeviceSize offset, VkDeviceSize size, VkFlags flags, void** ppData);
+433-using PFN_vkUnmapMemory = void (*)(VkDevice device, VkDeviceMemory memory);
+434-using PFN_vkCreateShaderModule = VkResult (*)(VkDevice device, const VkShaderModuleCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkShaderModule* pShaderModule);
+435-using PFN_vkDestroyShaderModule = void (*)(VkDevice device, VkShaderModule shaderModule, const VkAllocationCallbacks* pAllocator);
+436-using PFN_vkDeviceWaitIdle = VkResult (*)(VkDevice device);                                                                             437-
+438-} // namespace                                                                                                                          439-
+440-PureVulkanDriver::~PureVulkanDriver() {                                                                                                 441-    shutdown();
+442-}                                                                                                                                       443-                                                                                                                                        444-bool PureVulkanDriver::probe_and_init_instance(                                                                                         445-    const DriverConfig& cfg, GpuCaps& out_caps, std::string& out_err) {
+446-    shutdown();                                                                                                                         447-
+448-    const char* loader_candidates[] = {                                                                                                 449-        "/system/lib64/libvulkan.so",
+450-        "/vendor/lib64/libvulkan.so",                                                                                                   451-        "/odm/lib64/libvulkan.so",
+452-        "/storage/emulated/0/Download/NYAMIST EDITOR/vendor/lib64/libvulkan.so",                                                        453-        "/data/data/com.termux/files/usr/lib/libvulkan.so",
+454-        "libvulkan.so",
+455-        "libvulkan.so.1"
+456-    };                                                                                                                                  457-
+458-    std::string chosen_path;                                                                                                            459-    std::string dl_reasons;
+460-    for (const char* path : loader_candidates) {                                                                                        461-        vk_lib_ = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+462-        if (vk_lib_) {                                                                                                                  463-            chosen_path = path;
+464-            break;
+465-        }                                                                                                                               466-        const char* err_str = dlerror();
+467-        dl_reasons += std::string(" [") + path + ": " + (err_str ? err_str : "unknown") + "]";                                          468-    }
+469-                                                                                                                                        470-    if (!vk_lib_) {
+471-        out_err = "Failed to dlopen Vulkan loader ->" + dl_reasons;                                                                     472-        return false;
+473-    }                                                                                                                                   474-
+475-    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(                                                        476-        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+477-    auto vkCreateInstance_fn = vkGetInstanceProcAddr_fn                                                                                 478-        ? reinterpret_cast<PFN_vkCreateInstance>(vkGetInstanceProcAddr_fn(nullptr, "vkCreateInstance"))
+479-        : nullptr;                                                                                                                      480-                                                                                                                                        481-    if (!vkCreateInstance_fn) {
+482-        out_err = "Failed to resolve vkCreateInstance";                                                                                 483-        shutdown();
+484-        return false;                                                                                                                   485-    }
+--
+492-    app_info.engineVersion = 1;                                                                                                         493-    app_info.apiVersion = cfg.requested_api_version;
+494-                                                                                                                                        495-    VkInstanceCreateInfo inst_info{};
+496-    inst_info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;                                                                           497-    inst_info.pApplicationInfo = &app_info;
+498-                                                                                                                                        499-    VkInstance vk_inst = nullptr;
+500-    VkResult res = vkCreateInstance_fn(&inst_info, nullptr, &vk_inst);                                                                  501-    if (res != VK_SUCCESS || !vk_inst) {
+502-        out_err = "vkCreateInstance failed with VkResult=" + std::to_string(res);                                                       503-        shutdown();
+504-        return false;                                                                                                                   505-    }
+506-    instance_ = vk_inst;                                                                                                                507-                                                                                                                                        508-    auto vkEnumeratePhysicalDevices_fn = reinterpret_cast<PFN_vkEnumeratePhysicalDevices>(                                              509-        vkGetInstanceProcAddr_fn(vk_inst, "vkEnumeratePhysicalDevices"));                                                               510-    auto vkGetPhysicalDeviceProperties_fn = reinterpret_cast<PFN_vkGetPhysicalDeviceProperties>(                                        511-        vkGetInstanceProcAddr_fn(vk_inst, "vkGetPhysicalDeviceProperties"));                                                            512:    auto vkGetPhysicalDeviceQueueFamilyProperties_fn =                                                                                  513:        reinterpret_cast<PFN_vkGetPhysicalDeviceQueueFamilyProperties>(
+514:            vkGetInstanceProcAddr_fn(vk_inst, "vkGetPhysicalDeviceQueueFamilyProperties"));                                             515-
+516-    if (!vkEnumeratePhysicalDevices_fn || !vkGetPhysicalDeviceProperties_fn ||                                                          517:        !vkGetPhysicalDeviceQueueFamilyProperties_fn) {
+518-        out_err = "Failed to resolve physical device / queue query entrypoints";                                                        519-        shutdown();
+520-        return false;                                                                                                                   521-    }
+522-                                                                                                                                        523-    uint32_t gpu_count = 0;
+524-    res = vkEnumeratePhysicalDevices_fn(vk_inst, &gpu_count, nullptr);
+525-    if (res != VK_SUCCESS || gpu_count == 0) {                                                                                          526-        out_err = "No Vulkan physical devices found";
+527-        shutdown();
+528-        return false;
+529-    }
+530-
+531-    std::vector<VkPhysicalDevice> gpus(gpu_count, nullptr);
+532-    res = vkEnumeratePhysicalDevices_fn(vk_inst, &gpu_count, gpus.data());                                                              533-    if (res != VK_SUCCESS) {
+534-        out_err = "vkEnumeratePhysicalDevices list failed";
+535-        shutdown();
+536-        return false;
+537-    }                                                                                                                                   538-
+539-    VkPhysicalDevice chosen_gpu = gpus[0];                                                                                              540-    VkPhysicalDeviceProperties props{};                                                                                                 541-    vkGetPhysicalDeviceProperties_fn(chosen_gpu, &props);
+542-
+543-    BackendKind kind = (props.vendorID == 0x10005u)
+544-        ? BackendKind::SoftwareRasterizer
+545-        : BackendKind::HardwareGpu;
+546-
+547-    if (kind == BackendKind::SoftwareRasterizer && !cfg.allow_software_fallback) {
+548-        out_err = "Software rasterizer disallowed by DriverConfig";
+549-        shutdown();
+550-        return false;
+551-    }
+552-
+553-    physical_device_ = chosen_gpu;
+554-    out_caps.device_name = props.deviceName;
+555-    out_caps.loader_path = chosen_path;
+556-    out_caps.vendor_id = props.vendorID;
+557-    out_caps.device_id = props.deviceID;
+558-    out_caps.api_version = props.apiVersion;
+559-    out_caps.backend_kind = kind;
+560-
+561-    uint32_t qf_count = 0;
+562:    vkGetPhysicalDeviceQueueFamilyProperties_fn(chosen_gpu, &qf_count, nullptr);
+563-    std::vector<VkQueueFamilyProperties> qf_props(qf_count);
+564:    vkGetPhysicalDeviceQueueFamilyProperties_fn(chosen_gpu, &qf_count, qf_props.data());
+565-
+566-    for (uint32_t i = 0; i < qf_count; ++i) {
+567-        if ((qf_props[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0) {
+568-            graphics_queue_family_ = i;
+569-            out_caps.graphics_queue_family = i;
+570-            out_caps.graphics_queue_count = qf_props[i].queueCount;
+571-            out_caps.supports_graphics = true;
+572-            out_caps.supports_compute = (qf_props[i].queueFlags & VK_QUEUE_COMPUTE_BIT) != 0;
+573-            out_caps.supports_transfer = (qf_props[i].queueFlags & VK_QUEUE_TRANSFER_BIT) != 0;
+574-            return true;
+575-        }
+576-    }
+577-
+578-    out_err = "No graphics queue family found";
+579-    shutdown();
+580-    return false;
+581-}
+582-
+583-bool PureVulkanDriver::create_device(uint32_t queue_index, std::string& out_err) {
+584-    if (queue_index != 0) {
+585-        out_err = "Only queue index 0 was requested during device creation";
+586-        return false;
+587-    }
+588-
+589-    if (!instance_ || !physical_device_ || !vk_lib_) {
+590-        out_err = "Instance/PhysicalDevice not initialized";
+591-        return false;
+592-    }
+593-
+594-    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+595-        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+596-    if (!vkGetInstanceProcAddr_fn) {
+597-        out_err = "Failed to resolve vkGetInstanceProcAddr";
+598-        return false;
+599-    }
+600-
+601-    auto vkCreateDevice_fn = reinterpret_cast<PFN_vkCreateDevice>(                                                                      602-        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkCreateDevice"));                                           603-    auto vkGetDeviceQueue_fn = reinterpret_cast<PFN_vkGetDeviceQueue>(                                                                  604-        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkGetDeviceQueue"));                                         605-
+606-    if (!vkCreateDevice_fn || !vkGetDeviceQueue_fn) {                                                                                   607-        out_err = "Failed to resolve vkCreateDevice / vkGetDeviceQueue";
+608-        return false;                                                                                                                   609-    }
+610-                                                                                                                                        611-    float priority = 1.0f;
+612-    VkDeviceQueueCreateInfo q_info{};                                                                                                   613-    q_info.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+614-    q_info.queueFamilyIndex = graphics_queue_family_;                                                                                   615-    q_info.queueCount = 1;
+616-    q_info.pQueuePriorities = &priority;                                                                                                617-
+618-    VkDeviceCreateInfo dev_info{};                                                                                                      619-    dev_info.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+620-    dev_info.queueCreateInfoCount = 1;                                                                                                  621-    dev_info.pQueueCreateInfos = &q_info;
+622-
+623-    VkDevice vk_dev = nullptr;                                                                                                          624-    VkResult res = vkCreateDevice_fn(
+625-        reinterpret_cast<VkPhysicalDevice>(physical_device_), &dev_info, nullptr, &vk_dev);
+626-    if (res != VK_SUCCESS || !vk_dev) {
+627-        out_err = "vkCreateDevice failed with VkResult=" + std::to_string(res);
+628-        return false;
+629-    }                                                                                                                                   630-    device_ = vk_dev;
+631-
+632-    VkQueue q = nullptr;
+633-    vkGetDeviceQueue_fn(vk_dev, graphics_queue_family_, queue_index, &q);
+634-    graphics_queue_ = q;
+635-    return graphics_queue_ != nullptr;
+636-}
+637-
+638-bool PureVulkanDriver::init_command_pool(std::string& out_err) {                                                                        639-    if (!device_ || !vk_lib_) {
+640-        out_err = "Device not initialized";
+641-        return false;                                                                                                                   642-    }
+643-    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(                                                        644-        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+645-    auto vkCreateCommandPool_fn = reinterpret_cast<PFN_vkCreateCommandPool>(                                                            646-        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkCreateCommandPool"));
+647-    if (!vkCreateCommandPool_fn) {                                                                                                      648-        out_err = "Failed to resolve vkCreateCommandPool";
+649-        return false;                                                                                                                   650-    }
+651-                                                                                                                                        652-    VkCommandPoolCreateInfo pool_info{};
+653-    pool_info.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;                                                                       654-    pool_info.queueFamilyIndex = graphics_queue_family_;
+655-    pool_info.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;                                                                  656-
+657-    VkCommandPool pool = nullptr;                                                                                                       658-    VkResult res = vkCreateCommandPool_fn(
+659-        reinterpret_cast<VkDevice>(device_), &pool_info, nullptr, &pool);                                                               660-    if (res != VK_SUCCESS || !pool) {
+661-        out_err = "vkCreateCommandPool failed with VkResult=" + std::to_string(res);                                                    662-        return false;                                                                                                                   663-    }
+664-    command_pool_ = pool;
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $                                                                                                ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo
+                                                                                                                                            ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=== 5. QUEUE FAMILY SELECTION ==="
+=== 5. QUEUE FAMILY SELECTION ===                                                                                                           ~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ grep -n -A 55 -B 20 \
+>   'VK_QUEUE_GRAPHICS_BIT' "$SRC"
+20-constexpr uint32_t VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO = 5;                                                                           21-constexpr uint32_t VK_STRUCTURE_TYPE_FENCE_CREATE_INFO = 8;
+22-constexpr uint32_t VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO = 12;
+23-constexpr uint32_t VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO = 16;                                                                     24-constexpr uint32_t VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO = 18;
+25-constexpr uint32_t VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO = 29;                                                                  26-constexpr uint32_t VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO = 30;
+27-constexpr uint32_t VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO = 32;
+28-constexpr uint32_t VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO = 33;                                                                   29-constexpr uint32_t VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO = 34;                                                                  30-constexpr uint32_t VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET = 35;                                                                          31-constexpr uint32_t VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO = 39;                                                                      32-constexpr uint32_t VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO = 40;
+33-constexpr uint32_t VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO = 42;                                                                     34-constexpr uint32_t VK_STRUCTURE_TYPE_MEMORY_BARRIER = 46;
+35-constexpr uint32_t VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT = 0x00000800u;                                                                   36-constexpr uint32_t VK_ACCESS_SHADER_READ_BIT = 0x00000020u;
+37-constexpr uint32_t VK_ACCESS_SHADER_WRITE_BIT = 0x00000040u;
+38-                                                                                                                                         39-
+40:constexpr uint32_t VK_QUEUE_GRAPHICS_BIT = 0x00000001u;                                                                                  41-constexpr uint32_t VK_QUEUE_COMPUTE_BIT  = 0x00000002u;
+42-constexpr uint32_t VK_QUEUE_TRANSFER_BIT = 0x00000004u;                                                                                  43-
+44-constexpr uint32_t VK_SHADER_STAGE_COMPUTE_BIT = 0x00000020u;
+45-constexpr uint32_t VK_PIPELINE_BIND_POINT_COMPUTE = 1u;                                                                                  46-constexpr uint32_t VK_DESCRIPTOR_TYPE_STORAGE_BUFFER = 7u;
+47-
+48-constexpr uint32_t VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT  = 0x00000002u;
+49-constexpr uint32_t VK_MEMORY_PROPERTY_HOST_COHERENT_BIT = 0x00000004u;                                                                   50-
+51-constexpr uint32_t VK_SHARING_MODE_EXCLUSIVE = 0u;                                                                                       52-constexpr uint32_t VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT = 0x00000002u;                                                        53-constexpr uint32_t VK_COMMAND_BUFFER_LEVEL_PRIMARY = 0u;                                                                                 54-constexpr uint32_t VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT = 0x00000001u;
+55-constexpr uint64_t VK_WHOLE_SIZE = ~0ULL;
+56-                                                                                                                                         57-constexpr uint32_t VK_MAX_PHYSICAL_DEVICE_NAME_SIZE = 256u;
+58-constexpr uint32_t VK_UUID_SIZE = 16u;                                                                                                   59-constexpr uint32_t VK_MAX_MEMORY_TYPES = 32u;
+60-constexpr uint32_t VK_MAX_MEMORY_HEAPS = 16u;
+61-
+62-using VkFlags = uint32_t;                                                                                                                63-using VkBool32 = uint32_t;
+64-using VkDeviceSize = uint64_t;                                                                                                           65-using VkResult = int32_t;                                                                                                                66-
+67-struct VkAllocationCallbacks;                                                                                                            68-struct VkInstance_T;
+69-struct VkPhysicalDevice_T;
+70-struct VkDevice_T;
+71-struct VkQueue_T;
+72-struct VkCommandPool_T;
+73-struct VkCommandBuffer_T;                                                                                                                74-struct VkBuffer_T;
+75-struct VkDeviceMemory_T;
+76-struct VkShaderModule_T;
+77-struct VkDescriptorSetLayout_T;
+78-struct VkDescriptorPool_T;
+79-struct VkDescriptorSet_T;                                                                                                                80-struct VkPipelineLayout_T;
+81-struct VkPipelineCache_T;                                                                                                                82-struct VkPipeline_T;
+83-struct VkFence_T;                                                                                                                        84-struct VkSemaphore_T;
+85-                                                                                                                                         86-using VkInstance = VkInstance_T*;
+87-using VkPhysicalDevice = VkPhysicalDevice_T*;                                                                                            88-using VkDevice = VkDevice_T*;
+89-using VkQueue = VkQueue_T*;                                                                                                              90-using VkCommandPool = VkCommandPool_T*;
+91-using VkCommandBuffer = VkCommandBuffer_T*;                                                                                              92-using VkBuffer = VkBuffer_T*;
+93-using VkDeviceMemory = VkDeviceMemory_T*;                                                                                                94-using VkShaderModule = VkShaderModule_T*;
+95-using VkDescriptorSetLayout = VkDescriptorSetLayout_T*;                                                                                  --
+547-    if (kind == BackendKind::SoftwareRasterizer && !cfg.allow_software_fallback) {                                                      548-        out_err = "Software rasterizer disallowed by DriverConfig";
+549-        shutdown();                                                                                                                     550-        return false;
+551-    }                                                                                                                                   552-
+553-    physical_device_ = chosen_gpu;                                                                                                      554-    out_caps.device_name = props.deviceName;
+555-    out_caps.loader_path = chosen_path;                                                                                                 556-    out_caps.vendor_id = props.vendorID;
+557-    out_caps.device_id = props.deviceID;                                                                                                558-    out_caps.api_version = props.apiVersion;
+559-    out_caps.backend_kind = kind;                                                                                                       560-
+561-    uint32_t qf_count = 0;                                                                                                              562-    vkGetPhysicalDeviceQueueFamilyProperties_fn(chosen_gpu, &qf_count, nullptr);
+563-    std::vector<VkQueueFamilyProperties> qf_props(qf_count);                                                                            564-    vkGetPhysicalDeviceQueueFamilyProperties_fn(chosen_gpu, &qf_count, qf_props.data());
+565-                                                                                                                                        566-    for (uint32_t i = 0; i < qf_count; ++i) {
+567:        if ((qf_props[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0) {
+568-            graphics_queue_family_ = i;                                                                                                 569-            out_caps.graphics_queue_family = i;
+570-            out_caps.graphics_queue_count = qf_props[i].queueCount;                                                                     571-            out_caps.supports_graphics = true;
+572-            out_caps.supports_compute = (qf_props[i].queueFlags & VK_QUEUE_COMPUTE_BIT) != 0;                                           573-            out_caps.supports_transfer = (qf_props[i].queueFlags & VK_QUEUE_TRANSFER_BIT) != 0;
+574-            return true;                                                                                                                575-        }
+576-    }                                                                                                                                   577-
+578-    out_err = "No graphics queue family found";                                                                                         579-    shutdown();
+580-    return false;                                                                                                                       581-}
+582-                                                                                                                                        583-bool PureVulkanDriver::create_device(uint32_t queue_index, std::string& out_err) {
+584-    if (queue_index != 0) {                                                                                                             585-        out_err = "Only queue index 0 was requested during device creation";
+586-        return false;                                                                                                                   587-    }
+588-                                                                                                                                        589-    if (!instance_ || !physical_device_ || !vk_lib_) {
+590-        out_err = "Instance/PhysicalDevice not initialized";                                                                            591-        return false;
+592-    }                                                                                                                                   593-
+594-    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(                                                        595-        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+596-    if (!vkGetInstanceProcAddr_fn) {                                                                                                    597-        out_err = "Failed to resolve vkGetInstanceProcAddr";
+598-        return false;                                                                                                                   599-    }
+600-                                                                                                                                        601-    auto vkCreateDevice_fn = reinterpret_cast<PFN_vkCreateDevice>(
+602-        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkCreateDevice"));                                           603-    auto vkGetDeviceQueue_fn = reinterpret_cast<PFN_vkGetDeviceQueue>(
+604-        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkGetDeviceQueue"));                                         605-
+606-    if (!vkCreateDevice_fn || !vkGetDeviceQueue_fn) {                                                                                   607-        out_err = "Failed to resolve vkCreateDevice / vkGetDeviceQueue";
+608-        return false;                                                                                                                   609-    }
+610-
+611-    float priority = 1.0f;
+612-    VkDeviceQueueCreateInfo q_info{};
+613-    q_info.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+614-    q_info.queueFamilyIndex = graphics_queue_family_;
+615-    q_info.queueCount = 1;
+616-    q_info.pQueuePriorities = &priority;
+617-
+618-    VkDeviceCreateInfo dev_info{};
+619-    dev_info.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+620-    dev_info.queueCreateInfoCount = 1;
+621-    dev_info.pQueueCreateInfos = &q_info;
+622-
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo
+
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=== 6. DEVICE QUEUE REQUEST ==="
+=== 6. DEVICE QUEUE REQUEST ===
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ grep -n -A 85 -B 15 \
+>   'bool PureVulkanDriver::create_device' "$SRC"
+568-            graphics_queue_family_ = i;
+569-            out_caps.graphics_queue_family = i;
+570-            out_caps.graphics_queue_count = qf_props[i].queueCount;
+571-            out_caps.supports_graphics = true;
+572-            out_caps.supports_compute = (qf_props[i].queueFlags & VK_QUEUE_COMPUTE_BIT) != 0;
+573-            out_caps.supports_transfer = (qf_props[i].queueFlags & VK_QUEUE_TRANSFER_BIT) != 0;                                         574-            return true;
+575-        }
+576-    }
+577-
+578-    out_err = "No graphics queue family found";
+579-    shutdown();
+580-    return false;
+581-}
+582-
+583:bool PureVulkanDriver::create_device(uint32_t queue_index, std::string& out_err) {
+584-    if (queue_index != 0) {
+585-        out_err = "Only queue index 0 was requested during device creation";
+586-        return false;
+587-    }
+588-
+589-    if (!instance_ || !physical_device_ || !vk_lib_) {
+590-        out_err = "Instance/PhysicalDevice not initialized";
+591-        return false;
+592-    }
+593-
+594-    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+595-        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+596-    if (!vkGetInstanceProcAddr_fn) {
+597-        out_err = "Failed to resolve vkGetInstanceProcAddr";
+598-        return false;
+599-    }
+600-
+601-    auto vkCreateDevice_fn = reinterpret_cast<PFN_vkCreateDevice>(
+602-        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkCreateDevice"));
+603-    auto vkGetDeviceQueue_fn = reinterpret_cast<PFN_vkGetDeviceQueue>(
+604-        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkGetDeviceQueue"));
+605-
+606-    if (!vkCreateDevice_fn || !vkGetDeviceQueue_fn) {
+607-        out_err = "Failed to resolve vkCreateDevice / vkGetDeviceQueue";
+608-        return false;
+609-    }
+610-
+611-    float priority = 1.0f;
+612-    VkDeviceQueueCreateInfo q_info{};
+613-    q_info.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+614-    q_info.queueFamilyIndex = graphics_queue_family_;
+615-    q_info.queueCount = 1;
+616-    q_info.pQueuePriorities = &priority;
+617-
+618-    VkDeviceCreateInfo dev_info{};
+619-    dev_info.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+620-    dev_info.queueCreateInfoCount = 1;
+621-    dev_info.pQueueCreateInfos = &q_info;
+622-
+623-    VkDevice vk_dev = nullptr;
+624-    VkResult res = vkCreateDevice_fn(
+625-        reinterpret_cast<VkPhysicalDevice>(physical_device_), &dev_info, nullptr, &vk_dev);
+626-    if (res != VK_SUCCESS || !vk_dev) {
+627-        out_err = "vkCreateDevice failed with VkResult=" + std::to_string(res);
+628-        return false;
+629-    }
+630-    device_ = vk_dev;
+631-
+632-    VkQueue q = nullptr;
+633-    vkGetDeviceQueue_fn(vk_dev, graphics_queue_family_, queue_index, &q);
+634-    graphics_queue_ = q;
+635-    return graphics_queue_ != nullptr;
+636-}
+637-
+638-bool PureVulkanDriver::init_command_pool(std::string& out_err) {
+639-    if (!device_ || !vk_lib_) {
+640-        out_err = "Device not initialized";
+641-        return false;
+642-    }
+643-    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+644-        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+645-    auto vkCreateCommandPool_fn = reinterpret_cast<PFN_vkCreateCommandPool>(
+646-        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkCreateCommandPool"));
+647-    if (!vkCreateCommandPool_fn) {
+648-        out_err = "Failed to resolve vkCreateCommandPool";
+649-        return false;
+650-    }
+651-
+652-    VkCommandPoolCreateInfo pool_info{};
+653-    pool_info.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+654-    pool_info.queueFamilyIndex = graphics_queue_family_;
+655-    pool_info.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+656-
+657-    VkCommandPool pool = nullptr;
+658-    VkResult res = vkCreateCommandPool_fn(
+659-        reinterpret_cast<VkDevice>(device_), &pool_info, nullptr, &pool);
+660-    if (res != VK_SUCCESS || !pool) {
+661-        out_err = "vkCreateCommandPool failed with VkResult=" + std::to_string(res);
+662-        return false;
+663-    }
+664-    command_pool_ = pool;
+665-    return true;
+666-}
+667-
+668-bool PureVulkanDriver::find_memory_type(
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo
+
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=== 7. QUEUE FAMILY STATE ==="
+=== 7. QUEUE FAMILY STATE ===
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ grep -n -E \
+>   'graphics_queue_family_|graphics_queue_count|supports_compute|supports_transfer' \
+>   "$HDR" "$SRC"
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/source/include/nyamist_vk_driver.hpp:22:    uint32_t graphics_queue_count = 0;
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/source/include/nyamist_vk_driver.hpp:24:    bool supports_compute = false;
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/source/include/nyamist_vk_driver.hpp:25:    bool supports_transfer = false;
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/source/include/nyamist_vk_driver.hpp:140:    uint32_t graphics_queue_family_ = 0;
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/source/src/nyamist_vk_driver.cpp:568:            graphics_queue_family_ = i;
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/source/src/nyamist_vk_driver.cpp:570:            out_caps.graphics_queue_count = qf_props[i].queueCount;
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/source/src/nyamist_vk_driver.cpp:572:            out_caps.supports_compute = (qf_props[i].queueFlags & VK_QUEUE_COMPUTE_BIT) != 0;
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/source/src/nyamist_vk_driver.cpp:573:            out_caps.supports_transfer = (qf_props[i].queueFlags & VK_QUEUE_TRANSFER_BIT) != 0;
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/source/src/nyamist_vk_driver.cpp:614:    q_info.queueFamilyIndex = graphics_queue_family_;
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/source/src/nyamist_vk_driver.cpp:633:    vkGetDeviceQueue_fn(vk_dev, graphics_queue_family_, queue_index, &q);
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/source/src/nyamist_vk_driver.cpp:654:    pool_info.queueFamilyIndex = graphics_queue_family_;
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo
+
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=== 8. EXISTING GPU CAPABILITY OUTPUT ==="
+=== 8. EXISTING GPU CAPABILITY OUTPUT ===
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ grep -R -n -E \
+>   'QueueFam|queue_family|queue_count|supports_compute|supports_transfer|Mali-G925' \
+>   "$ROOT/results" \
+>   --include='*.txt' \
+>   2>/dev/null | head -100
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/results/NYAMIST_COMPUTE_SYNC_20261127.txt:5:GPU: Mali-G925-Immortalis MC12
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo
+
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=== 9. SOURCE INTEGRITY ==="
+=== 9. SOURCE INTEGRITY ===
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ sha256sum "$HDR" "$SRC"
+cdc9360f23a7211b54cc45720b2133ecea28209fa9b91ea9af6fe86221c79768  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/source/include/nyamist_vk_driver.hpp
+c08d5b7d11b40c97dd87e4a7fac1b915b53bc4802b79813bff70a388b6aa9c43  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/source/src/nyamist_vk_driver.cpp
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo
+
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=== 10. ORIGINAL DRIVER BASELINE ==="
+=== 10. ORIGINAL DRIVER BASELINE ===
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ cd "$ROOT" || exit 1
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ sha256sum -c results/original_sha256.txt
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/include/nyamist_vk_driver.hpp: OK
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp: OK
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo
+
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=================================================="
+==================================================
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo " READ-ONLY AUDIT COLLECTION COMPLETE"
+ READ-ONLY AUDIT COLLECTION COMPLETE
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $ echo "=================================================="
+==================================================
+~/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER $
