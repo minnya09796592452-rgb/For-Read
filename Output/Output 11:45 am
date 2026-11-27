@@ -1,0 +1,436 @@
+~ $ # ============================================================
+~ $ # NYAMIST CLEANUP RECOVERY — READ-ONLY PREFLIGHT
+HT"
+    echo "Timestamp: $STAMP"
+    echo "Environment: Termux native"
+    echo
+
+    echo "=== 1. ENVIRONMENT CHECK ==="
+    echo "HOME=$HOME"
+    echo "PREFIX=$PREFIX"
+    echo "PWD=$PWD"
+    uname -a
+
+    if [ -n "$PREFIX" ] &&
+       [ -d "$PREFIX" ] &&
+       [ -d "$HOME" ]; then
+        echo "[PASS] Termux paths available"
+    else
+        echo "[WARN] Termux environment not fully verified"
+    fi
+
+    if [ -r /proc/1/mountinfo ]; then
+        if grep -qiE 'proot|PRoot' /proc/1/mountinfo; then
+            echo "[WARN] Possible proot environment detected"
+        else
+            echo "[INFO] No proot marker detected in mountinfo"
+        fi
+    fi
+
+    echo
+    echo "=== 2. DIRECTORY PRESENCE CHECK ==="
+
+    for PATH_ITEM in \
+        "$ROOT" \
+        "$TESTS" \
+        "$DRIVER" \
+        "$EDITOR" \
+        "$GODOT" \
+        "$ORIGINAL" \
+        "$BACKUP" \
+        "/storage/emulated/0/Download/PURE_GOLD"
+    do
+        if [ -d "$PATH_ITEM" ]; then
+            echo "[PRESENT] $PATH_ITEM"
+        elif [ -e "$PATH_ITEM" ]; then
+            echo "[EXISTS - NOT DIRECTORY] $PATH_ITEM"
+        else
+            echo "[NOT FOUND] $PATH_ITEM"
+        fi
+    done
+
+    echo
+    echo "=== 3. ORIGINAL SCOPE FILE CHECK ==="
+
+    for NAME in \
+        "Gemini_Survival_Test_2026_MASTER_ID_NAME_BYTES.tsv" \
+        "Gemini_Survival_Test_2026_GOLD_NAMES_IDS.txt" \
+        "Gemini_Survival_Test_2026_BUCKET_NAMES_MEMORY.txt"
+    do
+        FOUND=0
+
+        for BASE_DIR in \
+            "$ORIGINAL" \
+            "/storage/emulated/0/Download/Stranded Deep"
+        do
+            if [ -d "$BASE_DIR" ]; then
+                while IFS= read -r -d '' FILE; do
+                    echo "[FOUND] $FILE"
+                    FOUND=1
+                done < <(find "$BASE_DIR" -type f -name "$NAME" -print0 2>/dev/null)
+            fi
+        done
+
+        if [ "$FOUND" -eq 0 ]; then
+            echo "[NOT LOCATED] $NAME"
+        fi
+    done
+
+    echo
+    echo "=== 4. NOEXEC ENVIRONMENT CHECK ==="
+
+    if command -v findmnt >/dev/null 2>&1; then
+        findmnt -T /storage/emulated/0 -no TARGET,OPTIONS 2>/dev/null
+    else
+        grep -E '/storage/emulated|/mnt/runtime' /proc/mounts 2>/dev/null
+    fi
+
+    echo "[INFO] No executable will be created under shared storage."
+
+    echo
+    echo "=== 5. TARGET SOURCE CHECK ==="
+
+    if [ -e "$TARGET" ]; then
+        echo "[WARN] Target source already exists:"
+        echo "$TARGET"
+        echo "[ACTION] Do not overwrite it."
+    else
+        echo "[PASS] Target source does not exist."
+        echo "[READY] New source path is available."
+    fi
+
+    echo
+    echo "=== 6. EXISTING RESEARCH TEST FILES ==="
+
+    if [ -d "$TESTS" ]; then
+        find "$TESTS" -maxdepth 2 -type f -print | sort
+    else
+        echo "[FAIL] Research tests directory missing"
+    fi
+
+    echo
+    echo "=== 7. DRIVER SOURCE INVENTORY ==="
+
+    if [ -d "$DRIVER" ]; then
+        find "$DRIVER" -type f \
+            \( -name '*.cpp' -o -name '*.c' \
+               -o -name '*.h' -o -name '*.hpp' \
+               -o -name '*.kt' -o -name '*.java' \
+               -o -name '*.kts' \) \
+            -print | sort
+    else~ $ # PROTECTED SHA256 BASELINE
+~ $ # ============================================================
+~ $
+~ $ ROOT="$HOME/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER"
+~ $ TESTS="$ROOT/tests"
+~ $ RESULTS="$ROOT/results/PREFLIGHT_BASELINE"
+~ $
+~ $ DRIVER="/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver"
+~ $ EDITOR="/storage/emulated/0/Download/NYAMIST EDITOR"
+~ $ GODOT="/storage/emulated/0/NYAMIST GODOT"
+~ $
+~ $ ORIGINAL="/storage/emulated/0/Download/Stranded-Deep-Original"
+~ $ BACKUP="$HOME/nyamist_editor_backup_20261127"
+~ $
+~ $ TARGET="$TESTS/nyamist_cleanup_recovery_probe.cpp"
+~ $
+~ $ STAMP="$(date +%Y%m%d_%H%M%S)"
+~ $ REPORT="$RESULTS/NYAMIST_CLEANUP_PREFLIGHT_$STAMP.txt"
+~ $ BASELINE="$RESULTS/NYAMIST_PROTECTED_SHA256_$STAMP.txt"
+~ $
+ativeVulkanDriver source files"
+
+    if [ -d "$DRIVER" ]; then
+        find "$DRIVER" -type f \
+       ~ $ mkdir -p "$RESULTS"
+~ $
+~ $ echo "============================================================"
+============================================================
+~ $ echo " NYAMIST CLEANUP RECOVERY PREFLIGHT"
+ NYAMIST CLEANUP RECOVERY PREFLIGHT
+~ $ echo "============================================================"
+============================================================
+~ $
+t~ $ {
+>     echo "NYAMIST CLEANUP RECOVERY PREFLIGHT"
+>     echo "Timestamp: $STAMP"
+>     echo "Environment: Termux native"
+>     echo
+EPORT" "$>
+>     echo "=== 1. ENVIRONMENT CHECK ==="
+>     echo "HOME=$HOME"
+>     echo "PREFIX=$PREFIX"
+>     echo "PWD=$PWD"
+>     uname -a
+  $REPORT"
+echo "Baseline: $BASELINE"
+echo
+echo "[INFO] Ori>
+>     if [ -n "$PREFIX" ] &&
+>        [ -d "$PREFIX" ] &&
+>        [ -d "$HOME" ]; then                                                                                                               >         echo "[PASS] Termux paths available"
+>     else
+>         echo "[WARN] Termux environment not fully verified"
+>     fi
+>
+>     if [ -r /proc/1/mountinfo ]; then
+>         if grep -qiE 'proot|PRoot' /proc/1/mountinfo; then
+>             echo "[WARN] Possible proot environment detected"
+>         else
+>             echo "[INFO] No proot marker detected in mountinfo"
+>         fi
+>     fi
+>
+>     echo
+>     echo "=== 2. DIRECTORY PRESENCE CHECK ==="
+>
+>     for PATH_ITEM in \
+>         "$ROOT" \
+>         "$TESTS" \
+>         "$DRIVER" \
+>         "$EDITOR" \
+>         "$GODOT" \
+>         "$ORIGINAL" \
+>         "$BACKUP" \
+>         "/storage/emulated/0/Download/PURE_GOLD"
+>     do
+>         if [ -d "$PATH_ITEM" ]; then
+>             echo "[PRESENT] $PATH_ITEM"
+>         elif [ -e "$PATH_ITEM" ]; then
+>             echo "[EXISTS - NOT DIRECTORY] $PATH_ITEM"
+>         else
+>             echo "[NOT FOUND] $PATH_ITEM"
+>         fi
+>     done
+>
+>     echo
+>     echo "=== 3. ORIGINAL SCOPE FILE CHECK ==="
+>
+>     for NAME in \
+>         "Gemini_Survival_Test_2026_MASTER_ID_NAME_BYTES.tsv" \
+>         "Gemini_Survival_Test_2026_GOLD_NAMES_IDS.txt" \
+>         "Gemini_Survival_Test_2026_BUCKET_NAMES_MEMORY.txt"
+>     do
+>         FOUND=0
+>
+>         for BASE_DIR in \
+>             "$ORIGINAL" \
+>             "/storage/emulated/0/Download/Stranded Deep"
+>         do
+>             if [ -d "$BASE_DIR" ]; then
+>                 while IFS= read -r -d '' FILE; do
+>                     echo "[FOUND] $FILE"
+>                     FOUND=1
+>                 done < <(find "$BASE_DIR" -type f -name "$NAME" -print0 2>/dev/null)
+>             fi
+>         done
+>
+>         if [ "$FOUND" -eq 0 ]; then
+>             echo "[NOT LOCATED] $NAME"
+>         fi
+>     done
+>
+>     echo
+>     echo "=== 4. NOEXEC ENVIRONMENT CHECK ==="
+>
+>     if command -v findmnt >/dev/null 2>&1; then
+>         findmnt -T /storage/emulated/0 -no TARGET,OPTIONS 2>/dev/null
+>     else
+>         grep -E '/storage/emulated|/mnt/runtime' /proc/mounts 2>/dev/null
+>     fi
+>
+>     echo "[INFO] No executable will be created under shared storage."
+>
+>     echo
+>     echo "=== 5. TARGET SOURCE CHECK ==="
+>
+>     if [ -e "$TARGET" ]; then
+>         echo "[WARN] Target source already exists:"
+>         echo "$TARGET"
+>         echo "[ACTION] Do not overwrite it."
+>     else
+>         echo "[PASS] Target source does not exist."
+>         echo "[READY] New source path is available."
+>     fi
+>
+>     echo
+>     echo "=== 6. EXISTING RESEARCH TEST FILES ==="
+>
+>     if [ -d "$TESTS" ]; then
+>         find "$TESTS" -maxdepth 2 -type f -print | sort
+>     else
+>         echo "[FAIL] Research tests directory missing"
+>     fi
+>
+>     echo
+>     echo "=== 7. DRIVER SOURCE INVENTORY ==="
+>
+>     if [ -d "$DRIVER" ]; then
+>         find "$DRIVER" -type f \
+>             \( -name '*.cpp' -o -name '*.c' \
+>                -o -name '*.h' -o -name '*.hpp' \
+>                -o -name '*.kt' -o -name '*.java' \
+>                -o -name '*.kts' \) \
+>             -print | sort
+>     else
+>         echo "[WARN] Driver directory unavailable"
+>     fi
+>
+>     echo
+>     echo "=== PREFLIGHT REPORT COMPLETE ==="
+>
+> } 2>&1 | tee "$REPORT"
+NYAMIST CLEANUP RECOVERY PREFLIGHT
+Timestamp: 20261127_114416
+Environment: Termux native
+
+=== 1. ENVIRONMENT CHECK ===
+HOME=/data/data/com.termux/files/home
+PREFIX=/data/data/com.termux/files/usr
+PWD=/data/data/com.termux/files/home
+Linux localhost 6.6.118-android15-8-gf72a02f47f4b-abogki551678766-4k #1 SMP PREEMPT Thu Aug 27 01:49:35 UTC 2026 aarch64 Android
+[PASS] Termux paths available
+
+=== 2. DIRECTORY PRESENCE CHECK ===
+[PRESENT] /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER
+[PRESENT] /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests
+[PRESENT] /storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver
+[PRESENT] /storage/emulated/0/Download/NYAMIST EDITOR
+[PRESENT] /storage/emulated/0/NYAMIST GODOT
+[PRESENT] /storage/emulated/0/Download/Stranded-Deep-Original
+[PRESENT] /data/data/com.termux/files/home/nyamist_editor_backup_20261127
+[NOT FOUND] /storage/emulated/0/Download/PURE_GOLD
+
+=== 3. ORIGINAL SCOPE FILE CHECK ===
+[FOUND] /storage/emulated/0/Download/Stranded-Deep-Original/Stranded Deep/Gemini_Survival_Test_2026_MASTER_ID_NAME_BYTES.tsv
+[FOUND] /storage/emulated/0/Download/Stranded-Deep-Original/Stranded Deep/Gemini_Survival_Test_2026_GOLD_NAMES_IDS.txt
+[FOUND] /storage/emulated/0/Download/Stranded-Deep-Original/Stranded Deep/Gemini_Survival_Test_2026_BUCKET_NAMES_MEMORY.txt
+
+=== 4. NOEXEC ENVIRONMENT CHECK ===
+/dev/fuse /storage/emulated fuse rw,lazytime,nosuid,nodev,noexec,noatime,user_id=0,group_id=0,allow_other 0 0
+[INFO] No executable will be created under shared storage.
+
+=== 5. TARGET SOURCE CHECK ===
+[PASS] Target source does not exist.
+[READY] New source path is available.
+
+=== 6. EXISTING RESEARCH TEST FILES ===
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/compute_sync/nyamist_vk_compute_sync_2d_test
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/compute_sync/nyamist_vk_compute_sync_2d_test.cpp
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/double_buffer_2d_words.inc
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/double_buffer_words.inc
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_cross_queue_semaphore_probe.cpp
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_dual_queue_submission_probe.cpp
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_queue_retrieval_dlopen_probe.cpp
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_queue_retrieval_probe.cpp
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_vk_double_buffer_2d_test.cpp
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_vk_double_buffer_test.cpp
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_vk_ssbo_multi_test.cpp
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/push_constants/double_buffer_2d_push_words.inc
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/push_constants/nyamist_vk_dynamic_2d_test
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/push_constants/nyamist_vk_dynamic_2d_test.cpp
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/push_constants/nyamist_vk_push_constants_2d_test
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/push_constants/nyamist_vk_push_constants_2d_test.cpp
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/queue_validation/nyamist_vk_queue_validation_test
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/queue_validation/nyamist_vk_queue_validation_test.cpp
+/data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/ssbo_multi_words.inc
+
+=== 7. DRIVER SOURCE INVENTORY ===
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/include/nyamist_vk_driver.hpp
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/tests/vk_smoke_test.cpp
+
+=== PREFLIGHT REPORT COMPLETE ===
+~ $
+~ $ echo
+
+~ $ echo "=== 8. PROTECTED SHA256 BASELINE ==="
+=== 8. PROTECTED SHA256 BASELINE ===
+~ $
+~ $ {
+>     echo "# NYAMIST PROTECTED SHA256 BASELINE"
+>     echo "# Timestamp: $STAMP"
+>     echo "# Generated in Termux native environment"
+>     echo
+>
+>     echo "### Existing research test files"
+>
+>     if [ -d "$TESTS" ]; then
+>         find "$TESTS" -type f \
+>             ! -path "$TARGET" \
+>             -print0 |
+>         sort -z |
+>         xargs -0 -r sha256sum
+>     fi
+>                                                                                                                                           >     echo
+>     echo "### NativeVulkanDriver source files"
+>
+>     if [ -d "$DRIVER" ]; then
+>         find "$DRIVER" -type f \
+>             \( -name '*.cpp' -o -name '*.c' \
+>                -o -name '*.h' -o -name '*.hpp' \
+>                -o -name '*.kt' -o -name '*.java' \
+>                -o -name '*.kts' \) \
+>             -print0 |
+>         sort -z |
+>         xargs -0 -r sha256sum
+>     fi
+>
+> } | tee "$BASELINE"
+# NYAMIST PROTECTED SHA256 BASELINE
+# Timestamp: 20261127_114416
+# Generated in Termux native environment
+
+### Existing research test files
+84405d238cbbaa16ccff58673c522ca0447557866979794c76fd1d284f2be836  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/compute_sync/nyamist_vk_compute_sync_2d_test
+441bf1c1c71df5ad3a08bb357d0df0c2d0e6b28f8a7ea811bef66075e26a4fee  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/compute_sync/nyamist_vk_compute_sync_2d_test.cpp
+079b81d4392729e65405ee6d89864c7ea4f3c04b0957a5df0b2a28fc7d7e2429  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/double_buffer_2d_words.inc
+18b076b6d640c11985ec3de023dcddf4fa7c63b94c14e4faa28438524f1e0d18  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/double_buffer_words.inc
+7db176b0b94e786a5d655652467748944b5cba14cecdcbf9e76c32be7f865351  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_cross_queue_semaphore_probe.cpp
+be9ef34bf2ca0dfc85d6563bdc7396b5e5663f67a14be22f8415e4b8f4b9c1fa  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_dual_queue_submission_probe.cpp
+939bf73557a263bfd9466f199dfe49821a22a12234b5cf34f05cdfd36faf49f6  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_queue_retrieval_dlopen_probe.cpp
+170aa9d8fd3bfaeabd401e2ba038f9f962d3c94a3955aacc0d878e60963e93ad  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_queue_retrieval_probe.cpp
+0d90d2fe7eb2fc5af95988329f5ed48aa0c50db2368b72994bed9170b9596a6a  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_vk_double_buffer_2d_test.cpp
+6efe528bf0448d35f56fe5c43b51f0c78a9b2237f1a19b9018bcec75e57718bf  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_vk_double_buffer_test.cpp
+aadfe9ac62d7a0b598e614670340861d905e557fb004bcf27cba8274dd0a4561  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/nyamist_vk_ssbo_multi_test.cpp
+738fdfb32f99de1f9bb60eb2d00beba12636c55afd643a94e8121ad361ec3399  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/push_constants/double_buffer_2d_push_words.inc
+34073c4680b147942fed18b49890b6d959343e6569100a823285dc96f03a178e  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/push_constants/nyamist_vk_dynamic_2d_test
+91b410fc8b1053a03663f56dcc550082fd875759559c63dad75ae2a6c5d9461b  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/push_constants/nyamist_vk_dynamic_2d_test.cpp
+3cae32656b57c7bcc552f874972a63c32b225c9842a83bc6b7874feac7e15689  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/push_constants/nyamist_vk_push_constants_2d_test
+18ede88c9fbedd5a7c1dc6ceae2115fe59936fac6245c7c426e6b33ea157cdff  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/push_constants/nyamist_vk_push_constants_2d_test.cpp
+86d4ecd2481c74579765a96517c026b5c7c87646bce066a2bf79232aab205288  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/queue_validation/nyamist_vk_queue_validation_test
+f20adefd0ec43609e1c12586d88640600000efa1f53aae28c6c0e7af1cf57cc2  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/queue_validation/nyamist_vk_queue_validation_test.cpp
+a7410c6034e2272f03c128e93649c70dd5ee939ef1cb4e13970a175930f2b8e6  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/tests/ssbo_multi_words.inc
+
+### NativeVulkanDriver source files
+206107a01a268d4fd75ff142a04eb20def7c28ec288efb0ee49ba1290a88a0a5  /storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/include/nyamist_vk_driver.hpp
+e755737516317fea5862a1ddaeb22b52fed26a36f9264fc80f6b977325868f67  /storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp
+7410bca35ef1efcb1ea464ce7fb2dcdd907bdf26fd1f94ecdd0fd144fa77ce31  /storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/tests/vk_smoke_test.cpp
+~ $
+~ $ echo
+
+~ $ echo "=== 9. REPORT HASHES ==="
+=== 9. REPORT HASHES ===
+~ $ sha256sum "$REPORT" "$BASELINE"
+7d49ee4f08e5814ad24a9be019ae0d8b4d11ad21640da62ad852304ffb775af2  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/results/PREFLIGHT_BASELINE/NYAMIST_CLEANUP_PREFLIGHT_20261127_114416.txt
+c4ee663f2e37be764710c744dfd81fa26952e6d7fc9d55ac50ded18fc66a0825  /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/results/PREFLIGHT_BASELINE/NYAMIST_PROTECTED_SHA256_20261127_114416.txt
+~ $
+~ $ echo
+
+~ $ echo "=== PREFLIGHT SUMMARY ==="
+=== PREFLIGHT SUMMARY ===
+~ $ echo "Report:   $REPORT"
+Report:   /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/results/PREFLIGHT_BASELINE/NYAMIST_CLEANUP_PREFLIGHT_20261127_114416.txt
+~ $ echo "Baseline: $BASELINE"
+Baseline: /data/data/com.termux/files/home/NYAMIST_VULKAN_RESEARCH/02_DOUBLE_BUFFER/results/PREFLIGHT_BASELINE/NYAMIST_PROTECTED_SHA256_20261127_114416.txt
+~ $ echo
+
+~ $ echo "[INFO] Original storage and backup contents were not modified."
+[INFO] Original storage and backup contents were not modified.
+~ $ echo "[INFO] No probe source was created."
+[INFO] No probe source was created.
+~ $ echo "[INFO] No compilation or runtime test was performed."
+[INFO] No compilation or runtime test was performed.
+~ $ echo "=== NYAMIST PREFLIGHT FINISHED ==="
+=== NYAMIST PREFLIGHT FINISHED ===
+~ $
