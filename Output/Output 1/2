@@ -1,0 +1,109 @@
+~ $
+~ $ echo "=== ANDROID PROCESS EXIT AUDIT ==="
+=== ANDROID PROCESS EXIT AUDIT ===
+~ $
+~ $ logcat -d -t 1500 2>/dev/null |
+> grep -iE \
+> 'com.termux|Process .*died|has died|Fatal signal|crash_dump|tombstoned|am_crash|am_kill|lowmemorykiller|lmkd|SIGSEGV|SIGABRT|CANNOT LINK' |
+> tail -n 100
+11-27 10:10:02.259 26793 27217 W com.termux: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+11-27 10:10:02.266 26793 16486 I MediaCodec: [mId: 257] [audio-debug-dec] Stats 24ms:Client:com.termux,Component:c2.android.vorbis.decoder,Qin:11,DQin:11/11,Render:0,Drop:10,DQout:10/16
+11-27 10:10:02.526 26793 26793 I ImeTracker: com.termux:8baa58d9: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+11-27 10:10:02.726 26793 26793 I ImeTracker: com.termux:aeb1bb75: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+11-27 10:10:02.727 26793 26793 I ImeTracker: com.termux:aeb1bb75: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+11-27 10:10:02.972 26793 26793 I ImeTracker: com.termux:8baa58d9: onShown
+11-27 10:10:03.250 26793 26793 I InterceptorProxy: unregisterUIAgentListener ComponentInfo{com.termux/com.termux.app.TermuxActivity}: com.termux~10250
+11-27 10:10:06.861 26793 26797 I com.termux: This is non sticky GC, maxfree is 33554432 minfree is 8388608
+11-27 10:10:26.043 26793 26793 I InterceptorProxy-Helper: registerContentObserver success for com.termux.app.TermuxActivity@6fc9210, uri:content_catcher_status
+11-27 10:10:26.044 26793 26793 I InterceptorProxy-Helper: registerContentObserver success for com.termux.app.TermuxActivity@6fc9210, uri:content_catcher_global_collect_status
+11-27 10:10:26.044 26793 26793 I InterceptorProxy: registerUIAgentListener ComponentInfo{com.termux/com.termux.app.TermuxActivity}, uid:10250
+11-27 10:10:26.049 26793 16745 W com.termux: Failed to query component store for system resources: 6
+11-27 10:10:26.054 26793 16746 W com.termux: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+11-27 10:10:26.072 26793 16745 I MediaCodec: [mId: 258] [audio-debug-dec] configure: ClientName: com.termux ComponentName: c2.android.vorbis.decoder
+11-27 10:10:26.074 26793 16746 E com.termux: Failed to query component interface for required system resources: 6
+11-27 10:10:26.081 26793 16746 W com.termux: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+11-27 10:10:26.086 26793 26793 I ImeTracker: com.termux:30248b76: onCancelled at PHASE_CLIENT_REPORT_REQUESTED_VISIBLE_TYPES
+11-27 10:10:26.096 26793 16227 W com.termux: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+11-27 10:10:26.115 26793 16746 I MediaCodec: [mId: 258] [audio-debug-dec] Stats 40ms:Client:com.termux,Component:c2.android.vorbis.decoder,Qin:11,DQin:11/15,Render:0,Drop:10,DQout:10/20
+11-27 10:10:26.345 26793 26793 I ImeTracker: com.termux:b7fa4736: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+11-27 10:10:26.345 26793 26793 I ImeTracker: com.termux:b7fa4736: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+11-27 10:10:26.545 26793 26793 I ImeTracker: com.termux:81c26aee: onShown
+11-27 10:10:27.036 16492 16492 W bash    : type=1400 audit(0.0:803351): avc:  denied  { read } for  name="tombstones" dev="dm-65" ino=466 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=0 app=com.termux
+11-27 10:10:27.036 16492 16492 W bash    : type=1400 audit(0.0:803352): avc:  denied  { read } for  name="anr" dev="dm-65" ino=465 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=0 app=com.termux
+11-27 10:10:27.040 16791 16791 W bash    : type=1400 audit(0.0:803353): avc:  granted  { execute } for  name="grep" dev="dm-65" ino=450079 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:10:27.040 16791 16791 W bash    : type=1400 audit(0.0:803354): avc:  granted  { execute } for  name="grep" dev="dm-65" ino=450079 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:10:27.040 16791 16791 W bash    : type=1400 audit(0.0:803355): avc:  granted  { execute_no_trans } for  path="/data/data/com.termux/files/usr/bin/grep" dev="dm-65" ino=450079 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:10:29.406 26793 26793 I MIUIInput: [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.termux/com.termux.app.TermuxActivity', KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=269189665000000, downTime=269189665000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=1795750829406
+11-27 10:10:29.406 26793 26793 I MIUIInput: [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.termux/com.termux.app.TermuxActivity', KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=269189665000000, downTime=269189665000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=1795750829406
+11-27 10:10:30.985 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=269191241, downTime=269191241, phoneEventTime=1795750830982 } moveCount:0
+11-27 10:10:31.402 26793 26793 W DecorViewStubImpl:     at com.termux.view.textselection.TextSelectionCursorController.setActionModeCallBacks(TextSelectionCursorController.java:167)
+11-27 10:10:31.402 26793 26793 W DecorViewStubImpl:     at com.termux.view.textselection.TextSelectionCursorController.show(TextSelectionCursorController.java:52)
+11-27 10:10:31.402 26793 26793 W DecorViewStubImpl:     at com.termux.view.TerminalView.showTextSelectionCursors(TerminalView.java:1341)
+11-27 10:10:31.402 26793 26793 W DecorViewStubImpl:     at com.termux.view.TerminalView.startTextSelectionMode(TerminalView.java:1393)
+11-27 10:10:31.402 26793 26793 W DecorViewStubImpl:     at com.termux.view.TerminalView$1.onLongPress(TerminalView.java:249)
+11-27 10:10:31.402 26793 26793 W DecorViewStubImpl:     at com.termux.view.GestureAndScaleRecognizer$1.onLongPress(GestureAndScaleRecognizer.java:55)
+11-27 10:10:31.402 26793 26793 W DecorViewStubImpl: Caused by: java.lang.ClassCastException: com.termux.view.TerminalView cannot be cast to android.widget.TextView
+11-27 10:10:31.459 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=269191718, downTime=269191241, phoneEventTime=1795750831458 } moveCount:14
+11-27 10:10:37.316 26793 26793 I InterceptorProxy: unregisterUIAgentListener ComponentInfo{com.termux/com.termux.app.TermuxActivity}: com.termux~10250
+11-27 10:10:40.335 26793 26797 I com.termux: This is non sticky GC, maxfree is 33554432 minfree is 8388608
+11-27 10:11:05.736 26793 26793 I InterceptorProxy-Helper: registerContentObserver success for com.termux.app.TermuxActivity@6fc9210, uri:content_catcher_status
+11-27 10:11:05.736 26793 26793 I InterceptorProxy-Helper: registerContentObserver success for com.termux.app.TermuxActivity@6fc9210, uri:content_catcher_global_collect_status
+11-27 10:11:05.736 26793 26793 I InterceptorProxy: registerUIAgentListener ComponentInfo{com.termux/com.termux.app.TermuxActivity}, uid:10250
+11-27 10:11:05.755 26793 17158 W com.termux: Failed to query component store for system resources: 6
+11-27 10:11:05.762 26793 17160 W com.termux: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+11-27 10:11:05.767 26793 17158 I MediaCodec: [mId: 259] [audio-debug-dec] configure: ClientName: com.termux ComponentName: c2.android.vorbis.decoder
+11-27 10:11:05.769 26793 17160 E com.termux: Failed to query component interface for required system resources: 6
+11-27 10:11:05.779 26793 17160 W com.termux: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+11-27 10:11:05.784 26793 19892 W com.termux: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+11-27 10:11:05.802 26793 17160 I MediaCodec: [mId: 259] [audio-debug-dec] Stats 33ms:Client:com.termux,Component:c2.android.vorbis.decoder,Qin:11,DQin:11/13,Render:0,Drop:10,DQout:10/16
+11-27 10:11:06.037 26793 26793 I ImeTracker: com.termux:5edd24dd: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+11-27 10:11:06.037 26793 26793 I ImeTracker: com.termux:5edd24dd: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+11-27 10:11:08.076 17186 17186 W bash    : type=1400 audit(0.0:803483): avc:  granted  { execute } for  name="grep" dev="dm-65" ino=450079 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:11:08.076 17186 17186 W bash    : type=1400 audit(0.0:803484): avc:  granted  { execute } for  name="grep" dev="dm-65" ino=450079 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:11:08.076 17186 17186 W bash    : type=1400 audit(0.0:803485): avc:  granted  { execute_no_trans } for  path="/data/data/com.termux/files/usr/bin/grep" dev="dm-65" ino=450079 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:11:08.076 17185 17185 W bash    : type=1400 audit(0.0:803486): avc:  granted  { execute } for  name="logcat" dev="dm-65" ino=449499 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:11:08.076 17187 17187 W bash    : type=1400 audit(0.0:803487): avc:  granted  { execute } for  name="coreutils" dev="dm-65" ino=449482 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:11:10.147 26793 26793 I MIUIInput: [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.termux/com.termux.app.TermuxActivity', KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=269230406000000, downTime=269230406000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=1795750870147
+11-27 10:11:10.147 26793 26793 I MIUIInput: [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.termux/com.termux.app.TermuxActivity', KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=269230407000000, downTime=269230407000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=1795750870147
+11-27 10:11:13.191 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=269233448, downTime=269233448, phoneEventTime=1795750873188 } moveCount:0
+11-27 10:11:13.802 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=269234060, downTime=269233448, phoneEventTime=1795750873800 } moveCount:68
+11-27 10:11:14.037 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=269234295, downTime=269234295, phoneEventTime=1795750874035 } moveCount:0
+11-27 10:11:14.477 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=269234735, downTime=269234295, phoneEventTime=1795750874475 } moveCount:45
+11-27 10:11:14.743 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=269235000, downTime=269235000, phoneEventTime=1795750874740 } moveCount:0
+11-27 10:11:15.043 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=269235301, downTime=269235000, phoneEventTime=1795750875041 } moveCount:31
+11-27 10:11:15.332 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=269235588, downTime=269235588, phoneEventTime=1795750875329 } moveCount:0
+11-27 10:11:15.461 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=269235720, downTime=269235588, phoneEventTime=1795750875461 } moveCount:11
+11-27 10:11:16.620 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=269236878, downTime=269236878, phoneEventTime=1795750876618 } moveCount:0
+11-27 10:11:17.043 26793 26793 W DecorViewStubImpl:     at com.termux.view.textselection.TextSelectionCursorController.setActionModeCallBacks(TextSelectionCursorController.java:167)
+11-27 10:11:17.043 26793 26793 W DecorViewStubImpl:     at com.termux.view.textselection.TextSelectionCursorController.show(TextSelectionCursorController.java:52)
+11-27 10:11:17.043 26793 26793 W DecorViewStubImpl:     at com.termux.view.TerminalView.showTextSelectionCursors(TerminalView.java:1341)
+11-27 10:11:17.043 26793 26793 W DecorViewStubImpl:     at com.termux.view.TerminalView.startTextSelectionMode(TerminalView.java:1393)
+11-27 10:11:17.043 26793 26793 W DecorViewStubImpl:     at com.termux.view.TerminalView$1.onLongPress(TerminalView.java:249)
+11-27 10:11:17.043 26793 26793 W DecorViewStubImpl:     at com.termux.view.GestureAndScaleRecognizer$1.onLongPress(GestureAndScaleRecognizer.java:55)
+11-27 10:11:17.043 26793 26793 W DecorViewStubImpl: Caused by: java.lang.ClassCastException: com.termux.view.TerminalView cannot be cast to android.widget.TextView
+11-27 10:11:17.167 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=269237425, downTime=269236878, phoneEventTime=1795750877166 } moveCount:0
+11-27 10:11:21.537 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=269241794, downTime=269241794, phoneEventTime=1795750881534 } moveCount:0
+11-27 10:11:22.051 26793 26793 I MIUIInput: [MotionEvent] ViewRootImpl windowName 'com.termux/com.termux.app.TermuxActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=269242309, downTime=269241794, phoneEventTime=1795750882049 } moveCount:52
+11-27 10:11:27.207 26793 26793 I InterceptorProxy: unregisterUIAgentListener ComponentInfo{com.termux/com.termux.app.TermuxActivity}: com.termux~10250
+11-27 10:11:30.239 26793 26797 I com.termux: This is non sticky GC, maxfree is 33554432 minfree is 8388608
+11-27 10:12:04.191 26793 26793 I InterceptorProxy-Helper: registerContentObserver success for com.termux.app.TermuxActivity@6fc9210, uri:content_catcher_status
+11-27 10:12:04.191 26793 26793 I InterceptorProxy-Helper: registerContentObserver success for com.termux.app.TermuxActivity@6fc9210, uri:content_catcher_global_collect_status
+11-27 10:12:04.191 26793 26793 I InterceptorProxy: registerUIAgentListener ComponentInfo{com.termux/com.termux.app.TermuxActivity}, uid:10250
+11-27 10:12:04.238 26793 17476 W com.termux: Failed to query component store for system resources: 6
+11-27 10:12:04.243 26793 17479 W com.termux: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+11-27 10:12:04.247 26793 17476 I MediaCodec: [mId: 260] [audio-debug-dec] configure: ClientName: com.termux ComponentName: c2.android.vorbis.decoder
+11-27 10:12:04.248 26793 17479 E com.termux: Failed to query component interface for required system resources: 6
+11-27 10:12:04.256 26793 17479 W com.termux: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+11-27 10:12:04.261 26793 27217 W com.termux: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+11-27 10:12:04.293 26793 17479 I MediaCodec: [mId: 260] [audio-debug-dec] Stats 44ms:Client:com.termux,Component:c2.android.vorbis.decoder,Qin:11,DQin:11/15,Render:0,Drop:10,DQout:10/17
+11-27 10:12:04.493 26793 26793 I ImeTracker: com.termux:4017f5db: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false userId 0 displayId 0
+11-27 10:12:04.493 26793 26793 I ImeTracker: com.termux:4017f5db: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+11-27 10:12:07.532 17510 17510 W bash    : type=1400 audit(0.0:803621): avc:  granted  { execute } for  name="grep" dev="dm-65" ino=450079 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:12:07.532 17510 17510 W bash    : type=1400 audit(0.0:803622): avc:  granted  { execute } for  name="grep" dev="dm-65" ino=450079 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:12:07.536 17510 17510 W bash    : type=1400 audit(0.0:803623): avc:  granted  { execute_no_trans } for  path="/data/data/com.termux/files/usr/bin/grep" dev="dm-65" ino=450079 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:12:07.536 17511 17511 W bash    : type=1400 audit(0.0:803624): avc:  granted  { execute } for  name="coreutils" dev="dm-65" ino=449482 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:12:07.536 17509 17509 W bash    : type=1400 audit(0.0:803625): avc:  granted  { execute } for  name="logcat" dev="dm-65" ino=449499 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:12:07.536 17511 17511 W bash    : type=1400 audit(0.0:803626): avc:  granted  { execute } for  name="coreutils" dev="dm-65" ino=449482 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:12:07.536 17511 17511 W bash    : type=1400 audit(0.0:803627): avc:  granted  { execute_no_trans } for  path="/data/data/com.termux/files/usr/bin/coreutils" dev="dm-65" ino=449482 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+11-27 10:12:07.536 17509 17509 W bash    : type=1400 audit(0.0:803628): avc:  granted  { execute } for  name="dash" dev="dm-65" ino=449400 scontext=u:r:untrusted_app_27:s0:c250,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c250,c256,c512,c768 tclass=file app=com.termux
+~ $
