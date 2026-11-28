@@ -1,0 +1,822 @@
+~ $
+~ $
+~ $
+
+    echo "=== 4. ABI / VULKAN / JNI MARKERS ==="
+    grep -RInE \
+      'extern[[:space:]]+"C"|__attribute__|JNIEXPORT|JNICALL|VKAPI_ATTR|VKAPI_CALL|vk[A-Z][A-Za-z0-9_]*|Vk[A-Z][A-Za-z0-9_]*|dllexport|visibility' \
+      "$NATIVE" \
+      --include='*.h' --include='*.hpp' --include='*.cpp' \
+      --include='*.cc' --include='*.c' --include='*.cxx' \
+      || true
+
+    echo
+    echo "=== 5. NATIVE BUILD CONFIGURATION ==="
+    find "$NATIVE" -type f \
+      \( -name 'CMakeLists.txt' -o -name '*.cmake' \
+         -o -name 'Android.mk' -o -name 'Application.mk' \) \
+      -print | sort |
+    while IFS= read -r FILE; do
+        echo
+        echo "----- BUILD FILE: $FILE -----"
+        sed -n '1,240p' "$FILE"
+    done
+
+    echo
+    echo "=== INSPECTION COMPLETE ==="
+    echo "READ_ONLY=YES"
+fi
+~ $ set -eu
+~ $
+~ $ NATIVE="/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver"
+~ $
+~ $ echo "=================================================="
+==================================================
+~ $ echo "NYAMIST PHASE 4B — NATIVE DRIVER READ-ONLY AUDIT"
+NYAMIST PHASE 4B — NATIVE DRIVER READ-ONLY AUDIT
+~ $ echo "MODE=READ_ONLY"
+MODE=READ_ONLY
+~ $ echo "=================================================="
+==================================================
+~ $
+~ $ if [ ! -d "$NATIVE" ]; then
+>     echo "[ERROR] NativeVulkanDriver directory not found"
+>     echo "PATH=$NATIVE"
+> else
+>     echo
+>     echo "=== 1. DIRECTORY INVENTORY ==="
+>     find "$NATIVE" -type f -print | sort
+>
+>     echo
+>     echo "=== 2. HEADER FILE CONTENTS ==="
+>     find "$NATIVE" -type f \
+>       \( -name '*.h' -o -name '*.hpp' -o -name '*.hh' \) \
+>       -print | sort |
+>     while IFS= read -r FILE; do
+>         echo
+>         echo "----- HEADER: $FILE -----"
+>         sed -n '1,260p' "$FILE"
+>     done
+>
+>     echo
+>     echo "=== 3. C/C++ FUNCTION SIGNATURE CANDIDATES ==="
+>     find "$NATIVE" -type f \
+>       \( -name '*.cpp' -o -name '*.cc' -o -name '*.cxx' \
+>          -o -name '*.c' -o -name '*.mm' \) \
+>       -print | sort |
+>     while IFS= read -r FILE; do
+>         echo
+>         echo "----- SOURCE: $FILE -----"
+>         grep -nE \
+>           '(^|[[:space:]])(extern|static|virtual|inline|constexpr|VKAPI_ATTR|VKAPI_CALL|[A-Za-z_][A-Za-z0-9_:<>*& ]*)[[:space:]]+[A-Za-z_~][A-Za-z0-9_:~]*[[:space:]]*\(|^[[:space:]]*#[[:space:]]*include|JNIEXPORT|extern[[:space:]]+"C"' \
+>           "$FILE" || true
+>     done
+>
+>     echo
+>     echo "=== 4. ABI / VULKAN / JNI MARKERS ==="
+>     grep -RInE \
+>       'extern[[:space:]]+"C"|__attribute__|JNIEXPORT|JNICALL|VKAPI_ATTR|VKAPI_CALL|vk[A-Z][A-Za-z0-9_]*|Vk[A-Z][A-Za-z0-9_]*|dllexport|visibility' \
+>       "$NATIVE" \
+>       --include='*.h' --include='*.hpp' --include='*.cpp' \
+>       --include='*.cc' --include='*.c' --include='*.cxx' \
+>       || true
+>
+>     echo
+>     echo "=== 5. NATIVE BUILD CONFIGURATION ==="
+>     find "$NATIVE" -type f \
+>       \( -name 'CMakeLists.txt' -o -name '*.cmake' \
+>          -o -name 'Android.mk' -o -name 'Application.mk' \) \
+>       -print | sort |
+>     while IFS= read -r FILE; do
+>         echo
+>         echo "----- BUILD FILE: $FILE -----"
+>         sed -n '1,240p' "$FILE"
+>     done
+>
+>     echo
+>     echo "=== INSPECTION COMPLETE ==="
+>     echo "READ_ONLY=YES"
+> fi
+
+=== 1. DIRECTORY INVENTORY ===
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/CMakeLists.txt
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/build/nyamist_vk_smoke_test
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/include/nyamist_vk_driver.hpp
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/tests/vk_smoke_test.cpp
+
+=== 2. HEADER FILE CONTENTS ===
+
+----- HEADER: /storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/include/nyamist_vk_driver.hpp -----
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <string>
+
+namespace nyamist::vk {
+
+enum class BackendKind {
+    Unknown = 0,
+    HardwareGpu,
+    SoftwareRasterizer
+};
+
+struct GpuCaps {
+    std::string device_name;
+    std::string loader_path;
+    uint32_t vendor_id = 0;
+    uint32_t device_id = 0;
+    uint32_t api_version = 0;
+    uint32_t graphics_queue_family = 0;
+    uint32_t graphics_queue_count = 0;
+    bool supports_graphics = false;
+    bool supports_compute = false;
+    bool supports_transfer = false;
+    BackendKind backend_kind = BackendKind::Unknown;
+};
+
+struct DriverConfig {
+    std::string app_name = "NYAMIST_PURE_VK_DRIVER";
+    uint32_t app_version = 1;
+    uint32_t requested_api_version = (1u << 22) | (3u << 12) | 0u;
+    bool allow_software_fallback = true;
+};
+
+class PureVulkanDriver {
+public:
+    PureVulkanDriver() = default;
+    ~PureVulkanDriver();
+
+    PureVulkanDriver(const PureVulkanDriver&) = delete;
+    PureVulkanDriver& operator=(const PureVulkanDriver&) = delete;
+
+    bool probe_and_init_instance(const DriverConfig& cfg, GpuCaps& out_caps, std::string& out_err);
+    bool create_device(uint32_t queue_index, std::string& out_err);
+    bool init_command_pool(std::string& out_err);
+
+    bool create_host_buffer(size_t byte_size, uint32_t usage_flags, void*& out_buffer, void*& out_memory, std::string& out_err);
+    void destroy_buffer(void* buffer, void* memory);
+
+    bool write_host_buffer(void* memory, size_t offset_bytes, const void* src_data, size_t byte_size, std::string& out_err);
+    bool read_host_buffer(void* memory, size_t offset_bytes, void* dst_data, size_t byte_size, std::string& out_err);
+
+    bool copy_host_buffer(void* src_buffer, void* dst_buffer, size_t byte_size, uint64_t timeout_ns, std::string& out_err);
+
+    bool create_shader_module_spirv(const uint32_t* words, size_t byte_size, void*& out_shader_module, std::string& out_err);
+    void destroy_shader_module(void* shader_module);
+
+    bool dispatch_compute_storage_buffer(
+        void* storage_buffer,
+        size_t buffer_byte_size,
+        const uint32_t* spirv_words,
+        size_t spirv_byte_size,
+        const char* entry_point,
+        uint32_t group_count_x,
+        uint64_t timeout_ns,
+        std::string& out_err);
+
+    bool execute_empty_command_buffer(uint64_t timeout_ns, std::string& out_err);
+
+    void wait_idle();
+    void shutdown();
+
+private:
+    bool find_memory_type(uint32_t type_bits, uint32_t required_flags, uint32_t& out_index) const;
+
+    void* vk_lib_ = nullptr;
+    void* instance_ = nullptr;
+    void* physical_device_ = nullptr;
+    void* device_ = nullptr;
+    void* graphics_queue_ = nullptr;
+    void* command_pool_ = nullptr;
+    uint32_t graphics_queue_family_ = 0;
+};
+
+} // namespace nyamist::vk
+
+=== 3. C/C++ FUNCTION SIGNATURE CANDIDATES ===
+
+----- SOURCE: /storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp -----
+1:#include "nyamist_vk_driver.hpp"
+3:#include <cstdint>
+4:#include <cstring>
+5:#include <dlfcn.h>
+6:#include <vector>
+414:bool PureVulkanDriver::probe_and_init_instance(
+501:    std::vector<VkPhysicalDevice> gpus(gpu_count, nullptr);
+533:    std::vector<VkQueueFamilyProperties> qf_props(qf_count);
+553:bool PureVulkanDriver::create_device(uint32_t queue_index, std::string& out_err) {
+598:bool PureVulkanDriver::init_command_pool(std::string& out_err) {
+628:bool PureVulkanDriver::find_memory_type(
+655:bool PureVulkanDriver::create_host_buffer(
+736:void PureVulkanDriver::destroy_buffer(void* buffer, void* memory) {
+758:bool PureVulkanDriver::write_host_buffer(
+793:bool PureVulkanDriver::read_host_buffer(
+828:bool PureVulkanDriver::copy_host_buffer(
+929:bool PureVulkanDriver::create_shader_module_spirv(
+963:void PureVulkanDriver::destroy_shader_module(void* shader_module) {
+977:bool PureVulkanDriver::dispatch_compute_storage_buffer(
+1203:bool PureVulkanDriver::execute_empty_command_buffer(uint64_t timeout_ns, std::string& out_err) {
+1311:void PureVulkanDriver::wait_idle() {
+1323:void PureVulkanDriver::shutdown() {
+
+----- SOURCE: /storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/tests/vk_smoke_test.cpp -----
+1:#include "nyamist_vk_driver.hpp"
+3:#include <cstdio>
+4:#include <cstring>
+5:#include <string>
+6:#include <vector>
+10:std::vector<uint32_t> make_inc_u32_compute_spirv() {
+12:#include "/tmp/nyamist_vk_build/inc_u32_words.inc"
+18:int main() {
+104:    std::printf("[PASS] GPU compute math mutation verified (0x%08x)\n", after_val);
+
+=== 4. ABI / VULKAN / JNI MARKERS ===
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:57:using VkFlags = uint32_t;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:58:using VkBool32 = uint32_t;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:59:using VkDeviceSize = uint64_t;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:60:using VkResult = int32_t;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:62:struct VkAllocationCallbacks;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:63:struct VkInstance_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:64:struct VkPhysicalDevice_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:65:struct VkDevice_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:66:struct VkQueue_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:67:struct VkCommandPool_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:68:struct VkCommandBuffer_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:69:struct VkBuffer_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:70:struct VkDeviceMemory_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:71:struct VkShaderModule_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:72:struct VkDescriptorSetLayout_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:73:struct VkDescriptorPool_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:74:struct VkDescriptorSet_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:75:struct VkPipelineLayout_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:76:struct VkPipelineCache_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:77:struct VkPipeline_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:78:struct VkFence_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:79:struct VkSemaphore_T;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:81:using VkInstance = VkInstance_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:82:using VkPhysicalDevice = VkPhysicalDevice_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:83:using VkDevice = VkDevice_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:84:using VkQueue = VkQueue_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:85:using VkCommandPool = VkCommandPool_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:86:using VkCommandBuffer = VkCommandBuffer_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:87:using VkBuffer = VkBuffer_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:88:using VkDeviceMemory = VkDeviceMemory_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:89:using VkShaderModule = VkShaderModule_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:90:using VkDescriptorSetLayout = VkDescriptorSetLayout_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:91:using VkDescriptorPool = VkDescriptorPool_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:92:using VkDescriptorSet = VkDescriptorSet_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:93:using VkPipelineLayout = VkPipelineLayout_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:94:using VkPipelineCache = VkPipelineCache_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:95:using VkPipeline = VkPipeline_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:96:using VkFence = VkFence_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:97:using VkSemaphore = VkSemaphore_T*;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:98:using PFN_vkVoidFunction = void (*)();
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:100:struct VkApplicationInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:110:struct VkInstanceCreateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:113:    VkFlags flags;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:114:    const VkApplicationInfo* pApplicationInfo;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:121:struct VkPhysicalDeviceLimits {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:125:struct VkPhysicalDeviceSparseProperties {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:126:    VkBool32 residencyStandard2DBlockShape;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:127:    VkBool32 residencyStandard2DMultisampleBlockShape;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:128:    VkBool32 residencyStandard3DBlockShape;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:129:    VkBool32 residencyAlignedMipSize;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:130:    VkBool32 residencyNonResidentStrict;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:133:struct VkPhysicalDeviceProperties {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:141:    VkPhysicalDeviceLimits limits;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:142:    VkPhysicalDeviceSparseProperties sparseProperties;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:145:struct VkExtent3D {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:151:struct VkQueueFamilyProperties {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:155:    VkExtent3D minImageTransferGranularity;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:158:struct VkMemoryType {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:163:struct VkMemoryHeap {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:164:    VkDeviceSize size;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:168:struct VkPhysicalDeviceMemoryProperties {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:170:    VkMemoryType memoryTypes[VK_MAX_MEMORY_TYPES];
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:172:    VkMemoryHeap memoryHeaps[VK_MAX_MEMORY_HEAPS];
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:175:struct VkDeviceQueueCreateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:178:    VkFlags flags;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:184:struct VkDeviceCreateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:187:    VkFlags flags;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:189:    const VkDeviceQueueCreateInfo* pQueueCreateInfos;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:197:struct VkCommandPoolCreateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:200:    VkFlags flags;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:204:struct VkCommandBufferAllocateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:207:    VkCommandPool commandPool;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:212:struct VkCommandBufferBeginInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:215:    VkFlags flags;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:219:struct VkBufferCopy {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:220:    VkDeviceSize srcOffset;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:221:    VkDeviceSize dstOffset;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:222:    VkDeviceSize size;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:225:struct VkSubmitInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:229:    const VkSemaphore* pWaitSemaphores;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:232:    const VkCommandBuffer* pCommandBuffers;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:234:    const VkSemaphore* pSignalSemaphores;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:237:struct VkFenceCreateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:240:    VkFlags flags;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:243:struct VkBufferCreateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:246:    VkFlags flags;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:247:    VkDeviceSize size;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:254:struct VkMemoryRequirements {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:255:    VkDeviceSize size;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:256:    VkDeviceSize alignment;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:260:struct VkMemoryAllocateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:263:    VkDeviceSize allocationSize;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:267:struct VkShaderModuleCreateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:270:    VkFlags flags;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:275:struct VkDescriptorSetLayoutBinding {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:283:struct VkDescriptorSetLayoutCreateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:286:    VkFlags flags;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:288:    const VkDescriptorSetLayoutBinding* pBindings;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:291:struct VkDescriptorPoolSize {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:296:struct VkDescriptorPoolCreateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:299:    VkFlags flags;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:302:    const VkDescriptorPoolSize* pPoolSizes;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:305:struct VkDescriptorSetAllocateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:308:    VkDescriptorPool descriptorPool;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:310:    const VkDescriptorSetLayout* pSetLayouts;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:313:struct VkDescriptorBufferInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:314:    VkBuffer buffer;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:315:    VkDeviceSize offset;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:316:    VkDeviceSize range;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:319:struct VkWriteDescriptorSet {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:322:    VkDescriptorSet dstSet;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:328:    const VkDescriptorBufferInfo* pBufferInfo;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:332:struct VkPipelineLayoutCreateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:335:    VkFlags flags;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:337:    const VkDescriptorSetLayout* pSetLayouts;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:342:struct VkPipelineShaderStageCreateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:345:    VkFlags flags;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:347:    VkShaderModule module;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:352:struct VkComputePipelineCreateInfo {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:355:    VkFlags flags;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:356:    VkPipelineShaderStageCreateInfo stage;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:357:    VkPipelineLayout layout;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:358:    VkPipeline basePipelineHandle;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:362:using PFN_vkGetInstanceProcAddr = PFN_vkVoidFunction (*)(VkInstance instance, const char* pName);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:363:using PFN_vkCreateInstance = VkResult (*)(const VkInstanceCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkInstance* pInstance);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:364:using PFN_vkDestroyInstance = void (*)(VkInstance instance, const VkAllocationCallbacks* pAllocator);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:365:using PFN_vkEnumeratePhysicalDevices = VkResult (*)(VkInstance instance, uint32_t* pPhysicalDeviceCount, VkPhysicalDevice* pPhysicalDevices);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:366:using PFN_vkGetPhysicalDeviceProperties = void (*)(VkPhysicalDevice physicalDevice, VkPhysicalDeviceProperties* pProperties);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:367:using PFN_vkGetPhysicalDeviceQueueFamilyProperties = void (*)(VkPhysicalDevice physicalDevice, uint32_t* pQueueFamilyPropertyCount, VkQueueFamilyProperties* pQueueFamilyProperties);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:368:using PFN_vkGetPhysicalDeviceMemoryProperties = void (*)(VkPhysicalDevice physicalDevice, VkPhysicalDeviceMemoryProperties* pMemoryProperties);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:369:using PFN_vkCreateDevice = VkResult (*)(VkPhysicalDevice physicalDevice, const VkDeviceCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkDevice* pDevice);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:370:using PFN_vkDestroyDevice = void (*)(VkDevice device, const VkAllocationCallbacks* pAllocator);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:371:using PFN_vkGetDeviceQueue = void (*)(VkDevice device, uint32_t queueFamilyIndex, uint32_t queueIndex, VkQueue* pQueue);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:372:using PFN_vkCreateCommandPool = VkResult (*)(VkDevice device, const VkCommandPoolCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkCommandPool* pCommandPool);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:373:using PFN_vkDestroyCommandPool = void (*)(VkDevice device, VkCommandPool commandPool, const VkAllocationCallbacks* pAllocator);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:374:using PFN_vkAllocateCommandBuffers = VkResult (*)(VkDevice device, const VkCommandBufferAllocateInfo* pAllocateInfo, VkCommandBuffer* pCommandBuffers);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:375:using PFN_vkFreeCommandBuffers = void (*)(VkDevice device, VkCommandPool commandPool, uint32_t commandBufferCount, const VkCommandBuffer* pCommandBuffers);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:376:using PFN_vkBeginCommandBuffer = VkResult (*)(VkCommandBuffer commandBuffer, const VkCommandBufferBeginInfo* pBeginInfo);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:377:using PFN_vkEndCommandBuffer = VkResult (*)(VkCommandBuffer commandBuffer);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:378:using PFN_vkCmdCopyBuffer = void (*)(VkCommandBuffer commandBuffer, VkBuffer srcBuffer, VkBuffer dstBuffer, uint32_t regionCount, const VkBufferCopy* pRegions);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:379:using PFN_vkCreateDescriptorSetLayout = VkResult (*)(VkDevice device, const VkDescriptorSetLayoutCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkDescriptorSetLayout* pSetLayout);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:380:using PFN_vkDestroyDescriptorSetLayout = void (*)(VkDevice device, VkDescriptorSetLayout descriptorSetLayout, const VkAllocationCallbacks* pAllocator);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:381:using PFN_vkCreateDescriptorPool = VkResult (*)(VkDevice device, const VkDescriptorPoolCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkDescriptorPool* pDescriptorPool);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:382:using PFN_vkDestroyDescriptorPool = void (*)(VkDevice device, VkDescriptorPool descriptorPool, const VkAllocationCallbacks* pAllocator);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:383:using PFN_vkAllocateDescriptorSets = VkResult (*)(VkDevice device, const VkDescriptorSetAllocateInfo* pAllocateInfo, VkDescriptorSet* pDescriptorSets);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:384:using PFN_vkUpdateDescriptorSets = void (*)(VkDevice device, uint32_t descriptorWriteCount, const VkWriteDescriptorSet* pDescriptorWrites, uint32_t descriptorCopyCount, const void* pDescriptorCopies);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:385:using PFN_vkCreatePipelineLayout = VkResult (*)(VkDevice device, const VkPipelineLayoutCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkPipelineLayout* pPipelineLayout);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:386:using PFN_vkDestroyPipelineLayout = void (*)(VkDevice device, VkPipelineLayout pipelineLayout, const VkAllocationCallbacks* pAllocator);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:387:using PFN_vkCreateComputePipelines = VkResult (*)(VkDevice device, VkPipelineCache pipelineCache, uint32_t createInfoCount, const VkComputePipelineCreateInfo* pCreateInfos, const VkAllocationCallbacks* pAllocator, VkPipeline* pPipelines);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:388:using PFN_vkDestroyPipeline = void (*)(VkDevice device, VkPipeline pipeline, const VkAllocationCallbacks* pAllocator);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:389:using PFN_vkCmdBindPipeline = void (*)(VkCommandBuffer commandBuffer, uint32_t pipelineBindPoint, VkPipeline pipeline);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:390:using PFN_vkCmdBindDescriptorSets = void (*)(VkCommandBuffer commandBuffer, uint32_t pipelineBindPoint, VkPipelineLayout layout, uint32_t firstSet, uint32_t descriptorSetCount, const VkDescriptorSet* pDescriptorSets, uint32_t dynamicOffsetCount, const uint32_t* pDynamicOffsets);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:391:using PFN_vkCmdDispatch = void (*)(VkCommandBuffer commandBuffer, uint32_t groupCountX, uint32_t groupCountY, uint32_t groupCountZ);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:392:using PFN_vkCreateFence = VkResult (*)(VkDevice device, const VkFenceCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkFence* pFence);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:393:using PFN_vkDestroyFence = void (*)(VkDevice device, VkFence fence, const VkAllocationCallbacks* pAllocator);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:394:using PFN_vkWaitForFences = VkResult (*)(VkDevice device, uint32_t fenceCount, const VkFence* pFences, VkBool32 waitAll, uint64_t timeout);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:395:using PFN_vkQueueSubmit = VkResult (*)(VkQueue queue, uint32_t submitCount, const VkSubmitInfo* pSubmits, VkFence fence);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:396:using PFN_vkCreateBuffer = VkResult (*)(VkDevice device, const VkBufferCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkBuffer* pBuffer);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:397:using PFN_vkDestroyBuffer = void (*)(VkDevice device, VkBuffer buffer, const VkAllocationCallbacks* pAllocator);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:398:using PFN_vkGetBufferMemoryRequirements = void (*)(VkDevice device, VkBuffer buffer, VkMemoryRequirements* pMemoryRequirements);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:399:using PFN_vkAllocateMemory = VkResult (*)(VkDevice device, const VkMemoryAllocateInfo* pAllocateInfo, const VkAllocationCallbacks* pAllocator, VkDeviceMemory* pMemory);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:400:using PFN_vkFreeMemory = void (*)(VkDevice device, VkDeviceMemory memory, const VkAllocationCallbacks* pAllocator);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:401:using PFN_vkBindBufferMemory = VkResult (*)(VkDevice device, VkBuffer buffer, VkDeviceMemory memory, VkDeviceSize memoryOffset);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:402:using PFN_vkMapMemory = VkResult (*)(VkDevice device, VkDeviceMemory memory, VkDeviceSize offset, VkDeviceSize size, VkFlags flags, void** ppData);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:403:using PFN_vkUnmapMemory = void (*)(VkDevice device, VkDeviceMemory memory);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:404:using PFN_vkCreateShaderModule = VkResult (*)(VkDevice device, const VkShaderModuleCreateInfo* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkShaderModule* pShaderModule);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:405:using PFN_vkDestroyShaderModule = void (*)(VkDevice device, VkShaderModule shaderModule, const VkAllocationCallbacks* pAllocator);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:406:using PFN_vkDeviceWaitIdle = VkResult (*)(VkDevice device);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:445:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:446:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:447:    auto vkCreateInstance_fn = vkGetInstanceProcAddr_fn
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:448:        ? reinterpret_cast<PFN_vkCreateInstance>(vkGetInstanceProcAddr_fn(nullptr, "vkCreateInstance"))
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:451:    if (!vkCreateInstance_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:452:        out_err = "Failed to resolve vkCreateInstance";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:457:    VkApplicationInfo app_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:465:    VkInstanceCreateInfo inst_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:469:    VkInstance vk_inst = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:470:    VkResult res = vkCreateInstance_fn(&inst_info, nullptr, &vk_inst);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:472:        out_err = "vkCreateInstance failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:478:    auto vkEnumeratePhysicalDevices_fn = reinterpret_cast<PFN_vkEnumeratePhysicalDevices>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:479:        vkGetInstanceProcAddr_fn(vk_inst, "vkEnumeratePhysicalDevices"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:480:    auto vkGetPhysicalDeviceProperties_fn = reinterpret_cast<PFN_vkGetPhysicalDeviceProperties>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:481:        vkGetInstanceProcAddr_fn(vk_inst, "vkGetPhysicalDeviceProperties"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:482:    auto vkGetPhysicalDeviceQueueFamilyProperties_fn =
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:483:        reinterpret_cast<PFN_vkGetPhysicalDeviceQueueFamilyProperties>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:484:            vkGetInstanceProcAddr_fn(vk_inst, "vkGetPhysicalDeviceQueueFamilyProperties"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:486:    if (!vkEnumeratePhysicalDevices_fn || !vkGetPhysicalDeviceProperties_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:487:        !vkGetPhysicalDeviceQueueFamilyProperties_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:494:    res = vkEnumeratePhysicalDevices_fn(vk_inst, &gpu_count, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:501:    std::vector<VkPhysicalDevice> gpus(gpu_count, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:502:    res = vkEnumeratePhysicalDevices_fn(vk_inst, &gpu_count, gpus.data());
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:504:        out_err = "vkEnumeratePhysicalDevices list failed";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:509:    VkPhysicalDevice chosen_gpu = gpus[0];
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:510:    VkPhysicalDeviceProperties props{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:511:    vkGetPhysicalDeviceProperties_fn(chosen_gpu, &props);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:532:    vkGetPhysicalDeviceQueueFamilyProperties_fn(chosen_gpu, &qf_count, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:533:    std::vector<VkQueueFamilyProperties> qf_props(qf_count);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:534:    vkGetPhysicalDeviceQueueFamilyProperties_fn(chosen_gpu, &qf_count, qf_props.data());
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:559:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:560:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:561:    auto vkCreateDevice_fn = reinterpret_cast<PFN_vkCreateDevice>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:562:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkCreateDevice"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:563:    auto vkGetDeviceQueue_fn = reinterpret_cast<PFN_vkGetDeviceQueue>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:564:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkGetDeviceQueue"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:566:    if (!vkCreateDevice_fn || !vkGetDeviceQueue_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:567:        out_err = "Failed to resolve vkCreateDevice / vkGetDeviceQueue";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:572:    VkDeviceQueueCreateInfo q_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:578:    VkDeviceCreateInfo dev_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:583:    VkDevice vk_dev = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:584:    VkResult res = vkCreateDevice_fn(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:585:        reinterpret_cast<VkPhysicalDevice>(physical_device_), &dev_info, nullptr, &vk_dev);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:587:        out_err = "vkCreateDevice failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:592:    VkQueue q = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:593:    vkGetDeviceQueue_fn(vk_dev, graphics_queue_family_, queue_index, &q);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:603:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:604:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:605:    auto vkCreateCommandPool_fn = reinterpret_cast<PFN_vkCreateCommandPool>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:606:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkCreateCommandPool"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:607:    if (!vkCreateCommandPool_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:608:        out_err = "Failed to resolve vkCreateCommandPool";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:612:    VkCommandPoolCreateInfo pool_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:617:    VkCommandPool pool = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:618:    VkResult res = vkCreateCommandPool_fn(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:619:        reinterpret_cast<VkDevice>(device_), &pool_info, nullptr, &pool);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:621:        out_err = "vkCreateCommandPool failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:631:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:632:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:633:    if (!vkGetInstanceProcAddr_fn) return false;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:635:    auto vkGetPhysicalDeviceMemoryProperties_fn =
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:636:        reinterpret_cast<PFN_vkGetPhysicalDeviceMemoryProperties>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:637:            vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:638:                                   "vkGetPhysicalDeviceMemoryProperties"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:639:    if (!vkGetPhysicalDeviceMemoryProperties_fn) return false;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:641:    VkPhysicalDeviceMemoryProperties mem_props{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:642:    vkGetPhysicalDeviceMemoryProperties_fn(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:643:        reinterpret_cast<VkPhysicalDevice>(physical_device_), &mem_props);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:664:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:665:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:666:    auto vkCreateBuffer_fn = reinterpret_cast<PFN_vkCreateBuffer>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:667:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkCreateBuffer"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:668:    auto vkGetBufferMemoryRequirements_fn = reinterpret_cast<PFN_vkGetBufferMemoryRequirements>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:669:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkGetBufferMemoryRequirements"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:670:    auto vkAllocateMemory_fn = reinterpret_cast<PFN_vkAllocateMemory>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:671:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkAllocateMemory"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:672:    auto vkBindBufferMemory_fn = reinterpret_cast<PFN_vkBindBufferMemory>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:673:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkBindBufferMemory"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:674:    auto vkDestroyBuffer_fn = reinterpret_cast<PFN_vkDestroyBuffer>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:675:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkDestroyBuffer"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:677:    if (!vkCreateBuffer_fn || !vkGetBufferMemoryRequirements_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:678:        !vkAllocateMemory_fn || !vkBindBufferMemory_fn || !vkDestroyBuffer_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:683:    VkBufferCreateInfo buf_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:685:    buf_info.size = static_cast<VkDeviceSize>(byte_size);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:689:    VkBuffer buf = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:690:    VkResult res = vkCreateBuffer_fn(reinterpret_cast<VkDevice>(device_), &buf_info, nullptr, &buf);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:692:        out_err = "vkCreateBuffer failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:696:    VkMemoryRequirements reqs{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:697:    vkGetBufferMemoryRequirements_fn(reinterpret_cast<VkDevice>(device_), buf, &reqs);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:703:        vkDestroyBuffer_fn(reinterpret_cast<VkDevice>(device_), buf, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:708:    VkMemoryAllocateInfo alloc_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:713:    VkDeviceMemory mem = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:714:    res = vkAllocateMemory_fn(reinterpret_cast<VkDevice>(device_), &alloc_info, nullptr, &mem);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:716:        vkDestroyBuffer_fn(reinterpret_cast<VkDevice>(device_), buf, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:717:        out_err = "vkAllocateMemory failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:721:    res = vkBindBufferMemory_fn(reinterpret_cast<VkDevice>(device_), buf, mem, 0);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:723:        auto vkFreeMemory_fn = reinterpret_cast<PFN_vkFreeMemory>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:724:            vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkFreeMemory"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:725:        if (vkFreeMemory_fn) vkFreeMemory_fn(reinterpret_cast<VkDevice>(device_), mem, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:726:        vkDestroyBuffer_fn(reinterpret_cast<VkDevice>(device_), buf, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:727:        out_err = "vkBindBufferMemory failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:738:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:739:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:740:    if (!vkGetInstanceProcAddr_fn) return;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:743:        auto vkDestroyBuffer_fn = reinterpret_cast<PFN_vkDestroyBuffer>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:744:            vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkDestroyBuffer"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:745:        if (vkDestroyBuffer_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:746:            vkDestroyBuffer_fn(reinterpret_cast<VkDevice>(device_), reinterpret_cast<VkBuffer>(buffer), nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:750:        auto vkFreeMemory_fn = reinterpret_cast<PFN_vkFreeMemory>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:751:            vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkFreeMemory"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:752:        if (vkFreeMemory_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:753:            vkFreeMemory_fn(reinterpret_cast<VkDevice>(device_), reinterpret_cast<VkDeviceMemory>(memory), nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:764:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:765:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:766:    auto vkMapMemory_fn = reinterpret_cast<PFN_vkMapMemory>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:767:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkMapMemory"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:768:    auto vkUnmapMemory_fn = reinterpret_cast<PFN_vkUnmapMemory>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:769:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkUnmapMemory"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:770:    if (!vkMapMemory_fn || !vkUnmapMemory_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:771:        out_err = "Failed to resolve vkMapMemory / vkUnmapMemory";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:776:    VkResult res = vkMapMemory_fn(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:777:        reinterpret_cast<VkDevice>(device_),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:778:        reinterpret_cast<VkDeviceMemory>(memory),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:779:        static_cast<VkDeviceSize>(offset_bytes),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:780:        static_cast<VkDeviceSize>(byte_size),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:784:        out_err = "vkMapMemory failed in write_host_buffer with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:789:    vkUnmapMemory_fn(reinterpret_cast<VkDevice>(device_), reinterpret_cast<VkDeviceMemory>(memory));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:799:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:800:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:801:    auto vkMapMemory_fn = reinterpret_cast<PFN_vkMapMemory>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:802:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkMapMemory"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:803:    auto vkUnmapMemory_fn = reinterpret_cast<PFN_vkUnmapMemory>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:804:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkUnmapMemory"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:805:    if (!vkMapMemory_fn || !vkUnmapMemory_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:806:        out_err = "Failed to resolve vkMapMemory / vkUnmapMemory";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:811:    VkResult res = vkMapMemory_fn(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:812:        reinterpret_cast<VkDevice>(device_),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:813:        reinterpret_cast<VkDeviceMemory>(memory),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:814:        static_cast<VkDeviceSize>(offset_bytes),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:815:        static_cast<VkDeviceSize>(byte_size),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:819:        out_err = "vkMapMemory failed in read_host_buffer with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:824:    vkUnmapMemory_fn(reinterpret_cast<VkDevice>(device_), reinterpret_cast<VkDeviceMemory>(memory));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:836:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:837:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:838:    auto vkAllocateCommandBuffers_fn = reinterpret_cast<PFN_vkAllocateCommandBuffers>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:839:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkAllocateCommandBuffers"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:840:    auto vkFreeCommandBuffers_fn = reinterpret_cast<PFN_vkFreeCommandBuffers>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:841:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkFreeCommandBuffers"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:842:    auto vkBeginCommandBuffer_fn = reinterpret_cast<PFN_vkBeginCommandBuffer>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:843:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkBeginCommandBuffer"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:844:    auto vkEndCommandBuffer_fn = reinterpret_cast<PFN_vkEndCommandBuffer>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:845:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkEndCommandBuffer"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:846:    auto vkCmdCopyBuffer_fn = reinterpret_cast<PFN_vkCmdCopyBuffer>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:847:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkCmdCopyBuffer"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:848:    auto vkCreateFence_fn = reinterpret_cast<PFN_vkCreateFence>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:849:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkCreateFence"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:850:    auto vkDestroyFence_fn = reinterpret_cast<PFN_vkDestroyFence>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:851:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkDestroyFence"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:852:    auto vkWaitForFences_fn = reinterpret_cast<PFN_vkWaitForFences>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:853:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkWaitForFences"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:854:    auto vkQueueSubmit_fn = reinterpret_cast<PFN_vkQueueSubmit>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:855:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkQueueSubmit"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:857:    if (!vkAllocateCommandBuffers_fn || !vkFreeCommandBuffers_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:858:        !vkBeginCommandBuffer_fn || !vkEndCommandBuffer_fn || !vkCmdCopyBuffer_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:859:        !vkCreateFence_fn || !vkDestroyFence_fn || !vkWaitForFences_fn || !vkQueueSubmit_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:860:        out_err = "Failed to resolve vkCmdCopyBuffer / command / fence entrypoints";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:864:    VkCommandBufferAllocateInfo alloc_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:866:    alloc_info.commandPool = reinterpret_cast<VkCommandPool>(command_pool_);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:870:    VkCommandBuffer cmd = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:871:    VkResult res = vkAllocateCommandBuffers_fn(reinterpret_cast<VkDevice>(device_), &alloc_info, &cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:873:        out_err = "vkAllocateCommandBuffers failed in copy_host_buffer";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:877:    VkFenceCreateInfo fence_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:879:    VkFence fence = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:880:    res = vkCreateFence_fn(reinterpret_cast<VkDevice>(device_), &fence_info, nullptr, &fence);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:882:        vkFreeCommandBuffers_fn(reinterpret_cast<VkDevice>(device_),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:883:                                reinterpret_cast<VkCommandPool>(command_pool_), 1, &cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:884:        out_err = "vkCreateFence failed in copy_host_buffer";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:888:    VkCommandBufferBeginInfo begin_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:892:    res = vkBeginCommandBuffer_fn(cmd, &begin_info);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:894:        VkBufferCopy region{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:897:        region.size = static_cast<VkDeviceSize>(byte_size);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:898:        vkCmdCopyBuffer_fn(cmd,
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:899:                           reinterpret_cast<VkBuffer>(src_buffer),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:900:                           reinterpret_cast<VkBuffer>(dst_buffer),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:903:        res = vkEndCommandBuffer_fn(cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:907:        VkSubmitInfo submit_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:911:        res = vkQueueSubmit_fn(reinterpret_cast<VkQueue>(graphics_queue_), 1, &submit_info, fence);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:915:        res = vkWaitForFences_fn(reinterpret_cast<VkDevice>(device_), 1, &fence, VK_TRUE, timeout_ns);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:918:    vkDestroyFence_fn(reinterpret_cast<VkDevice>(device_), fence, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:919:    vkFreeCommandBuffers_fn(reinterpret_cast<VkDevice>(device_),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:920:                            reinterpret_cast<VkCommandPool>(command_pool_), 1, &cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:923:        out_err = "copy_host_buffer failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:937:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:938:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:939:    auto vkCreateShaderModule_fn = reinterpret_cast<PFN_vkCreateShaderModule>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:940:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkCreateShaderModule"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:941:    if (!vkCreateShaderModule_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:942:        out_err = "Failed to resolve vkCreateShaderModule";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:946:    VkShaderModuleCreateInfo sm_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:951:    VkShaderModule mod = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:952:    VkResult res = vkCreateShaderModule_fn(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:953:        reinterpret_cast<VkDevice>(device_), &sm_info, nullptr, &mod);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:955:        out_err = "vkCreateShaderModule failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:965:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:966:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:967:    if (!vkGetInstanceProcAddr_fn) return;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:968:    auto vkDestroyShaderModule_fn = reinterpret_cast<PFN_vkDestroyShaderModule>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:969:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkDestroyShaderModule"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:970:    if (vkDestroyShaderModule_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:971:        vkDestroyShaderModule_fn(reinterpret_cast<VkDevice>(device_),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:972:                                 reinterpret_cast<VkShaderModule>(shader_module),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:994:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:995:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:996:    VkInstance inst = reinterpret_cast<VkInstance>(instance_);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:997:    VkDevice dev = reinterpret_cast<VkDevice>(device_);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:999:    auto vkCreateShaderModule_fn = reinterpret_cast<PFN_vkCreateShaderModule>(vkGetInstanceProcAddr_fn(inst, "vkCreateShaderModule"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1000:    auto vkDestroyShaderModule_fn = reinterpret_cast<PFN_vkDestroyShaderModule>(vkGetInstanceProcAddr_fn(inst, "vkDestroyShaderModule"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1001:    auto vkCreateDescriptorSetLayout_fn = reinterpret_cast<PFN_vkCreateDescriptorSetLayout>(vkGetInstanceProcAddr_fn(inst, "vkCreateDescriptorSetLayout"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1002:    auto vkDestroyDescriptorSetLayout_fn = reinterpret_cast<PFN_vkDestroyDescriptorSetLayout>(vkGetInstanceProcAddr_fn(inst, "vkDestroyDescriptorSetLayout"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1003:    auto vkCreateDescriptorPool_fn = reinterpret_cast<PFN_vkCreateDescriptorPool>(vkGetInstanceProcAddr_fn(inst, "vkCreateDescriptorPool"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1004:    auto vkDestroyDescriptorPool_fn = reinterpret_cast<PFN_vkDestroyDescriptorPool>(vkGetInstanceProcAddr_fn(inst, "vkDestroyDescriptorPool"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1005:    auto vkAllocateDescriptorSets_fn = reinterpret_cast<PFN_vkAllocateDescriptorSets>(vkGetInstanceProcAddr_fn(inst, "vkAllocateDescriptorSets"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1006:    auto vkUpdateDescriptorSets_fn = reinterpret_cast<PFN_vkUpdateDescriptorSets>(vkGetInstanceProcAddr_fn(inst, "vkUpdateDescriptorSets"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1007:    auto vkCreatePipelineLayout_fn = reinterpret_cast<PFN_vkCreatePipelineLayout>(vkGetInstanceProcAddr_fn(inst, "vkCreatePipelineLayout"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1008:    auto vkDestroyPipelineLayout_fn = reinterpret_cast<PFN_vkDestroyPipelineLayout>(vkGetInstanceProcAddr_fn(inst, "vkDestroyPipelineLayout"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1009:    auto vkCreateComputePipelines_fn = reinterpret_cast<PFN_vkCreateComputePipelines>(vkGetInstanceProcAddr_fn(inst, "vkCreateComputePipelines"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1010:    auto vkDestroyPipeline_fn = reinterpret_cast<PFN_vkDestroyPipeline>(vkGetInstanceProcAddr_fn(inst, "vkDestroyPipeline"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1011:    auto vkAllocateCommandBuffers_fn = reinterpret_cast<PFN_vkAllocateCommandBuffers>(vkGetInstanceProcAddr_fn(inst, "vkAllocateCommandBuffers"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1012:    auto vkFreeCommandBuffers_fn = reinterpret_cast<PFN_vkFreeCommandBuffers>(vkGetInstanceProcAddr_fn(inst, "vkFreeCommandBuffers"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1013:    auto vkBeginCommandBuffer_fn = reinterpret_cast<PFN_vkBeginCommandBuffer>(vkGetInstanceProcAddr_fn(inst, "vkBeginCommandBuffer"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1014:    auto vkEndCommandBuffer_fn = reinterpret_cast<PFN_vkEndCommandBuffer>(vkGetInstanceProcAddr_fn(inst, "vkEndCommandBuffer"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1015:    auto vkCmdBindPipeline_fn = reinterpret_cast<PFN_vkCmdBindPipeline>(vkGetInstanceProcAddr_fn(inst, "vkCmdBindPipeline"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1016:    auto vkCmdBindDescriptorSets_fn = reinterpret_cast<PFN_vkCmdBindDescriptorSets>(vkGetInstanceProcAddr_fn(inst, "vkCmdBindDescriptorSets"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1017:    auto vkCmdDispatch_fn = reinterpret_cast<PFN_vkCmdDispatch>(vkGetInstanceProcAddr_fn(inst, "vkCmdDispatch"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1018:    auto vkCreateFence_fn = reinterpret_cast<PFN_vkCreateFence>(vkGetInstanceProcAddr_fn(inst, "vkCreateFence"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1019:    auto vkDestroyFence_fn = reinterpret_cast<PFN_vkDestroyFence>(vkGetInstanceProcAddr_fn(inst, "vkDestroyFence"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1020:    auto vkWaitForFences_fn = reinterpret_cast<PFN_vkWaitForFences>(vkGetInstanceProcAddr_fn(inst, "vkWaitForFences"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1021:    auto vkQueueSubmit_fn = reinterpret_cast<PFN_vkQueueSubmit>(vkGetInstanceProcAddr_fn(inst, "vkQueueSubmit"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1023:    if (!vkCreateShaderModule_fn || !vkDestroyShaderModule_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1024:        !vkCreateDescriptorSetLayout_fn || !vkDestroyDescriptorSetLayout_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1025:        !vkCreateDescriptorPool_fn || !vkDestroyDescriptorPool_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1026:        !vkAllocateDescriptorSets_fn || !vkUpdateDescriptorSets_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1027:        !vkCreatePipelineLayout_fn || !vkDestroyPipelineLayout_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1028:        !vkCreateComputePipelines_fn || !vkDestroyPipeline_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1029:        !vkAllocateCommandBuffers_fn || !vkFreeCommandBuffers_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1030:        !vkBeginCommandBuffer_fn || !vkEndCommandBuffer_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1031:        !vkCmdBindPipeline_fn || !vkCmdBindDescriptorSets_fn || !vkCmdDispatch_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1032:        !vkCreateFence_fn || !vkDestroyFence_fn || !vkWaitForFences_fn || !vkQueueSubmit_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1037:    VkShaderModule sm = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1038:    VkShaderModuleCreateInfo sm_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1042:    if (vkCreateShaderModule_fn(dev, &sm_info, nullptr, &sm) != VK_SUCCESS || !sm) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1043:        out_err = "Compute vkCreateShaderModule failed";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1047:    VkDescriptorSetLayoutBinding binding{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1053:    VkDescriptorSetLayoutCreateInfo dsl_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1058:    VkDescriptorSetLayout dsl = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1059:    if (vkCreateDescriptorSetLayout_fn(dev, &dsl_info, nullptr, &dsl) != VK_SUCCESS || !dsl) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1060:        vkDestroyShaderModule_fn(dev, sm, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1061:        out_err = "vkCreateDescriptorSetLayout failed";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1065:    VkDescriptorPoolSize pool_size{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1069:    VkDescriptorPoolCreateInfo pool_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1075:    VkDescriptorPool pool = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1076:    if (vkCreateDescriptorPool_fn(dev, &pool_info, nullptr, &pool) != VK_SUCCESS || !pool) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1077:        vkDestroyDescriptorSetLayout_fn(dev, dsl, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1078:        vkDestroyShaderModule_fn(dev, sm, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1079:        out_err = "vkCreateDescriptorPool failed";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1083:    VkDescriptorSetAllocateInfo ds_alloc{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1089:    VkDescriptorSet ds = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1090:    if (vkAllocateDescriptorSets_fn(dev, &ds_alloc, &ds) != VK_SUCCESS || !ds) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1091:        vkDestroyDescriptorPool_fn(dev, pool, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1092:        vkDestroyDescriptorSetLayout_fn(dev, dsl, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1093:        vkDestroyShaderModule_fn(dev, sm, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1094:        out_err = "vkAllocateDescriptorSets failed";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1098:    VkDescriptorBufferInfo buf_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1099:    buf_info.buffer = reinterpret_cast<VkBuffer>(storage_buffer);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1101:    buf_info.range = static_cast<VkDeviceSize>(buffer_byte_size) > 0
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1102:        ? static_cast<VkDeviceSize>(buffer_byte_size)
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1105:    VkWriteDescriptorSet write_ds{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1113:    vkUpdateDescriptorSets_fn(dev, 1, &write_ds, 0, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1115:    VkPipelineLayoutCreateInfo pl_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1120:    VkPipelineLayout pl = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1121:    if (vkCreatePipelineLayout_fn(dev, &pl_info, nullptr, &pl) != VK_SUCCESS || !pl) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1122:        vkDestroyDescriptorPool_fn(dev, pool, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1123:        vkDestroyDescriptorSetLayout_fn(dev, dsl, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1124:        vkDestroyShaderModule_fn(dev, sm, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1125:        out_err = "vkCreatePipelineLayout failed";
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1129:    VkComputePipelineCreateInfo cp_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1138:    VkPipeline pipeline = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1139:    VkResult res = vkCreateComputePipelines_fn(dev, nullptr, 1, &cp_info, nullptr, &pipeline);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1141:        vkDestroyPipelineLayout_fn(dev, pl, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1142:        vkDestroyDescriptorPool_fn(dev, pool, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1143:        vkDestroyDescriptorSetLayout_fn(dev, dsl, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1144:        vkDestroyShaderModule_fn(dev, sm, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1145:        out_err = "vkCreateComputePipelines failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1149:    VkCommandBufferAllocateInfo cmd_alloc{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1151:    cmd_alloc.commandPool = reinterpret_cast<VkCommandPool>(command_pool_);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1155:    VkCommandBuffer cmd = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1156:    res = vkAllocateCommandBuffers_fn(dev, &cmd_alloc, &cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1158:    VkFence fence = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1159:    VkFenceCreateInfo fence_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1162:        res = vkCreateFence_fn(dev, &fence_info, nullptr, &fence);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1166:        VkCommandBufferBeginInfo begin_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1169:        res = vkBeginCommandBuffer_fn(cmd, &begin_info);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1171:            vkCmdBindPipeline_fn(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1172:            vkCmdBindDescriptorSets_fn(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, pl, 0, 1, &ds, 0, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1173:            vkCmdDispatch_fn(cmd, group_count_x, 1, 1);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1174:            res = vkEndCommandBuffer_fn(cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1177:            VkSubmitInfo submit_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1181:            res = vkQueueSubmit_fn(reinterpret_cast<VkQueue>(graphics_queue_), 1, &submit_info, fence);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1184:            res = vkWaitForFences_fn(dev, 1, &fence, VK_TRUE, timeout_ns);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1188:    if (fence) vkDestroyFence_fn(dev, fence, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1189:    if (cmd) vkFreeCommandBuffers_fn(dev, reinterpret_cast<VkCommandPool>(command_pool_), 1, &cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1190:    vkDestroyPipeline_fn(dev, pipeline, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1191:    vkDestroyPipelineLayout_fn(dev, pl, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1192:    vkDestroyDescriptorPool_fn(dev, pool, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1193:    vkDestroyDescriptorSetLayout_fn(dev, dsl, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1194:    vkDestroyShaderModule_fn(dev, sm, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1197:        out_err = "dispatch_compute_storage_buffer failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1209:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1210:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1211:    auto vkAllocateCommandBuffers_fn = reinterpret_cast<PFN_vkAllocateCommandBuffers>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1212:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkAllocateCommandBuffers"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1213:    auto vkFreeCommandBuffers_fn = reinterpret_cast<PFN_vkFreeCommandBuffers>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1214:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkFreeCommandBuffers"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1215:    auto vkBeginCommandBuffer_fn = reinterpret_cast<PFN_vkBeginCommandBuffer>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1216:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkBeginCommandBuffer"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1217:    auto vkEndCommandBuffer_fn = reinterpret_cast<PFN_vkEndCommandBuffer>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1218:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkEndCommandBuffer"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1219:    auto vkCreateFence_fn = reinterpret_cast<PFN_vkCreateFence>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1220:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkCreateFence"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1221:    auto vkDestroyFence_fn = reinterpret_cast<PFN_vkDestroyFence>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1222:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkDestroyFence"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1223:    auto vkWaitForFences_fn = reinterpret_cast<PFN_vkWaitForFences>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1224:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkWaitForFences"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1225:    auto vkQueueSubmit_fn = reinterpret_cast<PFN_vkQueueSubmit>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1226:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkQueueSubmit"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1228:    if (!vkAllocateCommandBuffers_fn || !vkFreeCommandBuffers_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1229:        !vkBeginCommandBuffer_fn || !vkEndCommandBuffer_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1230:        !vkCreateFence_fn || !vkDestroyFence_fn ||
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1231:        !vkWaitForFences_fn || !vkQueueSubmit_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1236:    VkCommandBufferAllocateInfo alloc_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1238:    alloc_info.commandPool = reinterpret_cast<VkCommandPool>(command_pool_);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1242:    VkCommandBuffer cmd = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1243:    VkResult res = vkAllocateCommandBuffers_fn(reinterpret_cast<VkDevice>(device_), &alloc_info, &cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1245:        out_err = "vkAllocateCommandBuffers failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1249:    VkFenceCreateInfo fence_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1253:    VkFence fence = nullptr;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1254:    res = vkCreateFence_fn(reinterpret_cast<VkDevice>(device_), &fence_info, nullptr, &fence);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1256:        vkFreeCommandBuffers_fn(reinterpret_cast<VkDevice>(device_),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1257:                                reinterpret_cast<VkCommandPool>(command_pool_), 1, &cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1258:        out_err = "vkCreateFence failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1262:    VkCommandBufferBeginInfo begin_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1266:    res = vkBeginCommandBuffer_fn(cmd, &begin_info);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1268:        vkDestroyFence_fn(reinterpret_cast<VkDevice>(device_), fence, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1269:        vkFreeCommandBuffers_fn(reinterpret_cast<VkDevice>(device_),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1270:                                reinterpret_cast<VkCommandPool>(command_pool_), 1, &cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1271:        out_err = "vkBeginCommandBuffer failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1275:    res = vkEndCommandBuffer_fn(cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1277:        vkDestroyFence_fn(reinterpret_cast<VkDevice>(device_), fence, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1278:        vkFreeCommandBuffers_fn(reinterpret_cast<VkDevice>(device_),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1279:                                reinterpret_cast<VkCommandPool>(command_pool_), 1, &cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1280:        out_err = "vkEndCommandBuffer failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1284:    VkSubmitInfo submit_info{};
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1289:    res = vkQueueSubmit_fn(reinterpret_cast<VkQueue>(graphics_queue_), 1, &submit_info, fence);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1291:        vkDestroyFence_fn(reinterpret_cast<VkDevice>(device_), fence, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1292:        vkFreeCommandBuffers_fn(reinterpret_cast<VkDevice>(device_),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1293:                                reinterpret_cast<VkCommandPool>(command_pool_), 1, &cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1294:        out_err = "vkQueueSubmit failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1298:    res = vkWaitForFences_fn(reinterpret_cast<VkDevice>(device_), 1, &fence, VK_TRUE, timeout_ns);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1299:    vkDestroyFence_fn(reinterpret_cast<VkDevice>(device_), fence, nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1300:    vkFreeCommandBuffers_fn(reinterpret_cast<VkDevice>(device_),
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1301:                            reinterpret_cast<VkCommandPool>(command_pool_), 1, &cmd);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1304:        out_err = "vkWaitForFences failed with VkResult=" + std::to_string(res);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1313:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1314:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1315:    if (!vkGetInstanceProcAddr_fn) return;
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1316:    auto vkDeviceWaitIdle_fn = reinterpret_cast<PFN_vkDeviceWaitIdle>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1317:        vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkDeviceWaitIdle"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1318:    if (vkDeviceWaitIdle_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1319:        vkDeviceWaitIdle_fn(reinterpret_cast<VkDevice>(device_));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1325:    auto vkGetInstanceProcAddr_fn = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1326:        dlsym(vk_lib_, "vkGetInstanceProcAddr"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1328:    if (device_ && vkGetInstanceProcAddr_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1331:            auto vkDestroyCommandPool_fn = reinterpret_cast<PFN_vkDestroyCommandPool>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1332:                vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkDestroyCommandPool"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1333:            if (vkDestroyCommandPool_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1334:                vkDestroyCommandPool_fn(reinterpret_cast<VkDevice>(device_), reinterpret_cast<VkCommandPool>(command_pool_), nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1338:        auto vkDestroyDevice_fn = reinterpret_cast<PFN_vkDestroyDevice>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1339:            vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkDestroyDevice"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1340:        if (vkDestroyDevice_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1341:            vkDestroyDevice_fn(reinterpret_cast<VkDevice>(device_), nullptr);
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1347:    if (instance_ && vkGetInstanceProcAddr_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1348:        auto vkDestroyInstance_fn = reinterpret_cast<PFN_vkDestroyInstance>(
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1349:            vkGetInstanceProcAddr_fn(reinterpret_cast<VkInstance>(instance_), "vkDestroyInstance"));
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1350:        if (vkDestroyInstance_fn) {
+/storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/src/nyamist_vk_driver.cpp:1351:            vkDestroyInstance_fn(reinterpret_cast<VkInstance>(instance_), nullptr);
+
+=== 5. NATIVE BUILD CONFIGURATION ===
+
+----- BUILD FILE: /storage/emulated/0/Download/NYAMIST EDITOR/NativeVulkanDriver/CMakeLists.txt -----
+cmake_minimum_required(VERSION 3.16)
+project(nyamist_pure_vulkan_driver LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_library(nyamist_vk_driver STATIC
+    src/nyamist_vk_driver.cpp
+)
+target_include_directories(nyamist_vk_driver PUBLIC include)
+target_link_libraries(nyamist_vk_driver PUBLIC dl)
+
+add_executable(nyamist_vk_smoke_test
+    tests/vk_smoke_test.cpp
+)
+target_link_libraries(nyamist_vk_smoke_test PRIVATE nyamist_vk_driver)
+
+=== INSPECTION COMPLETE ===
+READ_ONLY=YES
+~ $
