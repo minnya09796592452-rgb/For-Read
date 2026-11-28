@@ -1,0 +1,3996 @@
+========================================================================================
+NYAMIST PHASE 3 — TARGETED READ-ONLY METHOD BODY EVIDENCE
+========================================================================================
+TIMESTAMP=2026-11-28T09:41:24
+WORKSPACE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK
+NYAMIST_SOURCE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP
+ORIGINAL_SOURCE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts
+MODE=READ_ONLY
+NO_SOURCE_PATCH=TRUE
+NO_SOURCE_FORMATTING=TRUE
+NO_SOURCE_RENAME=TRUE
+
+========================================================================================
+PHASE 3 FILE INVENTORY
+========================================================================================
+[FOUND] AtmosphereModel.cs SHA256=6f4f60c8c00d568f1ba8a8166f577e0b96e185defa32ba486123e9fccf6665a8
+[FOUND] BuoyancyModels.cs SHA256=8fe96e9cef92deed91933ffbcaa14800ca8b08c2b5a485111400223fdd2a78aa
+[FOUND] CurrentField.cs SHA256=0ea248c929549694248d369e8d0d0db5a4d8e1816cc90e7c22dc148497c64ad1
+[FOUND] DayNightEvaluator.cs SHA256=91709dd91468151ad93fedd462d723a9fc46029a272964e9d02092550acd550d
+[FOUND] GameCalendar.cs SHA256=056f3a6e6e2c5ffa9e1b9c114fb099b9ac48ac0c7f04daad079fe57798726de2
+[FOUND] GameClock.cs SHA256=7bca2d9449228518b7ae0c21724a6f4213300bec8a0091163e995323b56b7f8d
+[FOUND] IWaveQueryProvider.cs SHA256=208e72228ac38dca46322878532000692f03cb28d217cf0bffca8e6498089dae
+[FOUND] QUERY_MODE.cs SHA256=98a6ec6ed456f8bf4ac19b0fc4894b688cd87ba418f1970d8606cbd889855156
+[FOUND] SolarPositionCalculator.cs SHA256=b843ee511f45766da8f6dc928595639d3ca6289e5723dfff51f1eefce46a2e9d
+[FOUND] WaveQuery.cs SHA256=7376540046247c210e7203ed17bf760c3878880cfd57981cfd826fc6b42bc9c2
+[FOUND] WaveQueryScheduler.cs SHA256=cf673bc67dcc83ae60ab8fac12813f3327f0cb010267a6eeb6fe6fd93d87a015
+[FOUND] WeatherSimulation.cs SHA256=752c2b97b2d6f0dcd663f2763061525175307fdb45d071ba3a0d98e2e3f6a517
+
+FILES_FOUND=12
+FILES_MISSING=0
+========================================================================================
+CATEGORY: NUMERICAL_DOUBLE_TO_FLOAT
+========================================================================================
+
+NYAMIST_FILE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/CurrentField.cs
+SHA256=0ea248c929549694248d369e8d0d0db5a4d8e1816cc90e7c22dc148497c64ad1
+METHODS_FOUND=3
+RELEVANT_METHODS=3
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Displacement
+KIND=BLOCK
+START_LINE=24
+END_LINE=29
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    24 | public Vector2 Displacement(double deltaSeconds)
+    25 |         {
+    26 |             if (!double.IsFinite(deltaSeconds) || deltaSeconds < 0)
+    27 |                 throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
+    28 |             return Velocity * (float)deltaSeconds;
+    29 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: CurrentField
+KIND=BLOCK
+START_LINE=11
+END_LINE=18
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    11 | public CurrentField(double speedMetersPerSecond, double directionRadians)
+    12 |         {
+    13 |             if (!double.IsFinite(speedMetersPerSecond) || speedMetersPerSecond < 0 ||
+    14 |                 !double.IsFinite(directionRadians))
+    15 |                 throw new ArgumentException("Invalid current field.");
+    16 |             SpeedMetersPerSecond = speedMetersPerSecond;
+    17 |             DirectionRadians = directionRadians;
+    18 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: KnotsToMetersPerSecond
+KIND=BLOCK
+START_LINE=31
+END_LINE=36
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    31 | public static double KnotsToMetersPerSecond(double knots)
+    32 |         {
+    33 |             if (!double.IsFinite(knots) || knots < 0)
+    34 |                 throw new ArgumentOutOfRangeException(nameof(knots));
+    35 |             return knots * 0.5144444444444445;
+    36 |         }
+
+
+NYAMIST_FILE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/BuoyancyModels.cs
+SHA256=8fe96e9cef92deed91933ffbcaa14800ca8b08c2b5a485111400223fdd2a78aa
+METHODS_FOUND=7
+RELEVANT_METHODS=5
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Evaluate
+KIND=BLOCK
+START_LINE=68
+END_LINE=87
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    68 | public Vector3 Evaluate(Vector3 velocity, double radius, double mass,
+    69 |             double waterDepth, double fluidDensity, double gravityMagnitude,
+    70 |             double dragCoefficient)
+    71 |         {
+    72 |             if (!double.IsFinite(mass) || mass <= 0 ||
+    73 |                 !double.IsFinite(fluidDensity) || fluidDensity <= 0 ||
+    74 |                 !double.IsFinite(gravityMagnitude) || gravityMagnitude < 0 ||
+    75 |                 !double.IsFinite(dragCoefficient) || dragCoefficient < 0)
+    76 |                 throw new ArgumentOutOfRangeException(nameof(mass));
+    77 | 
+    78 |             double volume = SubmersionCalculator.SphereSubmergedVolume(radius, waterDepth);
+    79 |             Vector3 lift = new Vector3(0,
+    80 |                 (float)(fluidDensity * volume * gravityMagnitude), 0);
+    81 |             float speed = velocity.Length();
+    82 |             Vector3 drag = speed > 0
+    83 |                 ? -Vector3.Normalize(velocity) *
+    84 |                     (float)(0.5 * dragCoefficient * fluidDensity * volume * speed * speed)
+    85 |                 : Vector3.Zero;
+    86 |             return lift + drag;
+    87 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Evaluate
+KIND=BLOCK
+START_LINE=36
+END_LINE=55
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    36 | public Vector3 Evaluate(IReadOnlyList<VoxelSample> voxels,
+    37 |             double waterHeight, double fluidDensity, double gravityMagnitude,
+    38 |             double damping)
+    39 |         {
+    40 |             if (voxels == null) throw new ArgumentNullException(nameof(voxels));
+    41 |             Validate(fluidDensity, gravityMagnitude, damping);
+    42 |             Vector3 total = Vector3.Zero;
+    43 | 
+    44 |             foreach (var voxel in voxels)
+    45 |             {
+    46 |                 if (voxel.Volume <= 0 || voxel.Mass < 0) continue;
+    47 |                 double fraction = SubmersionCalculator.VoxelFraction(
+    48 |                     voxel.Position.Y, voxel.HalfHeight, waterHeight);
+    49 |                 double lift = fluidDensity * voxel.Volume * gravityMagnitude * fraction;
+    50 |                 Vector3 buoyancy = new Vector3(0, (float)lift, 0);
+    51 |                 Vector3 drag = -voxel.Velocity * (float)(damping * voxel.Mass);
+    52 |                 total += buoyancy + drag;
+    53 |             }
+    54 |             return total;
+    55 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: VoxelFraction
+KIND=BLOCK
+START_LINE=9
+END_LINE=18
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+     9 | public static double VoxelFraction(double centerY, double halfHeight,
+    10 |             double waterHeight)
+    11 |         {
+    12 |             if (!double.IsFinite(centerY) || !double.IsFinite(halfHeight) ||
+    13 |                 !double.IsFinite(waterHeight) || halfHeight <= 0)
+    14 |                 throw new ArgumentOutOfRangeException(nameof(halfHeight));
+    15 |             double bottom = centerY - halfHeight;
+    16 |             double top = centerY + halfHeight;
+    17 |             return Math.Clamp((waterHeight - bottom) / (top - bottom), 0, 1);
+    18 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: SphereSubmergedVolume
+KIND=BLOCK
+START_LINE=20
+END_LINE=27
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    20 | public static double SphereSubmergedVolume(double radius, double waterDepth)
+    21 |         {
+    22 |             if (!double.IsFinite(radius) || radius <= 0 ||
+    23 |                 !double.IsFinite(waterDepth))
+    24 |                 throw new ArgumentOutOfRangeException(nameof(radius));
+    25 |             double h = Math.Clamp(waterDepth + radius, 0, 2 * radius);
+    26 |             return Math.PI * h * h * (radius - h / 3.0);
+    27 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Validate
+KIND=BLOCK
+START_LINE=57
+END_LINE=63
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    57 | private static void Validate(double density, double gravity, double damping)
+    58 |         {
+    59 |             if (!double.IsFinite(density) || density <= 0 ||
+    60 |                 !double.IsFinite(gravity) || gravity < 0 ||
+    61 |                 !double.IsFinite(damping) || damping < 0)
+    62 |                 throw new ArgumentOutOfRangeException(nameof(density));
+    63 |         }
+
+
+NYAMIST_FILE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/AtmosphereModel.cs
+SHA256=6f4f60c8c00d568f1ba8a8166f577e0b96e185defa32ba486123e9fccf6665a8
+METHODS_FOUND=1
+RELEVANT_METHODS=1
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Evaluate
+KIND=BLOCK
+START_LINE=10
+END_LINE=24
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    10 | public AtmosphereSnapshot Evaluate(
+    11 |             SolarPosition sun, double weatherVisibility = 1.0)
+    12 |         {
+    13 |             if (!double.IsFinite(weatherVisibility))
+    14 |                 throw new ArgumentOutOfRangeException(nameof(weatherVisibility));
+    15 | 
+    16 |             double daylight = Math.Clamp(Math.Sin(sun.AltitudeRadians), 0, 1);
+    17 |             double visibility = Math.Clamp(weatherVisibility, 0, 1);
+    18 |             var phase = DayNightEvaluator.Evaluate(sun.AltitudeRadians);
+    19 | 
+    20 |             return new AtmosphereSnapshot(
+    21 |                 daylight * visibility,
+    22 |                 (0.08 + daylight * 0.42) * visibility,
+    23 |                 phase);
+    24 |         }
+
+
+NYAMIST_FILE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/SolarPositionCalculator.cs
+SHA256=b843ee511f45766da8f6dc928595639d3ca6289e5723dfff51f1eefce46a2e9d
+METHODS_FOUND=1
+RELEVANT_METHODS=1
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: TryCalculate
+KIND=BLOCK
+START_LINE=9
+END_LINE=35
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+     9 | public static bool TryCalculate(
+    10 |             double latitudeDegrees, int dayOfYear, double hourOfDay,
+    11 |             out SolarPosition position)
+    12 |         {
+    13 |             position = default;
+    14 |             if (!double.IsFinite(latitudeDegrees) ||
+    15 |                 latitudeDegrees < -90 || latitudeDegrees > 90 ||
+    16 |                 dayOfYear < 1 || dayOfYear > 366 ||
+    17 |                 !double.IsFinite(hourOfDay) ||
+    18 |                 hourOfDay < 0 || hourOfDay >= 24) return false;
+    19 | 
+    20 |             double lat = latitudeDegrees * Math.PI / 180.0;
+    21 |             double declination = 23.439 * Math.PI / 180.0 *
+    22 |                 Math.Sin(2 * Math.PI * (284 + dayOfYear) / 365.0);
+    23 |             double hourAngle = (hourOfDay - 12.0) * Math.PI / 12.0;
+    24 | 
+    25 |             double sinAlt = Math.Sin(lat) * Math.Sin(declination) +
+    26 |                 Math.Cos(lat) * Math.Cos(declination) * Math.Cos(hourAngle);
+    27 |             double altitude = Math.Asin(Math.Clamp(sinAlt, -1, 1));
+    28 |             double azimuth = Math.Atan2(
+    29 |                 -Math.Sin(hourAngle),
+    30 |                 Math.Tan(declination) * Math.Cos(lat) -
+    31 |                 Math.Sin(lat) * Math.Cos(hourAngle));
+    32 | 
+    33 |             position = new SolarPosition(altitude, azimuth);
+    34 |             return true;
+    35 |         }
+
+========================================================================================
+CATEGORY: SAVE_RESTORE_MUTATION_ORDER
+========================================================================================
+
+NYAMIST_FILE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/GameClock.cs
+SHA256=7bca2d9449228518b7ae0c21724a6f4213300bec8a0091163e995323b56b7f8d
+METHODS_FOUND=3
+RELEVANT_METHODS=2
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: TryRestore
+KIND=BLOCK
+START_LINE=28
+END_LINE=35
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    28 | public bool TryRestore(GameClockSaveData data)
+    29 |         {
+    30 |             if (data == null || data.SchemaVersion != 1 ||
+    31 |                 !double.IsFinite(data.ElapsedSeconds) ||
+    32 |                 data.ElapsedSeconds < 0) return false;
+    33 |             ElapsedSeconds = data.ElapsedSeconds;
+    34 |             return true;
+    35 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Capture
+KIND=EXPRESSION
+START_LINE=25
+END_LINE=26
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    25 |         public GameClockSaveData Capture() =>
+    26 |             new GameClockSaveData { ElapsedSeconds = ElapsedSeconds };
+
+
+NYAMIST_FILE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/GameCalendar.cs
+SHA256=056f3a6e6e2c5ffa9e1b9c114fb099b9ac48ac0c7f04daad079fe57798726de2
+METHODS_FOUND=4
+RELEVANT_METHODS=2
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: TryRestore
+KIND=BLOCK
+START_LINE=60
+END_LINE=69
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    60 | public bool TryRestore(GameCalendarSaveData data)
+    61 |         {
+    62 |             if (data == null || data.SchemaVersion != 1 ||
+    63 |                 data.Year < 1 || data.Month < 1 || data.Month > 12 ||
+    64 |                 data.Day < 1 || data.Day > _daysPerMonth[data.Month - 1] ||
+    65 |                 data.DaysElapsed < 0) return false;
+    66 |             Year = data.Year; Month = data.Month; Day = data.Day;
+    67 |             DaysElapsed = data.DaysElapsed;
+    68 |             return true;
+    69 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Capture
+KIND=EXPRESSION
+START_LINE=55
+END_LINE=58
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    55 |         public GameCalendarSaveData Capture() => new GameCalendarSaveData
+    56 |         {
+    57 |             Year = Year, Month = Month, Day = Day, DaysElapsed = DaysElapsed
+    58 |         };
+
+
+NYAMIST_FILE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/WeatherSimulation.cs
+SHA256=752c2b97b2d6f0dcd663f2763061525175307fdb45d071ba3a0d98e2e3f6a517
+METHODS_FOUND=8
+RELEVANT_METHODS=6
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: TryRestore
+KIND=BLOCK
+START_LINE=132
+END_LINE=148
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   132 | public bool TryRestore(WeatherSaveData data)
+   133 |         {
+   134 |             if (data == null || data.SchemaVersion != 1 ||
+   135 |                 string.IsNullOrWhiteSpace(data.EventId) ||
+   136 |                 !double.IsFinite(data.RemainingSeconds) || data.RemainingSeconds < 0 ||
+   137 |                 !double.IsFinite(data.RainIntensity) || data.RainIntensity < 0 ||
+   138 |                 !double.IsFinite(data.WindSpeedMetersPerSecond) ||
+   139 |                 data.WindSpeedMetersPerSecond < 0 || data.RandomState == 0)
+   140 |                 return false;
+   141 | 
+   142 |             State.EventId = data.EventId;
+   143 |             State.RemainingSeconds = data.RemainingSeconds;
+   144 |             State.RainIntensity = data.RainIntensity;
+   145 |             State.WindSpeedMetersPerSecond = data.WindSpeedMetersPerSecond;
+   146 |             _randomState = data.RandomState;
+   147 |             return true;
+   148 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Capture
+KIND=EXPRESSION
+START_LINE=123
+END_LINE=130
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   123 |         public WeatherSaveData Capture() => new WeatherSaveData
+   124 |         {
+   125 |             EventId = State.EventId,
+   126 |             RemainingSeconds = State.RemainingSeconds,
+   127 |             RainIntensity = State.RainIntensity,
+   128 |             WindSpeedMetersPerSecond = State.WindSpeedMetersPerSecond,
+   129 |             RandomState = _randomState
+   130 |         };
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: WeatherSimulation
+KIND=BLOCK
+START_LINE=55
+END_LINE=58
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    55 | public WeatherSimulation(ulong seed)
+    56 |         {
+    57 |             _randomState = seed == 0 ? 0x9E3779B97F4A7C15UL : seed;
+    58 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: NextRandom
+KIND=BLOCK
+START_LINE=60
+END_LINE=66
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    60 | private ulong NextRandom()
+    61 |         {
+    62 |             ulong x = _randomState;
+    63 |             x ^= x >> 12; x ^= x << 25; x ^= x >> 27;
+    64 |             _randomState = x;
+    65 |             return x * 2685821657736338717UL;
+    66 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: TryStartNextEvent
+KIND=BLOCK
+START_LINE=68
+END_LINE=98
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    68 | public bool TryStartNextEvent(IReadOnlyList<WeatherEventDefinition> events)
+    69 |         {
+    70 |             if (events == null || events.Count == 0) return false;
+    71 | 
+    72 |             double total = 0;
+    73 |             for (int i = 0; i < events.Count; i++)
+    74 |             {
+    75 |                 if (events[i] == null) continue;
+    76 |                 total += events[i].Weight;
+    77 |                 if (!double.IsFinite(total)) return false;
+    78 |             }
+    79 |             if (total <= 0) return false;
+    80 | 
+    81 |             double choice = (NextRandom() / (double)ulong.MaxValue) * total;
+    82 |             WeatherEventDefinition selected = null;
+    83 |             for (int i = 0; i < events.Count; i++)
+    84 |             {
+    85 |                 var item = events[i];
+    86 |                 if (item == null || item.Weight <= 0) continue;
+    87 |                 choice -= item.Weight;
+    88 |                 if (choice <= 0) { selected = item; break; }
+    89 |             }
+    90 |             selected ??= FindLastWeighted(events);
+    91 |             if (selected == null) return false;
+    92 | 
+    93 |             State.EventId = selected.Id;
+    94 |             State.RemainingSeconds = selected.DurationSeconds;
+    95 |             State.RainIntensity = selected.RainIntensity;
+    96 |             State.WindSpeedMetersPerSecond = selected.WindSpeedMetersPerSecond;
+    97 |             return true;
+    98 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Advance
+KIND=BLOCK
+START_LINE=108
+END_LINE=121
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   108 | public bool Advance(double deltaSeconds)
+   109 |         {
+   110 |             if (!double.IsFinite(deltaSeconds) || deltaSeconds < 0) return false;
+   111 |             if (!State.IsActive) return true;
+   112 | 
+   113 |             State.RemainingSeconds = Math.Max(0, State.RemainingSeconds - deltaSeconds);
+   114 |             if (State.RemainingSeconds == 0)
+   115 |             {
+   116 |                 State.EventId = "Clear";
+   117 |                 State.RainIntensity = 0;
+   118 |                 State.WindSpeedMetersPerSecond = 0;
+   119 |             }
+   120 |             return true;
+   121 |         }
+
+ORIGINAL_CANDIDATE_FILES=32
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Atmosphere.cs
+SHA256=a2d5323dc62f07756f0084cf6361de872904f3dc47fdba512051c06d101161ec
+RELEVANT_METHODS=1
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: ConvertLookUpTable
+KIND=BLOCK
+START_LINE=263
+END_LINE=296
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   263 | public static Texture3D ConvertLookUpTable(Texture2D texture)
+   264 | 	{
+   265 | 		if ((bool)texture)
+   266 | 		{
+   267 | 			if (texture.height != Mathf.FloorToInt(Mathf.Sqrt(texture.width)))
+   268 | 			{
+   269 | 				Debug.LogWarning("Atmosphere::ConvertLookUpTable: The given 2D texture " + texture.name + " cannot be used as a 3D LUT.");
+   270 | 				return null;
+   271 | 			}
+   272 | 			int num = 16;
+   273 | 			int height = texture.height;
+   274 | 			int num2 = 16;
+   275 | 			Color[] pixels = texture.GetPixels();
+   276 | 			Color[] array = new Color[pixels.Length];
+   277 | 			for (int i = 0; i < num; i++)
+   278 | 			{
+   279 | 				for (int j = 0; j < height; j++)
+   280 | 				{
+   281 | 					for (int k = 0; k < num2; k++)
+   282 | 					{
+   283 | 						array[i + j * num + k * num * height] = pixels[i + j * num * num2 + k * num];
+   284 | 					}
+   285 | 				}
+   286 | 			}
+   287 | 			Texture3D texture3D = new Texture3D(num, height, num2, TextureFormat.ARGB32, mipChain: false);
+   288 | 			texture3D.wrapMode = TextureWrapMode.Clamp;
+   289 | 			texture3D.filterMode = FilterMode.Bilinear;
+   290 | 			texture3D.SetPixels(array);
+   291 | 			texture3D.Apply();
+   292 | 			return texture3D;
+   293 | 		}
+   294 | 		Debug.LogError("Atmosphere::ConvertLookUpTable(): Couldn't load 3D LUT texture. Texture3D will be disabled.");
+   295 | 		return null;
+   296 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/AtmosphereClouds.cs
+SHA256=f717872258ffe2b61fd7e890cac17270aff09bf1dbc9e7c3424075ea0e9242c6
+RELEVANT_METHODS=4
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Start
+KIND=BLOCK
+START_LINE=45
+END_LINE=60
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    45 | private void Start()
+    46 | 	{
+    47 | 		_volumetricClouds = UnityEngine.Object.FindObjectOfType<kode80Clouds>();
+    48 | 		_volumetricCloudsSupported = SystemInfo.graphicsDeviceVersion.StartsWith("Direct3D 11");
+    49 | 		if (_volumetricCloudsSupported)
+    50 | 		{
+    51 | 			Singleton<Atmosphere>.Instance.SunsetEvent += Atmosphere_SunsetEvent;
+    52 | 		}
+    53 | 		else
+    54 | 		{
+    55 | 			_volumetricClouds.gameObject.SetActive(value: false);
+    56 | 		}
+    57 | 		LoadOptions();
+    58 | 		EventManager.AddListener<OptionsAppliedEvent>(EventManager_OptionsApplied);
+    59 | 		SortKeyFrames();
+    60 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: EventManager_OptionsApplied
+KIND=BLOCK
+START_LINE=71
+END_LINE=74
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    71 | private void EventManager_OptionsApplied(OptionsAppliedEvent e)
+    72 | 	{
+    73 | 		LoadOptions();
+    74 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: LoadOptions
+KIND=BLOCK
+START_LINE=76
+END_LINE=103
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    76 | public void LoadOptions()
+    77 | 	{
+    78 | 		switch ((!Game.Mode.IsLocalCoop() && _volumetricCloudsSupported) ? Options.GraphicsSettings.Clouds : Quality_VolumetricClouds.OFF)
+    79 | 		{
+    80 | 		case Quality_VolumetricClouds.OFF:
+    81 | 			_volumetricClouds.enabled = false;
+    82 | 			_cloudsRenderer.sharedMaterial.shader = _standard;
+    83 | 			break;
+    84 | 		case Quality_VolumetricClouds.LOW:
+    85 | 			_volumetricClouds.enabled = true;
+    86 | 			_volumetricClouds.subPixelSize = kode80Clouds.SubPixelSize.Sub4x4;
+    87 | 			_volumetricClouds.maxIterations = 48;
+    88 | 			_cloudsRenderer.sharedMaterial.shader = _volumetric;
+    89 | 			break;
+    90 | 		case Quality_VolumetricClouds.MEDIUM:
+    91 | 			_volumetricClouds.enabled = true;
+    92 | 			_volumetricClouds.subPixelSize = kode80Clouds.SubPixelSize.Sub4x4;
+    93 | 			_volumetricClouds.maxIterations = 64;
+    94 | 			_cloudsRenderer.sharedMaterial.shader = _volumetric;
+    95 | 			break;
+    96 | 		case Quality_VolumetricClouds.HIGH:
+    97 | 			_volumetricClouds.enabled = true;
+    98 | 			_volumetricClouds.subPixelSize = kode80Clouds.SubPixelSize.Sub2x2;
+    99 | 			_volumetricClouds.maxIterations = 64;
+   100 | 			_cloudsRenderer.sharedMaterial.shader = _volumetric;
+   101 | 			break;
+   102 | 		}
+   103 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Update
+KIND=BLOCK
+START_LINE=110
+END_LINE=121
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   110 | private void Update()
+   111 | 	{
+   112 | 		Color value = _cloudColor.Evaluate(Singleton<GameTime>.Instance.NormalizedTime);
+   113 | 		_cloudsRenderer.sharedMaterial.SetColor("_CloudColor", value);
+   114 | 		UpdateVolumetricCloudsColors();
+   115 | 		UpdateVolumetricCloudsLighting();
+   116 | 		Vector2 vector = Wind.Direction;
+   117 | 		vector *= Time.timeSinceLevelLoad * _overcastTextureSpeed;
+   118 | 		Shader.SetGlobalVector("_OvercastTex_Coords", new Vector4(1f, 1f, vector.x, vector.y) * (1f / _overcastTextureScale));
+   119 | 		Shader.SetGlobalFloat("_Overcast", Mathf.Max(Mathf.Pow(Singleton<Atmosphere>.Instance.Altitude, 0.3f)));
+   120 | 		Shader.SetGlobalTexture("_OvercastTex", _overcastTexture ?? Texture2D.whiteTexture);
+   121 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/AtmosphereStorm.cs
+SHA256=24e4b3b0c82a764faf9d7f56996ec6bde4823717d5f59e54a6c88e7765316ad2
+RELEVANT_METHODS=5
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: SetState
+KIND=BLOCK
+START_LINE=108
+END_LINE=111
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   108 | private void SetState(int seed, int iter)
+   109 | 	{
+   110 | 		_random.RestoreState(seed, iter);
+   111 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Save
+KIND=BLOCK
+START_LINE=252
+END_LINE=264
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   252 | public JObject Save()
+   253 | 	{
+   254 | 		JObject jObject = new JObject();
+   255 | 		jObject.AddField("Rain", _rain);
+   256 | 		JObject data = SavingUtilities.Save(_random);
+   257 | 		jObject.AddField("State", data);
+   258 | 		if (CurrentWeatherEvent != null)
+   259 | 		{
+   260 | 			JObject data2 = CurrentWeatherEvent.Save();
+   261 | 			jObject.AddField(CurrentWeatherEvent.gameObject.name, data2);
+   262 | 		}
+   263 | 		return jObject;
+   264 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Load
+KIND=BLOCK
+START_LINE=266
+END_LINE=284
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   266 | public void Load(JObject data)
+   267 | 	{
+   268 | 		_rain = data.GetField("Rain").GetValue<int>();
+   269 | 		JObject field = data.GetField("State");
+   270 | 		if ((bool)field)
+   271 | 		{
+   272 | 			SavingUtilities.Load(_random, field);
+   273 | 		}
+   274 | 		for (int i = 0; i < _weatherEvents.Count; i++)
+   275 | 		{
+   276 | 			WeatherEvent weatherEvent = _weatherEvents[i];
+   277 | 			JObject field2 = data.GetField(weatherEvent.name);
+   278 | 			if (field2 != null)
+   279 | 			{
+   280 | 				weatherEvent.Load(field2);
+   281 | 				break;
+   282 | 			}
+   283 | 		}
+   284 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnPeer
+KIND=BLOCK
+START_LINE=20
+END_LINE=24
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    20 | public override void OnPeer()
+    21 | 		{
+    22 | 			Singleton<AtmosphereStorm>.Instance.SetState(Seed, Iter);
+    23 | 			Singleton<AtmosphereStorm>.Instance.CheckWeather();
+    24 | 		}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Start
+KIND=BLOCK
+START_LINE=73
+END_LINE=88
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    73 | private void Start()
+    74 | 	{
+    75 | 		Shader.SetGlobalFloat("_SheetLightning", 0f);
+    76 | 		Singleton<GameTime>.Instance.NewDayTick += GameTime_NewDayTick;
+    77 | 		Singleton<GameTime>.Instance.HourChanged += GameTime_HourChanged;
+    78 | 		for (int i = 0; i < _weatherEvents.Count; i++)
+    79 | 		{
+    80 | 			_weatherEvents[i].Started += WeatherEvent_Started;
+    81 | 			_weatherEvents[i].Stopped += WeatherEvent_Stopped;
+    82 | 		}
+    83 | 		EventManager.AddListener<EndGameSequenceEvent>(EventManager_EndGameSequenceEvent);
+    84 | 		if (Game.Mode.IsMaster())
+    85 | 		{
+    86 | 			SetState(StrandedWorld.WORLD_SEED, 0);
+    87 | 		}
+    88 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam/GameCalendar.cs
+SHA256=19eb6591375503dd1224c10f1256ebc85a46f25f25797c470bfdbb5b95cab79e
+RELEVANT_METHODS=2
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Save
+KIND=BLOCK
+START_LINE=232
+END_LINE=249
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   232 | public JObject Save()
+   233 | 	{
+   234 | 		JObject jObject = new JObject();
+   235 | 		jObject.AddField("Year", _year);
+   236 | 		jObject.AddField("Month", Month);
+   237 | 		jObject.AddField("Day", Day);
+   238 | 		jObject.AddField("DaysElapsed", _daysElapsed);
+   239 | 		JObject jObject2 = new JObject();
+   240 | 		for (int i = 0; i < MonthsData.Length; i++)
+   241 | 		{
+   242 | 			MonthData monthData = MonthsData[i];
+   243 | 			JObject jObject3 = new JObject();
+   244 | 			jObject3.AddField("HeatWaveDays", monthData.HeatWaveDays);
+   245 | 			jObject2.AddField(monthData.Name, jObject3);
+   246 | 		}
+   247 | 		jObject.AddField("MonthsData", jObject2);
+   248 | 		return jObject;
+   249 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Load
+KIND=BLOCK
+START_LINE=251
+END_LINE=271
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   251 | public void Load(JObject data)
+   252 | 	{
+   253 | 		JObject field = data.GetField("Year");
+   254 | 		_year = field.GetValue<int>();
+   255 | 		int value = data.GetField("Month").GetValue<int>();
+   256 | 		Month = value;
+   257 | 		int value2 = data.GetField("Day").GetValue<int>();
+   258 | 		Day = value2;
+   259 | 		int value3 = data.GetField("DaysElapsed").GetValue<int>();
+   260 | 		_daysElapsed = value3;
+   261 | 		JObject field2 = data.GetField("MonthsData");
+   262 | 		if (field2 != null)
+   263 | 		{
+   264 | 			for (int i = 0; i < MonthsData.Length; i++)
+   265 | 			{
+   266 | 				MonthData monthData = MonthsData[i];
+   267 | 				int value4 = field2.GetField(monthData.Name).GetField("HeatWaveDays").GetValue<int>();
+   268 | 				monthData.HeatWaveDays = value4;
+   269 | 			}
+   270 | 		}
+   271 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam.UI/ChangeSaveSlotMenuPresenter.cs
+SHA256=4e5877c67876327368e869a8968bc0ceca5bb008e840e4865cde631142df79e3
+RELEVANT_METHODS=5
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Show
+KIND=BLOCK
+START_LINE=65
+END_LINE=72
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    65 | public void Show()
+    66 | 	{
+    67 | 		ControllerFocus.Instance?.Subscribe(_view);
+    68 | 		_slotIndex = Options.GeneralSettings.LastSaveSlotUsed;
+    69 | 		_view.Show();
+    70 | 		_view.SelectFirstButton();
+    71 | 		_view.ApplyButton.Enabled = false;
+    72 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: ApplyButton_Click
+KIND=BLOCK
+START_LINE=99
+END_LINE=107
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    99 | private void ApplyButton_Click(object sender)
+   100 | 	{
+   101 | 		if (SaveManager.ChangeCurrentSlot(_slotIndex))
+   102 | 		{
+   103 | 			Options.Save();
+   104 | 			SlotChanged?.Invoke();
+   105 | 		}
+   106 | 		Hide();
+   107 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Awake
+KIND=BLOCK
+START_LINE=23
+END_LINE=34
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    23 | private void Awake()
+    24 | 	{
+    25 | 		_view.ShowView += View_ShowView;
+    26 | 		_view.HideView += View_HideView;
+    27 | 		_view.ApplyButton.Click += ApplyButton_Click;
+    28 | 		_view.CancelButton.Click += CancelButton_Click;
+    29 | 		IButtonViewAdapter[] slotButtons = _view.SlotButtons;
+    30 | 		for (int i = 0; i < slotButtons.Length; i++)
+    31 | 		{
+    32 | 			slotButtons[i].Click += SlotButton_Click;
+    33 | 		}
+    34 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnDestroy
+KIND=BLOCK
+START_LINE=45
+END_LINE=63
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    45 | private void OnDestroy()
+    46 | 	{
+    47 | 		if (!_parent.IsNullOrDestroyed())
+    48 | 		{
+    49 | 			_parent.HideView -= Hide;
+    50 | 		}
+    51 | 		_view.ShowView -= View_ShowView;
+    52 | 		_view.HideView -= View_HideView;
+    53 | 		_view.ApplyButton.Click -= ApplyButton_Click;
+    54 | 		_view.CancelButton.Click -= CancelButton_Click;
+    55 | 		IButtonViewAdapter[] slotButtons = _view.SlotButtons;
+    56 | 		for (int i = 0; i < slotButtons.Length; i++)
+    57 | 		{
+    58 | 			slotButtons[i].Click -= SlotButton_Click;
+    59 | 		}
+    60 | 		ShowView = null;
+    61 | 		HideView = null;
+    62 | 		SlotChanged = null;
+    63 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: SlotButton_Click
+KIND=BLOCK
+START_LINE=114
+END_LINE=119
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   114 | private void SlotButton_Click(object sender)
+   115 | 	{
+   116 | 		_view.ApplyButton.Enabled = true;
+   117 | 		IButtonViewAdapter buttonViewAdapter = (IButtonViewAdapter)sender;
+   118 | 		_slotIndex = buttonViewAdapter.transform.GetSiblingIndex();
+   119 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam.UI/TMPChangeSaveSlotView.cs
+SHA256=e37268ac14bfe0a8e6cdee6dec9eadb3f58f888223d7a9a5d82807018bb554aa
+RELEVANT_METHODS=4
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Awake
+KIND=BLOCK
+START_LINE=40
+END_LINE=50
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    40 | private void Awake()
+    41 | 	{
+    42 | 		Visible = _changeSaveSlotViewGameObject.activeSelf;
+    43 | 		IButtonViewAdapter[] slotButtons = SlotButtons;
+    44 | 		for (int i = 0; i < slotButtons.Length; i++)
+    45 | 		{
+    46 | 			TMPLabelButtonViewAdapter tMPLabelButtonViewAdapter = (TMPLabelButtonViewAdapter)slotButtons[i];
+    47 | 			tMPLabelButtonViewAdapter.Text = string.Format("{0} {1}", "CHANGE_SAVE_SLOT_MENU_BUTTON_SLOT", tMPLabelButtonViewAdapter.transform.GetSiblingIndex() + 1);
+    48 | 			tMPLabelButtonViewAdapter.Click += SlotButton_Click;
+    49 | 		}
+    50 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Show
+KIND=BLOCK
+START_LINE=63
+END_LINE=72
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    63 | public override void Show()
+    64 | 	{
+    65 | 		if (!_changeSaveSlotViewGameObject.activeSelf)
+    66 | 		{
+    67 | 			_changeSaveSlotViewGameObject.SetActive(value: true);
+    68 | 			MarkButton(GetFirstButton());
+    69 | 			Visible = true;
+    70 | 			OnViewShow();
+    71 | 		}
+    72 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Hide
+KIND=BLOCK
+START_LINE=74
+END_LINE=82
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    74 | public override void Hide()
+    75 | 	{
+    76 | 		if (_changeSaveSlotViewGameObject.activeSelf)
+    77 | 		{
+    78 | 			Visible = false;
+    79 | 			OnViewHide();
+    80 | 			_changeSaveSlotViewGameObject.SetActive(value: false);
+    81 | 		}
+    82 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: GetFirstButton
+KIND=BLOCK
+START_LINE=84
+END_LINE=88
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    84 | public override IButtonViewAdapter GetFirstButton()
+    85 | 	{
+    86 | 		int lastSaveSlotUsed = Options.GeneralSettings.LastSaveSlotUsed;
+    87 | 		return _slotButtonsGroup.transform.GetChild(lastSaveSlotUsed).GetComponent<TMPLabelButtonViewAdapter>();
+    88 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam.UI.MapEditor/MapEditorSaveMenuPresenter.cs
+SHA256=642fd10074b6f3d4c327f2b0cdda3e42d971d08fa5521e3a0d4aa78291140eaa
+RELEVANT_METHODS=12
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: SaveMap
+KIND=BLOCK
+START_LINE=180
+END_LINE=222
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   180 | private void SaveMap()
+   181 | 	{
+   182 | 		CurrentMap.HeightmapData = Singleton<LE_ZoneTileGenerator>.Instance.terrain.terrainData.GetHeights(0, 0, 257, 257);
+   183 | 		JObject jObject = new JObject();
+   184 | 		LE_Object[] componentsInChildren = Singleton<LE_LevelEditorMain>.Instance.ObjectDumpContainer.GetComponentsInChildren<LE_Object>(includeInactive: true);
+   185 | 		foreach (LE_Object lE_Object in componentsInChildren)
+   186 | 		{
+   187 | 			JObject jObject2 = new JObject();
+   188 | 			jObject2.AddField("prefab", Prefabs.ConvertPrefabIdToLegacy(lE_Object.Id));
+   189 | 			jObject2.AddField("reference", MiniGuid.New().ToString());
+   190 | 			JObject data = JSerializer.Serialize(lE_Object.transform);
+   191 | 			jObject2.AddField("Transform", data);
+   192 | 			jObject.Add(jObject2);
+   193 | 		}
+   194 | 		CurrentMap.ObjectData = jObject;
+   195 | 		CurrentMap.EditorData.Author = GAccountService.Get().LocalUser.UserInfo.DisplayName;
+   196 | 		CurrentMap.EditorData.Name = _view.NameInputField.Text.Trim();
+   197 | 		CurrentMap.EditorData.Description = _view.DescriptionInputField.Text.Trim();
+   198 | 		CurrentMap.EditorData.VersionNumber++;
+   199 | 		bool flag = false;
+   200 | 		string text = "";
+   201 | 		try
+   202 | 		{
+   203 | 			Maps.SaveMap(CurrentMap, FilePath.LOCAL_MAPS_FOLDER);
+   204 | 			flag = true;
+   205 | 		}
+   206 | 		catch (Exception ex)
+   207 | 		{
+   208 | 			flag = false;
+   209 | 			text = ex.Message;
+   210 | 		}
+   211 | 		if (flag)
+   212 | 		{
+   213 | 			OnSaved();
+   214 | 		}
+   215 | 		else
+   216 | 		{
+   217 | 			Maps.DeleteMap(CurrentMap);
+   218 | 			string message = Localization.GetLanguageHandler().Localize("MAP_EDITOR_SAVE_MENU_DB_ERROR_SAVING_MAP_DESC", text);
+   219 | 			DialogueBox.Show(ReInput.players.GetPlayer(0), "MAP_EDITOR_SAVE_MENU_DB_ERROR_TITLE", message, DialogueButton.Ok, DialogueIcon.Warning);
+   220 | 		}
+   221 | 		Hide();
+   222 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnSaved
+KIND=BLOCK
+START_LINE=40
+END_LINE=43
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    40 | protected virtual void OnSaved()
+    41 | 	{
+    42 | 		Saved?.Invoke();
+    43 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Initialize
+KIND=BLOCK
+START_LINE=45
+END_LINE=53
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    45 | public void Initialize(IMapEditorSaveMenuViewAdapter view)
+    46 | 	{
+    47 | 		_view = view;
+    48 | 		_view.ShowView += View_ShowView;
+    49 | 		_view.HideView += View_HideView;
+    50 | 		SetControlEvents();
+    51 | 		Hide();
+    52 | 		_initialized = true;
+    53 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnDestroy
+KIND=BLOCK
+START_LINE=55
+END_LINE=66
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    55 | private void OnDestroy()
+    56 | 	{
+    57 | 		if (_initialized)
+    58 | 		{
+    59 | 			_view.ShowView -= View_ShowView;
+    60 | 			_view.HideView -= View_HideView;
+    61 | 			Saved = null;
+    62 | 			ShowView = null;
+    63 | 			HideView = null;
+    64 | 			ClearControlEvents();
+    65 | 		}
+    66 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: SetControlEvents
+KIND=BLOCK
+START_LINE=68
+END_LINE=73
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    68 | private void SetControlEvents()
+    69 | 	{
+    70 | 		_view.SaveButton.Click += SaveButton_Click;
+    71 | 		_view.BackButton.Click += BackButton_Click;
+    72 | 		_view.NameInputField.ValueChanged += NameInputField_Changed;
+    73 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: ClearControlEvents
+KIND=BLOCK
+START_LINE=75
+END_LINE=80
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    75 | private void ClearControlEvents()
+    76 | 	{
+    77 | 		_view.SaveButton.Click -= SaveButton_Click;
+    78 | 		_view.BackButton.Click -= BackButton_Click;
+    79 | 		_view.NameInputField.ValueChanged -= NameInputField_Changed;
+    80 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Show
+KIND=BLOCK
+START_LINE=82
+END_LINE=97
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    82 | public void Show()
+    83 | 	{
+    84 | 		Rewired.Player player = ReInput.players.GetPlayer(0);
+    85 | 		player.SetAndCacheMapsEnabled(state: false, 11);
+    86 | 		player.SetAndCacheMapsEnabled(state: true, 8);
+    87 | 		if (!string.IsNullOrWhiteSpace(CurrentMap.EditorData.Name))
+    88 | 		{
+    89 | 			_view.NameInputField.Text = CurrentMap.EditorData.Name;
+    90 | 		}
+    91 | 		if (!string.IsNullOrWhiteSpace(CurrentMap.EditorData.Description))
+    92 | 		{
+    93 | 			_view.DescriptionInputField.Text = CurrentMap.EditorData.Description;
+    94 | 		}
+    95 | 		UpdatePreviewImage();
+    96 | 		_view.Show();
+    97 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Hide
+KIND=BLOCK
+START_LINE=99
+END_LINE=105
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    99 | public void Hide()
+   100 | 	{
+   101 | 		Rewired.Player player = ReInput.players.GetPlayer(0);
+   102 | 		player.SetAndCacheMapsEnabled(state: true, 11);
+   103 | 		player.SetAndCacheMapsEnabled(state: false, 8);
+   104 | 		_view.Hide();
+   105 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: SaveButton_Click
+KIND=BLOCK
+START_LINE=111
+END_LINE=139
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   111 | private void SaveButton_Click(object sender)
+   112 | 	{
+   113 | 		_view.CanvasGroup.Interactable = false;
+   114 | 		if (string.IsNullOrWhiteSpace(_view.NameInputField.Text))
+   115 | 		{
+   116 | 			DialogueBox.Show(ReInput.players.GetPlayer(0), "MAP_EDITOR_SAVE_MENU_DB_SORRY_TITLE", "MAP_EDITOR_SAVE_MENU_DB_SAVE_NAME_DESC", DialogueButton.Ok, DialogueIcon.Warning).Accept += () =>
+   117 | 			{
+   118 | 				_view.CanvasGroup.Interactable = true;
+   119 | 			};
+   120 | 		}
+   121 | 		else if (string.IsNullOrWhiteSpace(_view.DescriptionInputField.Text))
+   122 | 		{
+   123 | 			DialogueBox.Show(ReInput.players.GetPlayer(0), "MAP_EDITOR_SAVE_MENU_DB_SORRY_TITLE", "MAP_EDITOR_SAVE_MENU_DB_SAVE_DESCRIPTION_DESC", DialogueButton.Ok, DialogueIcon.Warning).Accept += () =>
+   124 | 			{
+   125 | 				_view.CanvasGroup.Interactable = true;
+   126 | 			};
+   127 | 		}
+   128 | 		else if (Maps.DefaultMapList.FirstOrDefault((Map map) => map.EditorData.Id == CurrentMap.EditorData.Id) != null)
+   129 | 		{
+   130 | 			DialogueBox.Show(ReInput.players.GetPlayer(0), "MAP_EDITOR_SAVE_MENU_DB_SAVE_TITLE", "MAP_EDITOR_SAVE_MENU_DB_SAVE_RESERVED_DESC", DialogueButton.Ok, DialogueIcon.Warning).Accept += () =>
+   131 | 			{
+   132 | 				_view.CanvasGroup.Interactable = true;
+   133 | 			};
+   134 | 		}
+   135 | 		else
+   136 | 		{
+   137 | 			OnValidateTextsSucceeded();
+   138 | 		}
+   139 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: if
+KIND=EXPRESSION
+START_LINE=128
+END_LINE=132
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   128 | 		else if (Maps.DefaultMapList.FirstOrDefault((Map map) => map.EditorData.Id == CurrentMap.EditorData.Id) != null)
+   129 | 		{
+   130 | 			DialogueBox.Show(ReInput.players.GetPlayer(0), "MAP_EDITOR_SAVE_MENU_DB_SAVE_TITLE", "MAP_EDITOR_SAVE_MENU_DB_SAVE_RESERVED_DESC", DialogueButton.Ok, DialogueIcon.Warning).Accept += () =>
+   131 | 			{
+   132 | 				_view.CanvasGroup.Interactable = true;
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnValidateTextsSucceeded
+KIND=BLOCK
+START_LINE=141
+END_LINE=161
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   141 | private void OnValidateTextsSucceeded()
+   142 | 	{
+   143 | 		if (Maps.UserMapList.FirstOrDefault((Map map) => map.EditorData.Id == CurrentMap.EditorData.Id) != null)
+   144 | 		{
+   145 | 			DialogueBoxViewAdapter dialogueBoxViewAdapter = DialogueBox.Show(ReInput.players.GetPlayer(0), "MAP_EDITOR_SAVE_MENU_DB_SAVE_TITLE", "MAP_EDITOR_SAVE_MENU_DB_SAVE_EXISTING_DESC", DialogueButton.YesNo);
+   146 | 			dialogueBoxViewAdapter.Accept += () =>
+   147 | 			{
+   148 | 				SaveMap();
+   149 | 				_view.CanvasGroup.Interactable = true;
+   150 | 			};
+   151 | 			dialogueBoxViewAdapter.Decline += () =>
+   152 | 			{
+   153 | 				_view.CanvasGroup.Interactable = true;
+   154 | 			};
+   155 | 		}
+   156 | 		else
+   157 | 		{
+   158 | 			SaveMap();
+   159 | 			_view.CanvasGroup.Interactable = true;
+   160 | 		}
+   161 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnValidateTextsFailed
+KIND=BLOCK
+START_LINE=163
+END_LINE=169
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   163 | private void OnValidateTextsFailed(string message)
+   164 | 	{
+   165 | 		DialogueBox.Show(ReInput.players.GetPlayer(0), "MAP_EDITOR_SAVE_MENU_DB_ERROR_TITLE", message, DialogueButton.Ok, DialogueIcon.Warning).Accept += () =>
+   166 | 		{
+   167 | 			_view.CanvasGroup.Interactable = true;
+   168 | 		};
+   169 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam.UI.MapEditor/UMapEditorSaveMenuViewAdapter.cs
+SHA256=dcba80dc722a1ed17d97f31d19c2f36c49098ed868e0c1ba2d561aa81a3b625e
+RELEVANT_METHODS=3
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Awake
+KIND=BLOCK
+START_LINE=47
+END_LINE=50
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    47 | private void Awake()
+    48 | 	{
+    49 | 		Object.FindObjectOfType<MapEditorSaveMenuPresenter>().Initialize(this);
+    50 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Show
+KIND=BLOCK
+START_LINE=52
+END_LINE=59
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    52 | public override void Show()
+    53 | 	{
+    54 | 		if (!_savePanel.activeSelf)
+    55 | 		{
+    56 | 			_savePanel.SetActive(value: true);
+    57 | 			base.Show();
+    58 | 		}
+    59 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Hide
+KIND=BLOCK
+START_LINE=61
+END_LINE=68
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    61 | public override void Hide()
+    62 | 	{
+    63 | 		if (_savePanel.activeSelf)
+    64 | 		{
+    65 | 			_savePanel.SetActive(value: false);
+    66 | 			base.Hide();
+    67 | 		}
+    68 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/CreateSavePointHelper.cs
+SHA256=727d5b005eb8286feed9840105fce4b7d279a69a6236627cc40a35edf641e71f
+RELEVANT_METHODS=1
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Start
+KIND=BLOCK
+START_LINE=12
+END_LINE=24
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    12 | private void Start()
+    13 | 	{
+    14 | 		if (!LevelLoader.IsLoading())
+    15 | 		{
+    16 | 			ConstructionObject_BED constructionObject_BED = Object.Instantiate(_missionBedSavePrefab);
+    17 | 			constructionObject_BED.transform.SetParent(transform.parent, worldPositionStays: false);
+    18 | 			constructionObject_BED.transform.position = _missionBedSavePosition.position;
+    19 | 			constructionObject_BED.transform.rotation = _missionBedSavePosition.rotation;
+    20 | 			constructionObject_BED.CanDrag = false;
+    21 | 			constructionObject_BED.CanPickUp = false;
+    22 | 			constructionObject_BED.SetLOD(1);
+    23 | 		}
+    24 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/LE_LevelEditor/LE_SaveLoad.cs
+SHA256=83e87e55dface9899a22f99268e8b79199b25f98bd4a6a1b402def79f49db176
+RELEVANT_METHODS=2
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: SaveMapHeightMapFile
+KIND=BLOCK
+START_LINE=10
+END_LINE=32
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    10 | private static void SaveMapHeightMapFile(float[,] heightmap, string mapName)
+    11 | 	{
+    12 | 		FileStream fileStream = new FileStream(Application.dataPath + filePath + mapName + "_heightmap.map", FileMode.Create, FileAccess.ReadWrite);
+    13 | 		BinaryWriter binaryWriter = new BinaryWriter(fileStream);
+    14 | 		for (int i = 0; i < 257; i++)
+    15 | 		{
+    16 | 			for (int j = 0; j < 257; j++)
+    17 | 			{
+    18 | 				if (heightmap[i, j] > 1f)
+    19 | 				{
+    20 | 					heightmap[i, j] = 1f;
+    21 | 				}
+    22 | 				if (heightmap[i, j] < 0f)
+    23 | 				{
+    24 | 					heightmap[i, j] = 0f;
+    25 | 				}
+    26 | 				ushort value = (ushort)(heightmap[i, j] * 65535f);
+    27 | 				binaryWriter.Write(value);
+    28 | 			}
+    29 | 		}
+    30 | 		fileStream.Close();
+    31 | 		binaryWriter.Close();
+    32 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: LoadMapHeightMapFile
+KIND=BLOCK
+START_LINE=34
+END_LINE=50
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    34 | public static float[,] LoadMapHeightMapFile(string mapName)
+    35 | 	{
+    36 | 		float[,] array = new float[257, 257];
+    37 | 		FileStream fileStream = new FileStream(Application.dataPath + filePath + mapName + "_heightmap.map", FileMode.Open, FileAccess.ReadWrite);
+    38 | 		BinaryReader binaryReader = new BinaryReader(fileStream);
+    39 | 		binaryReader.BaseStream.Seek(0L, SeekOrigin.Begin);
+    40 | 		for (int i = 0; i < 257; i++)
+    41 | 		{
+    42 | 			for (int j = 0; j < 257; j++)
+    43 | 			{
+    44 | 				array[i, j] = (float)(int)binaryReader.ReadUInt16() / 65535f;
+    45 | 			}
+    46 | 		}
+    47 | 		fileStream.Close();
+    48 | 		binaryReader.Close();
+    49 | 		return array;
+    50 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Microsoft.Xbox/XGameSaveWrapper.cs
+SHA256=b50e1528cf0197cabef7427b077570aa99e814b2820f7fa26f7c0f35a44837ae
+RELEVANT_METHODS=5
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: XGameSaveWrapper
+KIND=BLOCK
+START_LINE=31
+END_LINE=33
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    31 | XGameSaveWrapper()
+    32 | 	{
+    33 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Load
+KIND=BLOCK
+START_LINE=55
+END_LINE=58
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    55 | public void Load(string containerName, string blobName, LoadCallback callback)
+    56 | 	{
+    57 | 		callback(0, new byte[0]);
+    58 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Load
+KIND=BLOCK
+START_LINE=60
+END_LINE=64
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    60 | public void Load(string containerName, string[] blobNames, LoadBlobsCallback callback)
+    61 | 	{
+    62 | 		Dictionary<string, byte[]> blobsData = new Dictionary<string, byte[]>();
+    63 | 		callback(0, blobsData);
+    64 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Save
+KIND=BLOCK
+START_LINE=66
+END_LINE=69
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    66 | public void Save(string containerName, string blobName, byte[] blobData, SaveCallback callback)
+    67 | 	{
+    68 | 		callback(0);
+    69 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Update
+KIND=BLOCK
+START_LINE=86
+END_LINE=89
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    86 | private void Update(string containerName, IDictionary<string, byte[]> blobsToSave, IList<string> blobsToDelete, UpdateCallback callback)
+    87 | 	{
+    88 | 		callback(0);
+    89 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/SaveManager.cs
+SHA256=d5e4089b780da8b9f5dc740f61c30d695819cd351598d77079d205c4845ab77c
+RELEVANT_METHODS=28
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: GetSaveFileVersion
+KIND=BLOCK
+START_LINE=152
+END_LINE=197
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   152 | public static Version GetSaveFileVersion(GameMode mode)
+   153 | 	{
+   154 | 		if (!GAccountService.Get().Initialized)
+   155 | 		{
+   156 | 			Debug.LogError("SaveManager::GetSaveFileVersion:: Steam not initialized.");
+   157 | 			return null;
+   158 | 		}
+   159 | 		if (!TryGetSaveFilePath(mode, out var saveFilePath))
+   160 | 		{
+   161 | 			Debug.Log($"SaveManager::GetSaveFileVersion:: {mode} save file does not exist.");
+   162 | 			return null;
+   163 | 		}
+   164 | 		try
+   165 | 		{
+   166 | 			using FileStream stream = new FileStream(saveFilePath, FileMode.Open, FileAccess.Read);
+   167 | 			using StreamReader streamReader = new StreamReader(stream);
+   168 | 			streamReader.Read();
+   169 | 			bool flag = streamReader.Peek() == 13;
+   170 | 			if (flag)
+   171 | 			{
+   172 | 				streamReader.Read();
+   173 | 			}
+   174 | 			bool flag2 = streamReader.Peek() == 10;
+   175 | 			if (flag2)
+   176 | 			{
+   177 | 				streamReader.Read();
+   178 | 			}
+   179 | 			string version;
+   180 | 			if (flag | flag2)
+   181 | 			{
+   182 | 				version = streamReader.ReadLine().Trim().Substring(12, 7);
+   183 | 			}
+   184 | 			else
+   185 | 			{
+   186 | 				char[] array = new char[20];
+   187 | 				streamReader.Read(array, 0, array.Length);
+   188 | 				version = new string(array).Substring(11, 7);
+   189 | 			}
+   190 | 			return new Version(version);
+   191 | 		}
+   192 | 		catch (Exception ex)
+   193 | 		{
+   194 | 			Debug.LogError("SaveManager::GetSaveFileVersion:: Error loading version data from save file:\n\n" + ex.Message);
+   195 | 			return null;
+   196 | 		}
+   197 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: GenerateSave_Sequence
+KIND=BLOCK
+START_LINE=472
+END_LINE=518
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   472 | public static IEnumerator<float> GenerateSave_Sequence(Beam.Serialization.Json.JObject save, Beam.Serialization.Json.JObject persistent)
+   473 | 	{
+   474 | 		try
+   475 | 		{
+   476 | 			PreSave?.Invoke();
+   477 | 		}
+   478 | 		catch (Exception)
+   479 | 		{
+   480 | 			Debug.Log("SaveManager::Save:: Errors were thrown in PreSave event.");
+   481 | 			throw;
+   482 | 		}
+   483 | 		PlayerRegistry.Save();
+   484 | 		try
+   485 | 		{
+   486 | 			PreSave?.Invoke();
+   487 | 		}
+   488 | 		catch (Exception ex2)
+   489 | 		{
+   490 | 			Debug.Log("SaveManager::Save:: Errors were thrown in PreSave event.\n\n" + ex2);
+   491 | 		}
+   492 | 		Beam.Serialization.Json.JObject data = PlayerRegistry.Save();
+   493 | 		persistent.AddField("PlayerRegistry", data);
+   494 | 		(from behaviour in UnityEngine.Object.FindObjectsOfType<MonoBehaviour>()
+   495 | 			where behaviour is IPersistentSaveable
+   496 | 			orderby !(behaviour is StrandedWorld)
+   497 | 			select behaviour).Cast<IPersistentSaveable>().ToList().ForEach((IPersistentSaveable saveable) =>
+   498 | 		{
+   499 | 			Beam.Serialization.Json.JObject jObject2 = SavingUtilities.Save(saveable);
+   500 | 			if (jObject2 != null)
+   501 | 			{
+   502 | 				persistent.AddField(saveable.GetType().Name, jObject2);
+   503 | 			}
+   504 | 			else
+   505 | 			{
+   506 | 				Debug.LogError("SaveManager::Save:: Error saving a persistent object.\n\nName: " + saveable.GetType().Name);
+   507 | 			}
+   508 | 		});
+   509 | 		save.AddField("Version", BuildInformation.BuildVersion.ToPaddedString());
+   510 | 		save.AddField("Persistent", persistent);
+   511 | 		LevelLoader.Instance?.PatchServerClientCopy(save);
+   512 | 		Beam.Serialization.Json.JObject jObject = SavingUtilities.Save(Options.CustomSettings);
+   513 | 		if (jObject != null)
+   514 | 		{
+   515 | 			save.AddField("CustomSettings", jObject);
+   516 | 		}
+   517 | 		yield return 0f;
+   518 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: ReplicateSaveErrorDialogue
+KIND=BLOCK
+START_LINE=562
+END_LINE=590
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   562 | private static void ReplicateSaveErrorDialogue(IPlayer invokingPlayer, int resultCode)
+   563 | 	{
+   564 | 		if (invokingPlayer.Id == PlayerRegistry.LocalPlayer.Id)
+   565 | 		{
+   566 | 			UpdateSavingSpinner(active: false);
+   567 | 			int pId = invokingPlayer.Id;
+   568 | 			int prevMap = invokingPlayer.Input.GetCurrentMapId();
+   569 | 			invokingPlayer.Input.GetOtherPlayers().DisableMaps();
+   570 | 			invokingPlayer.Input.SetAndCacheMapsEnabled(state: false, prevMap);
+   571 | 			invokingPlayer.Input.SetAndCacheMapsEnabled(state: true, 16);
+   572 | 			invokingPlayer.Input.SetCursorEnabled(enabled: true);
+   573 | 			string prettyResultMsg = resultCode.GetPrettyResultMsg("SAVE_DB_ERROR_SAVING_DESC");
+   574 | 			DialogueBox.Show(PlayerRegistry.LocalPlayer.Input, "SAVE_DB_ERROR_TITLE", prettyResultMsg, DialogueButton.Ok, DialogueIcon.Warning).Accept += () =>
+   575 | 			{
+   576 | 				IPlayer playerFromId = PlayerUtilities.GetPlayerFromId(pId);
+   577 | 				playerFromId.Input.GetOtherPlayers().RestoreMapsEnabled();
+   578 | 				playerFromId.Input.SetAndCacheMapsEnabled(state: false, 16);
+   579 | 				playerFromId.Input.SetAndCacheMapsEnabled(state: true, prevMap);
+   580 | 				playerFromId.Input.SetCursorEnabled(enabled: false);
+   581 | 			};
+   582 | 		}
+   583 | 		else if (Game.Mode.IsServer())
+   584 | 		{
+   585 | 			ReplicateSaveErrorDialogueMsg replicateSaveErrorDialogueMsg = new ReplicateSaveErrorDialogueMsg();
+   586 | 			replicateSaveErrorDialogueMsg.InvokingPlayer = invokingPlayer;
+   587 | 			replicateSaveErrorDialogueMsg.ResultCode = resultCode;
+   588 | 			replicateSaveErrorDialogueMsg.Post();
+   589 | 		}
+   590 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: GetPersistentData
+KIND=BLOCK
+START_LINE=66
+END_LINE=80
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    66 | public static Beam.Serialization.Json.JObject GetPersistentData(Beam.Serialization.Json.JObject root)
+    67 | 	{
+    68 | 		if (root == null || root.IsNull())
+    69 | 		{
+    70 | 			Debug.LogError("SaveManager::LoadSaveFile:: Root was null or empty.");
+    71 | 			return null;
+    72 | 		}
+    73 | 		Beam.Serialization.Json.JObject field = root.GetField("Persistent");
+    74 | 		if (field != null && !field.IsNull())
+    75 | 		{
+    76 | 			return field;
+    77 | 		}
+    78 | 		Debug.LogError("SaveManager::LoadSaveFile:: [Persistent] node is null, empty or missing.");
+    79 | 		return null;
+    80 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: CheckSaveFileVersion
+KIND=BLOCK
+START_LINE=114
+END_LINE=136
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   114 | public static bool CheckSaveFileVersion(GameMode mode)
+   115 | 	{
+   116 | 		try
+   117 | 		{
+   118 | 			Version saveFileVersion = GetSaveFileVersion(mode);
+   119 | 			if (saveFileVersion == null)
+   120 | 			{
+   121 | 				return false;
+   122 | 			}
+   123 | 			if (!ValidateVersionNumber(saveFileVersion))
+   124 | 			{
+   125 | 				Debug.LogError($"SaveManager::CheckSaveFileVersion:: {mode} save file is an older version.");
+   126 | 				return false;
+   127 | 			}
+   128 | 			Debug.Log($"SaveManager::CheckSaveFileVersion:: Valid {mode} save file version [" + saveFileVersion?.ToString() + "]");
+   129 | 			return true;
+   130 | 		}
+   131 | 		catch (Exception ex)
+   132 | 		{
+   133 | 			Debug.LogError("SaveManager::CheckSaveFileVersion:: There was an error parsing save file version:\n" + ex.Message);
+   134 | 			return false;
+   135 | 		}
+   136 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: CompareSaveFileVersion
+KIND=BLOCK
+START_LINE=138
+END_LINE=150
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   138 | public static VersionStatus CompareSaveFileVersion(GameMode mode, Version otherVersion)
+   139 | 	{
+   140 | 		if (otherVersion == null)
+   141 | 		{
+   142 | 			return VersionStatus.Newer;
+   143 | 		}
+   144 | 		Version saveFileVersion = GetSaveFileVersion(mode);
+   145 | 		if (saveFileVersion == null)
+   146 | 		{
+   147 | 			return VersionStatus.Older;
+   148 | 		}
+   149 | 		return (VersionStatus)saveFileVersion.CompareTo(otherVersion);
+   150 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: ValidateSaveFile
+KIND=BLOCK
+START_LINE=209
+END_LINE=216
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   209 | public static bool ValidateSaveFile(GameMode mode)
+   210 | 	{
+   211 | 		if (CheckSaveFileVersion(mode))
+   212 | 		{
+   213 | 			return ValidateSaveFileFast(mode);
+   214 | 		}
+   215 | 		return false;
+   216 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: ValidateSaveFileFast
+KIND=BLOCK
+START_LINE=218
+END_LINE=249
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   218 | private static bool ValidateSaveFileFast(GameMode mode)
+   219 | 	{
+   220 | 		if (!TryGetSaveFilePath(mode, out var saveFilePath))
+   221 | 		{
+   222 | 			Debug.LogError("SaveManager:: Error loading save file. File does not exist.");
+   223 | 			return false;
+   224 | 		}
+   225 | 		try
+   226 | 		{
+   227 | 			using FileStream stream = new FileStream(saveFilePath, FileMode.Open, FileAccess.Read);
+   228 | 			using StreamReader reader = new StreamReader(stream);
+   229 | 			using JsonTextReader reader2 = new JsonTextReader(reader);
+   230 | 			JToken jToken = JToken.ReadFrom(reader2);
+   231 | 			if (jToken == null || !jToken.HasValues)
+   232 | 			{
+   233 | 				Debug.LogError("SaveManager:: Error loading save file. Data was null or empty.");
+   234 | 				return false;
+   235 | 			}
+   236 | 			JToken jToken2 = jToken.SelectToken("Persistent.StrandedWorld");
+   237 | 			if (jToken2.IsNullOrDestroyed() || !jToken2.HasValues)
+   238 | 			{
+   239 | 				Debug.LogError("SaveManager:: Error loading save file. Stranded world data was null or empty.");
+   240 | 				return false;
+   241 | 			}
+   242 | 			return true;
+   243 | 		}
+   244 | 		catch (Exception ex)
+   245 | 		{
+   246 | 			Debug.LogError("SaveManager:: Error loading save file:\n\n" + ex);
+   247 | 			return false;
+   248 | 		}
+   249 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: LoadSaveFile
+KIND=BLOCK
+START_LINE=251
+END_LINE=290
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   251 | public static Beam.Serialization.Json.JObject LoadSaveFile(GameMode mode)
+   252 | 	{
+   253 | 		if (!TryGetSaveFilePath(mode, out var saveFilePath))
+   254 | 		{
+   255 | 			Debug.LogError($"SaveManager::LoadSaveFile:: Error loading {mode} save file. File does not exist.");
+   256 | 			return null;
+   257 | 		}
+   258 | 		Beam.Serialization.Json.JObject jObject = null;
+   259 | 		using (FileStream stream = new FileStream(saveFilePath, FileMode.Open, FileAccess.Read))
+   260 | 		{
+   261 | 			using StreamReader streamReader = new StreamReader(stream);
+   262 | 			jObject = new Beam.Serialization.Json.JObject(streamReader.ReadToEnd());
+   263 | 		}
+   264 | 		if (jObject.IsNull())
+   265 | 		{
+   266 | 			Debug.LogError("SaveManager::LoadSaveFile:: Error loading save file. Data was null or empty.");
+   267 | 			return null;
+   268 | 		}
+   269 | 		Beam.Serialization.Json.JObject jObject2 = jObject.Get("Persistent/StrandedWorld");
+   270 | 		if (jObject2.IsNullOrDestroyed() || jObject2.IsNull())
+   271 | 		{
+   272 | 			Debug.LogError("SaveManager::LoadSaveFile:: Error loading save file. Stranded world data was null or empty.");
+   273 | 			return null;
+   274 | 		}
+   275 | 		Beam.Serialization.Json.JObject field = jObject.GetField("CustomSettings");
+   276 | 		if (field != null)
+   277 | 		{
+   278 | 			GameSettings gameSettings = new GameSettings();
+   279 | 			if (!SavingUtilities.Load(gameSettings, field))
+   280 | 			{
+   281 | 				Debug.LogError("SaveManager::Load:: Could not load [CustomSettings] data.");
+   282 | 			}
+   283 | 			Options.CustomSettings = gameSettings;
+   284 | 		}
+   285 | 		else
+   286 | 		{
+   287 | 			Debug.LogError("SaveManager::Load:: Old Save Detected. No [CustomSettings] data was found.");
+   288 | 		}
+   289 | 		return jObject;
+   290 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: LoadSaveFileFast
+KIND=BLOCK
+START_LINE=292
+END_LINE=315
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   292 | public static JToken LoadSaveFileFast(string path)
+   293 | 	{
+   294 | 		try
+   295 | 		{
+   296 | 			using FileStream stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite);
+   297 | 			using StreamReader reader = new StreamReader(stream);
+   298 | 			using JsonTextReader reader2 = new JsonTextReader(reader);
+   299 | 			JToken jToken = JToken.ReadFrom(reader2);
+   300 | 			if (jToken == null)
+   301 | 			{
+   302 | 				throw new Exception("Root data null.");
+   303 | 			}
+   304 | 			if (!jToken.HasValues)
+   305 | 			{
+   306 | 				throw new Exception("Root data empty.");
+   307 | 			}
+   308 | 			return jToken;
+   309 | 		}
+   310 | 		catch (Exception ex)
+   311 | 		{
+   312 | 			Debug.LogError("SaveManager:: Error loading save file:\n\n" + ex);
+   313 | 			return null;
+   314 | 		}
+   315 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: SaveGame
+KIND=BLOCK
+START_LINE=356
+END_LINE=380
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   356 | public static void SaveGame(IPlayer invokingPlayer)
+   357 | 	{
+   358 | 		if (_isSaving)
+   359 | 		{
+   360 | 			return;
+   361 | 		}
+   362 | 		_isSaving = true;
+   363 | 		MultiplayerMng.UpdateSessionToken_IsBusy(isBusy: true);
+   364 | 		ReplicateSavingState(saving: true);
+   365 | 		Save(invokingPlayer, (int result) =>
+   366 | 		{
+   367 | 			MultiplayerMng.UpdateSessionToken_IsBusy(isBusy: false);
+   368 | 			ReplicateSavingState(saving: false);
+   369 | 			if (result == 0)
+   370 | 			{
+   371 | 				LocalizedNotification.Post(PlayerRegistry.LocalPlayer, NotificationPriority.Immediate, 4f, "BED_NTF_SAVED_DESC");
+   372 | 				new ReplicateSavedNotificationMsg().Post();
+   373 | 			}
+   374 | 			else
+   375 | 			{
+   376 | 				ReplicateSaveErrorDialogue(invokingPlayer, result);
+   377 | 			}
+   378 | 			_isSaving = false;
+   379 | 		});
+   380 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnPeer
+KIND=BLOCK
+START_LINE=33
+END_LINE=36
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    33 | public override void OnPeer()
+    34 | 		{
+    35 | 			LocalizedNotification.Post(PlayerRegistry.LocalPlayer, NotificationPriority.Immediate, 4f, "BED_NTF_SAVED_DESC");
+    36 | 		}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnPeer
+KIND=BLOCK
+START_LINE=49
+END_LINE=53
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    49 | public override void OnPeer()
+    50 | 		{
+    51 | 			Game.Mode.IsClient();
+    52 | 			ReplicateSaveErrorDialogue(InvokingPlayer, ResultCode);
+    53 | 		}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: GetSaveFolderPath
+KIND=BLOCK
+START_LINE=82
+END_LINE=85
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    82 | public static string GetSaveFolderPath()
+    83 | 	{
+    84 | 		return PathTools.Combine(FilePath.SAVE_FOLDER, FilePath.GetSlotFolderName(Options.GeneralSettings.LastSaveSlotUsed));
+    85 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: GetSaveFilePath
+KIND=BLOCK
+START_LINE=87
+END_LINE=90
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    87 | public static string GetSaveFilePath(GameMode mode)
+    88 | 	{
+    89 | 		return PathTools.Combine(GetSaveFolderPath(), "data" + FilePath.GetSaveFileExtension(mode));
+    90 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: TryGetSaveFilePath
+KIND=BLOCK
+START_LINE=92
+END_LINE=112
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    92 | public static bool TryGetSaveFilePath(GameMode mode, out string saveFilePath)
+    93 | 	{
+    94 | 		saveFilePath = string.Empty;
+    95 | 		if (!GAccountService.Get().Initialized)
+    96 | 		{
+    97 | 			Debug.LogError("SaveManager::CheckSaveFileExists:: DRM not initialized.");
+    98 | 			return false;
+    99 | 		}
+   100 | 		string saveFolderPath = GetSaveFolderPath();
+   101 | 		if (string.IsNullOrEmpty(saveFolderPath) || !Directory.Exists(saveFolderPath))
+   102 | 		{
+   103 | 			return false;
+   104 | 		}
+   105 | 		string saveFilePath2 = GetSaveFilePath(mode);
+   106 | 		if (string.IsNullOrEmpty(saveFilePath2))
+   107 | 		{
+   108 | 			return false;
+   109 | 		}
+   110 | 		saveFilePath = saveFilePath2;
+   111 | 		return File.Exists(saveFilePath);
+   112 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: ValidateVersionNumber
+KIND=BLOCK
+START_LINE=199
+END_LINE=207
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   199 | public static bool ValidateVersionNumber(Version version)
+   200 | 	{
+   201 | 		VersionStatus versionStatus = (VersionStatus)version.CompareTo(BuildInformation.MinimumVersion);
+   202 | 		if (versionStatus != VersionStatus.Equal)
+   203 | 		{
+   204 | 			return versionStatus == VersionStatus.Newer;
+   205 | 		}
+   206 | 		return true;
+   207 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: BackupSaveFiles
+KIND=BLOCK
+START_LINE=317
+END_LINE=338
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   317 | public static void BackupSaveFiles(string suffix = "")
+   318 | 	{
+   319 | 		if (string.IsNullOrEmpty(suffix))
+   320 | 		{
+   321 | 			suffix = "_BACKUP";
+   322 | 		}
+   323 | 		if (TryGetSaveFilePath(GameMode.SinglePlayer, out var saveFilePath))
+   324 | 		{
+   325 | 			string destFileName = saveFilePath + suffix;
+   326 | 			File.Copy(saveFilePath, destFileName, overwrite: true);
+   327 | 		}
+   328 | 		if (TryGetSaveFilePath(GameMode.Coop_2, out saveFilePath))
+   329 | 		{
+   330 | 			string destFileName2 = saveFilePath + suffix;
+   331 | 			File.Copy(saveFilePath, destFileName2, overwrite: true);
+   332 | 		}
+   333 | 		if (TryGetSaveFilePath(GameMode.Coop_Server, out saveFilePath))
+   334 | 		{
+   335 | 			string destFileName3 = saveFilePath + suffix;
+   336 | 			File.Copy(saveFilePath, destFileName3, overwrite: true);
+   337 | 		}
+   338 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: DeleteSaveFile
+KIND=BLOCK
+START_LINE=340
+END_LINE=347
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   340 | public static void DeleteSaveFile(GameMode mode)
+   341 | 	{
+   342 | 		if (TryGetSaveFilePath(mode, out var saveFilePath) && File.Exists(saveFilePath))
+   343 | 		{
+   344 | 			File.Delete(saveFilePath);
+   345 | 			DeletedSaveFile?.Invoke(mode);
+   346 | 		}
+   347 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: DeleteSaveFiles
+KIND=BLOCK
+START_LINE=349
+END_LINE=354
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   349 | public static void DeleteSaveFiles()
+   350 | 	{
+   351 | 		DeleteSaveFile(GameMode.SinglePlayer);
+   352 | 		DeleteSaveFile(GameMode.Coop_2);
+   353 | 		DeleteSaveFile(GameMode.Coop_Server);
+   354 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: ReplicateSavingState
+KIND=BLOCK
+START_LINE=382
+END_LINE=389
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   382 | private static void ReplicateSavingState(bool saving)
+   383 | 	{
+   384 | 		Game.Mode.IsMultiplayer();
+   385 | 		UpdateSavingSpinner(saving);
+   386 | 		ReplicateSavingStateMsg replicateSavingStateMsg = new ReplicateSavingStateMsg();
+   387 | 		replicateSavingStateMsg.Saving = saving;
+   388 | 		replicateSavingStateMsg.Post();
+   389 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Save
+KIND=BLOCK
+START_LINE=411
+END_LINE=414
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   411 | private static CoroutineHandle Save(IPlayer player, SaveCallback callback)
+   412 | 	{
+   413 | 		return Timing.RunCoroutine(Save_Sequence(player, callback));
+   414 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Save_Sequence
+KIND=BLOCK
+START_LINE=416
+END_LINE=443
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   416 | private static IEnumerator<float> Save_Sequence(IPlayer player, SaveCallback callback)
+   417 | 	{
+   418 | 		bool succeeded = true;
+   419 | 		Beam.Serialization.Json.JObject save = new Beam.Serialization.Json.JObject();
+   420 | 		Beam.Serialization.Json.JObject persistent = new Beam.Serialization.Json.JObject();
+   421 | 		yield return Timing.WaitUntilDone(Timing.Instance.RunCoroutine(GenerateSave_Sequence(save, persistent), (Exception ex) =>
+   422 | 		{
+   423 | 			if (ex != null)
+   424 | 			{
+   425 | 				succeeded = false;
+   426 | 				Debug.LogException(ex);
+   427 | 				callback(57005);
+   428 | 			}
+   429 | 		}));
+   430 | 		if (!succeeded)
+   431 | 		{
+   432 | 			yield break;
+   433 | 		}
+   434 | 		yield return Timing.WaitUntilDone(Timing.Instance.RunCoroutine(AfterSave_Sequence(player, save, callback), (Exception ex) =>
+   435 | 		{
+   436 | 			if (ex != null)
+   437 | 			{
+   438 | 				succeeded = false;
+   439 | 				Debug.LogException(ex);
+   440 | 				callback(48879);
+   441 | 			}
+   442 | 		}));
+   443 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: AfterSave_Sequence
+KIND=BLOCK
+START_LINE=445
+END_LINE=470
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   445 | private static IEnumerator<float> AfterSave_Sequence(IPlayer player, Beam.Serialization.Json.JObject save, SaveCallback callback)
+   446 | 	{
+   447 | 		try
+   448 | 		{
+   449 | 			BeforeWrite?.Invoke(save);
+   450 | 		}
+   451 | 		catch (Exception)
+   452 | 		{
+   453 | 			Debug.Log("SaveManager::Save:: Errors were thrown in BeforeWrite event.");
+   454 | 			throw;
+   455 | 		}
+   456 | 		using (FileStream stream = new FileStream(GetSaveFilePath(Game.Mode), FileMode.Create, FileAccess.Write, FileShare.ReadWrite))
+   457 | 		{
+   458 | 			using StreamWriter streamWriter = new StreamWriter(stream);
+   459 | 			string value = save.ToString();
+   460 | 			streamWriter.Write(value);
+   461 | 		}
+   462 | 		Debug.LogError("Yield 4");
+   463 | 		yield return 0f;
+   464 | 		int result = 0;
+   465 | 		callback(result);
+   466 | 		Debug.LogError("Yield 5");
+   467 | 		yield return 0f;
+   468 | 		GC.Collect();
+   469 | 		Debug.LogError("Garbage collect finished");
+   470 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: SaveToFile
+KIND=BLOCK
+START_LINE=520
+END_LINE=544
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   520 | public static bool SaveToFile(string path, Beam.Serialization.Json.JObject rootData)
+   521 | 	{
+   522 | 		if (string.IsNullOrEmpty(path))
+   523 | 		{
+   524 | 			Debug.LogError("Path is null or empty!");
+   525 | 			return false;
+   526 | 		}
+   527 | 		if (rootData == null || rootData.IsNull())
+   528 | 		{
+   529 | 			Debug.LogError("Root data is null or empty!");
+   530 | 			return false;
+   531 | 		}
+   532 | 		try
+   533 | 		{
+   534 | 			using FileStream stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+   535 | 			using StreamWriter streamWriter = new StreamWriter(stream);
+   536 | 			streamWriter.Write(rootData.ToString());
+   537 | 			return true;
+   538 | 		}
+   539 | 		catch (Exception ex)
+   540 | 		{
+   541 | 			Debug.Log("SaveManager:: Error saving progress:\n\n" + ex);
+   542 | 		}
+   543 | 		return false;
+   544 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Save
+KIND=BLOCK
+START_LINE=546
+END_LINE=549
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   546 | public static void Save(GameMode mode, Beam.Serialization.Json.JObject save)
+   547 | 	{
+   548 | 		SaveToFile(GetSaveFilePath(mode), save);
+   549 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: ChangeCurrentSlot
+KIND=BLOCK
+START_LINE=551
+END_LINE=560
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   551 | public static bool ChangeCurrentSlot(int slotID)
+   552 | 	{
+   553 | 		Debug.Log("SaveManager:: Selecting slot " + slotID);
+   554 | 		int lastSaveSlotUsed = Options.GeneralSettings.LastSaveSlotUsed;
+   555 | 		Options.GeneralSettings.LastSaveSlotUsed = slotID;
+   556 | 		string slotFolderName = FilePath.GetSlotFolderName(slotID);
+   557 | 		FilePath.WORLD_FOLDER = PathTools.Combine(FilePath.SAVE_FOLDER, slotFolderName, "World");
+   558 | 		FilePath.HEIGHTMAPS_FOLDER = PathTools.Combine(FilePath.SAVE_FOLDER, slotFolderName, "Heightmaps");
+   559 | 		return lastSaveSlotUsed != slotID;
+   560 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: SaveInternal
+KIND=BLOCK
+START_LINE=592
+END_LINE=595
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   592 | public static CoroutineHandle SaveInternal(IPlayer player, SaveCallback callback)
+   593 | 	{
+   594 | 		return Save(player, callback);
+   595 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/SaveablePrefab.cs
+SHA256=b42c6c4ab277027318a12c5f8aaf982dd4bbbd6e96660bcffe7ea5f64ea50357
+RELEVANT_METHODS=7
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: SetTransformSyncInternal
+KIND=BLOCK
+START_LINE=175
+END_LINE=179
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   175 | protected virtual void SetTransformSyncInternal(bool enabled)
+   176 | 	{
+   177 | 		ISaveablePrefabState multiplayerState = GetMultiplayerState<ISaveablePrefabState>();
+   178 | 		multiplayerState.SetTransforms(multiplayerState.Transform, enabled ? transform : null);
+   179 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Attached
+KIND=BLOCK
+START_LINE=181
+END_LINE=197
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   181 | public override void Attached()
+   182 | 	{
+   183 | 		if (IsValidPrefab)
+   184 | 		{
+   185 | 			base.Attached();
+   186 | 			ReferenceId = AttachToken.Id;
+   187 | 			SetTransformSyncInternal(enabled: true);
+   188 | 			ISaveablePrefabState multiplayerState = GetMultiplayerState<ISaveablePrefabState>();
+   189 | 			multiplayerState.AddCallback("Disabled", OnDisabledChanged);
+   190 | 			multiplayerState.AddCallback("ParentId", OnParentIdChanged);
+   191 | 			multiplayerState.AddCallback("TransformSerializationId", OnTransformSerialisationIdChanged);
+   192 | 			if (Game.Mode.IsClient())
+   193 | 			{
+   194 | 				MultiplayerZoneSync.Instance.LinkInstance(this);
+   195 | 			}
+   196 | 		}
+   197 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: CompleteTransformSerialization
+KIND=BLOCK
+START_LINE=203
+END_LINE=216
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   203 | public void CompleteTransformSerialization()
+   204 | 	{
+   205 | 		try
+   206 | 		{
+   207 | 			if (!Game.Mode.IsClient() && IsMultiplayerEntity && !entity.IsNullOrDestroyed() && entity.IsAttached)
+   208 | 			{
+   209 | 				GetMultiplayerState<ISaveablePrefabState>().TransformSerializationId++;
+   210 | 			}
+   211 | 		}
+   212 | 		catch (Exception ex)
+   213 | 		{
+   214 | 			Debug.LogError("Error in CompleteTransformSerialization\n" + ex.Message + "\n" + ex.StackTrace);
+   215 | 		}
+   216 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnDisabledChanged
+KIND=BLOCK
+START_LINE=223
+END_LINE=226
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   223 | private void OnDisabledChanged()
+   224 | 	{
+   225 | 		gameObject.SetActive(!GetMultiplayerState<ISaveablePrefabState>().Disabled);
+   226 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnParentIdChanged
+KIND=BLOCK
+START_LINE=228
+END_LINE=237
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   228 | private void OnParentIdChanged()
+   229 | 	{
+   230 | 		TransformId parentId = (TransformId)GetMultiplayerState<ISaveablePrefabState>().ParentId;
+   231 | 		SetTransformSyncInternal(parentId.IsValid());
+   232 | 		if (Game.Mode.IsClient() && IsMultiplayerEntity && MultiplayerMng.ReceivedEntitiesActive && parentId != TransformId.Unknown && parentId != _parentId)
+   233 | 		{
+   234 | 			transform.SetParent(parentId.GetTransfrom(), worldPositionStays: false);
+   235 | 		}
+   236 | 		_parentId = parentId;
+   237 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnCustomMapLoaded
+KIND=BLOCK
+START_LINE=239
+END_LINE=241
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   239 | public virtual void OnCustomMapLoaded()
+   240 | 	{
+   241 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Save
+KIND=BLOCK
+START_LINE=243
+END_LINE=248
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   243 | public override JObject Save()
+   244 | 	{
+   245 | 		JObject jObject = base.Save();
+   246 | 		jObject.AddField("prefab", JSerializer.Serialize(_prefabId));
+   247 | 		return jObject;
+   248 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/SaveableReference.cs
+SHA256=c6fe9beaf2ad605ca55b6bddbcd90acf81ad7020e68dace0c73d58948a7fac27
+RELEVANT_METHODS=2
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Save
+KIND=BLOCK
+START_LINE=24
+END_LINE=30
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    24 | public override JObject Save()
+    25 | 	{
+    26 | 		JObject jObject = new JObject();
+    27 | 		jObject.AddField("name", JSerializer.Serialize(gameObject.name));
+    28 | 		jObject.AddField("reference", JSerializer.Serialize(ReferenceId.ToString()));
+    29 | 		return jObject;
+    30 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Load
+KIND=BLOCK
+START_LINE=32
+END_LINE=34
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    32 | public override void Load(JObject data)
+    33 | 	{
+    34 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/WeatherEvent.cs
+SHA256=16971df8453f6712c2ad3d3fe86eddbad2b4f52acfe7d6f3cb2618cc6ea68ad1
+RELEVANT_METHODS=2
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Save
+KIND=BLOCK
+START_LINE=379
+END_LINE=386
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   379 | public JObject Save()
+   380 | 	{
+   381 | 		JObject jObject = new JObject();
+   382 | 		jObject.AddField("HasStarted", JSerializer.Serialize(_hasStarted));
+   383 | 		jObject.AddField("StartTime", JSerializer.Serialize(_startTime));
+   384 | 		jObject.AddField("StartedTime", JSerializer.Serialize(_startedTime));
+   385 | 		return jObject;
+   386 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Load
+KIND=BLOCK
+START_LINE=388
+END_LINE=407
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   388 | public void Load(JObject data)
+   389 | 	{
+   390 | 		JObject field = data.GetField("HasStarted");
+   391 | 		JObject field2 = data.GetField("StartedTime");
+   392 | 		JObject field3 = data.GetField("StartTime");
+   393 | 		if (field != null && field2 != null && field3 != null)
+   394 | 		{
+   395 | 			_hasStarted = field.GetValue<bool>();
+   396 | 			_startTime = field3.GetValue<float>();
+   397 | 			if (_hasStarted)
+   398 | 			{
+   399 | 				_startedTime = JSerializer.Deserialize<DateTime>(field2);
+   400 | 				ResumeEvent();
+   401 | 			}
+   402 | 			else
+   403 | 			{
+   404 | 				Singleton<AtmosphereStorm>.Instance?.NewWeatherEvent(this);
+   405 | 			}
+   406 | 		}
+   407 | 	}
+
+========================================================================================
+CATEGORY: BUOYANCY_BEAM_CETO
+========================================================================================
+
+NYAMIST_FILE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/BuoyancyModels.cs
+SHA256=8fe96e9cef92deed91933ffbcaa14800ca8b08c2b5a485111400223fdd2a78aa
+METHODS_FOUND=7
+RELEVANT_METHODS=4
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Evaluate
+KIND=BLOCK
+START_LINE=36
+END_LINE=55
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    36 | public Vector3 Evaluate(IReadOnlyList<VoxelSample> voxels,
+    37 |             double waterHeight, double fluidDensity, double gravityMagnitude,
+    38 |             double damping)
+    39 |         {
+    40 |             if (voxels == null) throw new ArgumentNullException(nameof(voxels));
+    41 |             Validate(fluidDensity, gravityMagnitude, damping);
+    42 |             Vector3 total = Vector3.Zero;
+    43 | 
+    44 |             foreach (var voxel in voxels)
+    45 |             {
+    46 |                 if (voxel.Volume <= 0 || voxel.Mass < 0) continue;
+    47 |                 double fraction = SubmersionCalculator.VoxelFraction(
+    48 |                     voxel.Position.Y, voxel.HalfHeight, waterHeight);
+    49 |                 double lift = fluidDensity * voxel.Volume * gravityMagnitude * fraction;
+    50 |                 Vector3 buoyancy = new Vector3(0, (float)lift, 0);
+    51 |                 Vector3 drag = -voxel.Velocity * (float)(damping * voxel.Mass);
+    52 |                 total += buoyancy + drag;
+    53 |             }
+    54 |             return total;
+    55 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Evaluate
+KIND=BLOCK
+START_LINE=68
+END_LINE=87
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    68 | public Vector3 Evaluate(Vector3 velocity, double radius, double mass,
+    69 |             double waterDepth, double fluidDensity, double gravityMagnitude,
+    70 |             double dragCoefficient)
+    71 |         {
+    72 |             if (!double.IsFinite(mass) || mass <= 0 ||
+    73 |                 !double.IsFinite(fluidDensity) || fluidDensity <= 0 ||
+    74 |                 !double.IsFinite(gravityMagnitude) || gravityMagnitude < 0 ||
+    75 |                 !double.IsFinite(dragCoefficient) || dragCoefficient < 0)
+    76 |                 throw new ArgumentOutOfRangeException(nameof(mass));
+    77 | 
+    78 |             double volume = SubmersionCalculator.SphereSubmergedVolume(radius, waterDepth);
+    79 |             Vector3 lift = new Vector3(0,
+    80 |                 (float)(fluidDensity * volume * gravityMagnitude), 0);
+    81 |             float speed = velocity.Length();
+    82 |             Vector3 drag = speed > 0
+    83 |                 ? -Vector3.Normalize(velocity) *
+    84 |                     (float)(0.5 * dragCoefficient * fluidDensity * volume * speed * speed)
+    85 |                 : Vector3.Zero;
+    86 |             return lift + drag;
+    87 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: SphereSubmergedVolume
+KIND=BLOCK
+START_LINE=20
+END_LINE=27
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    20 | public static double SphereSubmergedVolume(double radius, double waterDepth)
+    21 |         {
+    22 |             if (!double.IsFinite(radius) || radius <= 0 ||
+    23 |                 !double.IsFinite(waterDepth))
+    24 |                 throw new ArgumentOutOfRangeException(nameof(radius));
+    25 |             double h = Math.Clamp(waterDepth + radius, 0, 2 * radius);
+    26 |             return Math.PI * h * h * (radius - h / 3.0);
+    27 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: VoxelFraction
+KIND=BLOCK
+START_LINE=9
+END_LINE=18
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+     9 | public static double VoxelFraction(double centerY, double halfHeight,
+    10 |             double waterHeight)
+    11 |         {
+    12 |             if (!double.IsFinite(centerY) || !double.IsFinite(halfHeight) ||
+    13 |                 !double.IsFinite(waterHeight) || halfHeight <= 0)
+    14 |                 throw new ArgumentOutOfRangeException(nameof(halfHeight));
+    15 |             double bottom = centerY - halfHeight;
+    16 |             double top = centerY + halfHeight;
+    17 |             return Math.Clamp((waterHeight - bottom) / (top - bottom), 0, 1);
+    18 |         }
+
+ORIGINAL_CANDIDATE_FILES=24
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam/Buoyancy.cs
+SHA256=189d1ab032f6fbbbffafb20431d4971bdf6f83c6fa536f2cc2807e572953861b
+RELEVANT_METHODS=6
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Awake
+KIND=BLOCK
+START_LINE=119
+END_LINE=155
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   119 | private void Awake()
+   120 | 	{
+   121 | 		Quaternion rotation = transform.rotation;
+   122 | 		Vector3 position = transform.position;
+   123 | 		transform.rotation = Quaternion.identity;
+   124 | 		transform.position = Vector3.zero;
+   125 | 		if (!_bouyancyCollider)
+   126 | 		{
+   127 | 			_bouyancyCollider = GetComponent<Collider>();
+   128 | 		}
+   129 | 		Bounds bounds = _bouyancyCollider.bounds;
+   130 | 		if (bounds.size.x < bounds.size.y)
+   131 | 		{
+   132 | 			_voxelHalfHeight = bounds.size.x;
+   133 | 			_voxelHalfHeight /= 2 * _slicesPerAxis.X;
+   134 | 		}
+   135 | 		else
+   136 | 		{
+   137 | 			_voxelHalfHeight = bounds.size.y;
+   138 | 			_voxelHalfHeight /= 2 * _slicesPerAxis.Y;
+   139 | 		}
+   140 | 		float num = bounds.size.z / (float)(2 * _slicesPerAxis.Z);
+   141 | 		if (num < _voxelHalfHeight)
+   142 | 		{
+   143 | 			_voxelHalfHeight = num;
+   144 | 		}
+   145 | 		_rigidbody.centerOfMass = new Vector3(0f, (0f - bounds.extents.y) * 0f, 0f) + transform.InverseTransformPoint(bounds.center);
+   146 | 		_voxels = SliceIntoVoxels();
+   147 | 		transform.rotation = rotation;
+   148 | 		transform.position = position;
+   149 | 		float num2 = _rigidbody.mass / _density;
+   150 | 		WeldPoints(_voxels, _voxelsLimit);
+   151 | 		CreateWaveQueries();
+   152 | 		float y = 1000f * Mathf.Abs(Physics.gravity.y) * num2;
+   153 | 		_localArchimedesForce = new Vector3(0f, y, 0f) / _voxels.Count;
+   154 | 		_originalDamper = _damper;
+   155 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: FixedUpdate
+KIND=BLOCK
+START_LINE=308
+END_LINE=355
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   308 | private void FixedUpdate()
+   309 | 	{
+   310 | 		if (!Physics.autoSimulation)
+   311 | 		{
+   312 | 			return;
+   313 | 		}
+   314 | 		for (int i = 0; i < _voxels.Count; i++)
+   315 | 		{
+   316 | 			Vector3 position = _voxels[i];
+   317 | 			Vector3 vector = transform.TransformPoint(position);
+   318 | 			WaveQuery waveQuery = _waveQueries[i];
+   319 | 			waveQuery.posX = vector.x;
+   320 | 			waveQuery.posZ = vector.z;
+   321 | 		}
+   322 | 		if (!_rigidbody || !_rigidbody.useGravity || !_bouyancyCollider.enabled)
+   323 | 		{
+   324 | 			return;
+   325 | 		}
+   326 | 		UpdateWaterAndQueries();
+   327 | 		if (!_isInWater)
+   328 | 		{
+   329 | 			_floating = false;
+   330 | 			return;
+   331 | 		}
+   332 | 		int num = 0;
+   333 | 		for (int j = 0; j < _voxels.Count; j++)
+   334 | 		{
+   335 | 			Vector3 position2 = _voxels[j];
+   336 | 			Vector3 vector2 = transform.TransformPoint(position2);
+   337 | 			float height = _waveQueries[j].result.height;
+   338 | 			if (vector2.y - _voxelHalfHeight < height)
+   339 | 			{
+   340 | 				float value = (height - vector2.y) / (2f * _voxelHalfHeight) + 0.5f;
+   341 | 				value = Mathf.Clamp01(value);
+   342 | 				Vector3 force = -_rigidbody.GetPointVelocity(vector2) * (_damper * _rigidbody.mass) + Mathf.Sqrt(value) * _localArchimedesForce;
+   343 | 				_rigidbody.AddForceAtPosition(force, vector2);
+   344 | 				num++;
+   345 | 			}
+   346 | 		}
+   347 | 		if (!LevelLoader.IsLoadingScene() && !LevelLoader.IsLoading(gameObject))
+   348 | 		{
+   349 | 			_floating = num > 0;
+   350 | 			if (_floating && _wind)
+   351 | 			{
+   352 | 				_rigidbody.AddForce(Current.GetVelocity(), ForceMode.VelocityChange);
+   353 | 			}
+   354 | 		}
+   355 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: CreateWaveQueries
+KIND=BLOCK
+START_LINE=157
+END_LINE=165
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   157 | private void CreateWaveQueries()
+   158 | 	{
+   159 | 		_waveQueries.Clear();
+   160 | 		for (int i = 0; i < _voxels.Count; i++)
+   161 | 		{
+   162 | 			Vector3 vector = transform.TransformPoint(_voxels[i]);
+   163 | 			_waveQueries.Add(new WaveQuery(vector.x, vector.z));
+   164 | 		}
+   165 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: AddWaveQueries
+KIND=BLOCK
+START_LINE=182
+END_LINE=192
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   182 | private void AddWaveQueries()
+   183 | 	{
+   184 | 		if (!_waveQueriesInitialized)
+   185 | 		{
+   186 | 			if ((bool)Singleton<BuoyancyManager>.Instance)
+   187 | 			{
+   188 | 				Singleton<BuoyancyManager>.Instance.Add(this);
+   189 | 			}
+   190 | 			_waveQueriesInitialized = true;
+   191 | 		}
+   192 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: RemoveWaveQueries
+KIND=BLOCK
+START_LINE=194
+END_LINE=204
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   194 | private void RemoveWaveQueries()
+   195 | 	{
+   196 | 		if (_waveQueriesInitialized)
+   197 | 		{
+   198 | 			if ((bool)Singleton<BuoyancyManager>.Instance)
+   199 | 			{
+   200 | 				Singleton<BuoyancyManager>.Instance.Remove(this);
+   201 | 			}
+   202 | 			_waveQueriesInitialized = false;
+   203 | 		}
+   204 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: SliceIntoVoxels
+KIND=BLOCK
+START_LINE=226
+END_LINE=245
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   226 | private List<Vector3> SliceIntoVoxels()
+   227 | 	{
+   228 | 		List<Vector3> list = new List<Vector3>(_slicesPerAxis.X * _slicesPerAxis.Y * _slicesPerAxis.Z);
+   229 | 		Bounds bounds = _bouyancyCollider.bounds;
+   230 | 		for (int i = 0; i < _slicesPerAxis.X; i++)
+   231 | 		{
+   232 | 			for (int j = 0; j < _slicesPerAxis.Y; j++)
+   233 | 			{
+   234 | 				for (int k = 0; k < _slicesPerAxis.Z; k++)
+   235 | 				{
+   236 | 					float x = bounds.min.x + bounds.size.x / (float)_slicesPerAxis.X * (0.5f + (float)i);
+   237 | 					float y = bounds.min.y + bounds.size.y / (float)_slicesPerAxis.Y * (0.5f + (float)j);
+   238 | 					float z = bounds.min.z + bounds.size.z / (float)_slicesPerAxis.Z * (0.5f + (float)k);
+   239 | 					Vector3 item = transform.InverseTransformPoint(new Vector3(x, y, z));
+   240 | 					list.Add(item);
+   241 | 				}
+   242 | 			}
+   243 | 		}
+   244 | 		return list;
+   245 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam.Ocean/StructureBuoyancy.cs
+SHA256=4fa9c9dcdffa12ff1c427f28a9883ad9fe1aa77941a4088790d72e0f200afc38
+RELEVANT_METHODS=6
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Resize
+KIND=BLOCK
+START_LINE=103
+END_LINE=136
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   103 | public void Resize()
+   104 | 	{
+   105 | 		Vector3 position = transform.position;
+   106 | 		Quaternion rotation = transform.rotation;
+   107 | 		transform.position = Vector3.zero;
+   108 | 		transform.rotation = Quaternion.identity;
+   109 | 		_rigidbody.velocity = Vector3.zero;
+   110 | 		_rigidbody.angularVelocity = Vector3.zero;
+   111 | 		_rigidbody.useGravity = false;
+   112 | 		_rigidbody.isKinematic = true;
+   113 | 		_bouyancyCollider.center = Vector3.zero;
+   114 | 		_bouyancyCollider.size = Vector3.zero;
+   115 | 		Bounds bounds = _bouyancyCollider.bounds;
+   116 | 		for (int i = 0; i < RaftBuoyancys.Count; i++)
+   117 | 		{
+   118 | 			RaftBuoyancy raftBuoyancy = RaftBuoyancys[i];
+   119 | 			bounds.Encapsulate(raftBuoyancy.Collider.bounds);
+   120 | 		}
+   121 | 		_bouyancyCollider.center = bounds.center;
+   122 | 		_bouyancyCollider.size = bounds.size;
+   123 | 		_voxelHalfHeight = _bouyancyCollider.bounds.size.y / 2f;
+   124 | 		_voxels = SliceIntoVoxels();
+   125 | 		CreateWaveQueries();
+   126 | 		float num = _rigidbody.mass / _density;
+   127 | 		float y = 1000f * Mathf.Abs(Physics.gravity.y) * num;
+   128 | 		_localArchimedesForce = new Vector3(0f, y, 0f) / _voxels.Count;
+   129 | 		transform.rotation = rotation;
+   130 | 		transform.position = position;
+   131 | 		gameObject.SetActive(value: false);
+   132 | 		gameObject.SetActive(value: true);
+   133 | 		_rigidbody.useGravity = true;
+   134 | 		bool isOwner = entity.IsOwner;
+   135 | 		_rigidbody.isKinematic = !isOwner;
+   136 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: FixedUpdate
+KIND=BLOCK
+START_LINE=201
+END_LINE=243
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   201 | private void FixedUpdate()
+   202 | 	{
+   203 | 		if (!Physics.autoSimulation)
+   204 | 		{
+   205 | 			return;
+   206 | 		}
+   207 | 		int num = 0;
+   208 | 		for (int i = 0; i < _voxels.Count; i++)
+   209 | 		{
+   210 | 			Vector3 position = _voxels[i];
+   211 | 			Vector3 vector = transform.TransformPoint(position);
+   212 | 			WaveQuery waveQuery = _waveQueries[i];
+   213 | 			waveQuery.posX = vector.x;
+   214 | 			waveQuery.posZ = vector.z;
+   215 | 			float height = waveQuery.result.height;
+   216 | 			if (vector.y - _voxelHalfHeight < height)
+   217 | 			{
+   218 | 				float num2 = (height - vector.y) / (2f * _voxelHalfHeight) + 0.5f;
+   219 | 				if (num2 > 7f)
+   220 | 				{
+   221 | 					num2 = 7f / (_rigidbody.mass / 40f);
+   222 | 				}
+   223 | 				else if (num2 < 0f)
+   224 | 				{
+   225 | 					num2 = 0f;
+   226 | 				}
+   227 | 				Vector3 vector2 = -_rigidbody.GetPointVelocity(vector) * _damper * _rigidbody.mass;
+   228 | 				vector2.x /= _voxels.Count;
+   229 | 				vector2.z /= _voxels.Count;
+   230 | 				Vector3 force = vector2 + Mathf.Sqrt(num2) * _localArchimedesForce;
+   231 | 				_rigidbody.AddForceAtPosition(force, vector);
+   232 | 				num++;
+   233 | 			}
+   234 | 		}
+   235 | 		if (!LevelLoader.IsLoadingScene() && !LevelLoader.IsLoading(gameObject))
+   236 | 		{
+   237 | 			_floating = num > 0;
+   238 | 			if (_floating && _wind)
+   239 | 			{
+   240 | 				_rigidbody.AddForce(Current.GetVelocity(), ForceMode.VelocityChange);
+   241 | 			}
+   242 | 		}
+   243 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: CreateWaveQueries
+KIND=BLOCK
+START_LINE=138
+END_LINE=146
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   138 | private void CreateWaveQueries()
+   139 | 	{
+   140 | 		_waveQueries.Clear();
+   141 | 		for (int i = 0; i < _voxels.Count; i++)
+   142 | 		{
+   143 | 			Vector3 vector = transform.TransformPoint(_voxels[i]);
+   144 | 			_waveQueries.Add(new WaveQuery(vector.x, vector.z));
+   145 | 		}
+   146 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Start
+KIND=BLOCK
+START_LINE=148
+END_LINE=161
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   148 | private void Start()
+   149 | 	{
+   150 | 		if (LevelLoader.IsLoading(gameObject))
+   151 | 		{
+   152 | 			LevelLoader.CurrentLoader.PhysicalLoading.Add(() =>
+   153 | 			{
+   154 | 				Singleton<BuoyancyManager>.Instance?.Add(this);
+   155 | 			});
+   156 | 		}
+   157 | 		else
+   158 | 		{
+   159 | 			Singleton<BuoyancyManager>.Instance?.Add(this);
+   160 | 		}
+   161 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnDestroy
+KIND=BLOCK
+START_LINE=163
+END_LINE=166
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   163 | private void OnDestroy()
+   164 | 	{
+   165 | 		Singleton<BuoyancyManager>.Instance?.Remove(this);
+   166 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: SliceIntoVoxels
+KIND=BLOCK
+START_LINE=183
+END_LINE=199
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   183 | private List<Vector3> SliceIntoVoxels()
+   184 | 	{
+   185 | 		List<Vector3> list = new List<Vector3>(_slicesPerAxis * _slicesPerAxis);
+   186 | 		Bounds bounds = _bouyancyCollider.bounds;
+   187 | 		for (int i = 0; i < _slicesPerAxis; i++)
+   188 | 		{
+   189 | 			for (int j = 0; j < _slicesPerAxis; j++)
+   190 | 			{
+   191 | 				float x = bounds.min.x + bounds.size.x / (float)_slicesPerAxis * (0.5f + (float)i);
+   192 | 				float z = bounds.min.z + bounds.size.z / (float)_slicesPerAxis * (0.5f + (float)j);
+   193 | 				float y = bounds.min.y + bounds.size.y * 0.5f;
+   194 | 				Vector3 item = transform.InverseTransformPoint(new Vector3(x, y, z));
+   195 | 				list.Add(item);
+   196 | 			}
+   197 | 		}
+   198 | 		return list;
+   199 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/Buoyancy.cs
+SHA256=9a19f9f6b1e580333f78c985338cc4f0932013ee851db0d76002efd35c4ccb86
+RELEVANT_METHODS=4
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: UpdateForces
+KIND=BLOCK
+START_LINE=81
+END_LINE=101
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    81 | public void UpdateForces(Rigidbody body)
+    82 | 	{
+    83 | 		if (Ocean.Instance == null)
+    84 | 		{
+    85 | 			BuoyantForce = Vector3.zero;
+    86 | 			DragForce = Vector3.zero;
+    87 | 			Stickyness = Vector3.zero;
+    88 | 			return;
+    89 | 		}
+    90 | 		Vector3 position = transform.position;
+    91 | 		WaterHeight = Ocean.Instance.QueryWaves(position.x, position.z);
+    92 | 		CalculateSubmersion(radius, position.y);
+    93 | 		float unitScale = GetUnitScale();
+    94 | 		float num = DENSITY_WATER * unitScale * SubmergedVolume;
+    95 | 		BuoyantForce = Physics.gravity * (0f - num);
+    96 | 		Vector3 velocity = body.velocity;
+    97 | 		float magnitude = velocity.magnitude;
+    98 | 		velocity = velocity.normalized * magnitude * magnitude * -1f;
+    99 | 		DragForce = 0.5f * dragCoefficient * DENSITY_WATER * unitScale * SubmergedVolume * velocity;
+   100 | 		Stickyness = Vector3.up * (WaterHeight - position.y) * Mass * stickyness;
+   101 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: FixedUpdate
+KIND=BLOCK
+START_LINE=58
+END_LINE=72
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    58 | private void FixedUpdate()
+    59 | 	{
+    60 | 		if (!PartOfStructure)
+    61 | 		{
+    62 | 			Rigidbody rigidbody = GetComponent<Rigidbody>();
+    63 | 			if (rigidbody == null)
+    64 | 			{
+    65 | 				rigidbody = gameObject.AddComponent<Rigidbody>();
+    66 | 			}
+    67 | 			rigidbody.mass = Mass;
+    68 | 			UpdateProperties();
+    69 | 			UpdateForces(rigidbody);
+    70 | 			rigidbody.AddForce(TotalForces);
+    71 | 		}
+    72 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: CalculateSubmersion
+KIND=BLOCK
+START_LINE=103
+END_LINE=119
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   103 | private void CalculateSubmersion(float r, float y)
+   104 | 	{
+   105 | 		float num = WaterHeight - (y - radius);
+   106 | 		float num2 = 2f * r - num;
+   107 | 		if (num2 <= 0f)
+   108 | 		{
+   109 | 			SubmergedVolume = Volume;
+   110 | 			return;
+   111 | 		}
+   112 | 		if (num2 > 2f * r)
+   113 | 		{
+   114 | 			SubmergedVolume = 0f;
+   115 | 			return;
+   116 | 		}
+   117 | 		float num3 = Mathf.Sqrt(num * num2);
+   118 | 		SubmergedVolume = MathF.PI / 6f * num * (3f * num3 * num3 + num * num);
+   119 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnDrawGizmos
+KIND=BLOCK
+START_LINE=133
+END_LINE=140
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   133 | private void OnDrawGizmos()
+   134 | 	{
+   135 | 		if (enabled)
+   136 | 		{
+   137 | 			Gizmos.color = Color.red;
+   138 | 			Gizmos.DrawWireSphere(transform.position, radius);
+   139 | 		}
+   140 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/BuoyantStructure.cs
+SHA256=cdfbc20481287c572ef8cae6cadc96989fb10f665c94404a6aa02fe7299cdf2f
+RELEVANT_METHODS=2
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: FixedUpdate
+KIND=BLOCK
+START_LINE=22
+END_LINE=58
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    22 | private void FixedUpdate()
+    23 | 	{
+    24 | 		Rigidbody rigidbody = GetComponent<Rigidbody>();
+    25 | 		if (rigidbody == null)
+    26 | 		{
+    27 | 			rigidbody = gameObject.AddComponent<Rigidbody>();
+    28 | 		}
+    29 | 		float num = 0f;
+    30 | 		int num2 = m_buoyancy.Length;
+    31 | 		for (int i = 0; i < num2; i++)
+    32 | 		{
+    33 | 			if (m_buoyancy[i].enabled)
+    34 | 			{
+    35 | 				m_buoyancy[i].UpdateProperties();
+    36 | 				num += m_buoyancy[i].Mass;
+    37 | 			}
+    38 | 		}
+    39 | 		rigidbody.mass = num;
+    40 | 		Vector3 position = transform.position;
+    41 | 		Vector3 zero = Vector3.zero;
+    42 | 		Vector3 zero2 = Vector3.zero;
+    43 | 		for (int j = 0; j < num2; j++)
+    44 | 		{
+    45 | 			if (m_buoyancy[j].enabled)
+    46 | 			{
+    47 | 				m_buoyancy[j].UpdateForces(rigidbody);
+    48 | 				Vector3 position2 = m_buoyancy[j].transform.position;
+    49 | 				Vector3 totalForces = m_buoyancy[j].TotalForces;
+    50 | 				Vector3 lhs = position2 - position;
+    51 | 				zero += totalForces;
+    52 | 				zero2 += Vector3.Cross(lhs, totalForces);
+    53 | 			}
+    54 | 		}
+    55 | 		rigidbody.maxAngularVelocity = maxAngularVelocity;
+    56 | 		rigidbody.AddForce(zero);
+    57 | 		rigidbody.AddTorque(zero2);
+    58 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Start
+KIND=BLOCK
+START_LINE=12
+END_LINE=20
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    12 | private void Start()
+    13 | 	{
+    14 | 		m_buoyancy = GetComponentsInChildren<Buoyancy>();
+    15 | 		int num = m_buoyancy.Length;
+    16 | 		for (int i = 0; i < num; i++)
+    17 | 		{
+    18 | 			m_buoyancy[i].PartOfStructure = true;
+    19 | 		}
+    20 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/SimpleBuoyancy.cs
+SHA256=9fda9bcb9004228fdbf90129eb1eb3c2ea05cce78026d80edee2c7ea1001ffda
+RELEVANT_METHODS=2
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnEnable
+KIND=BLOCK
+START_LINE=46
+END_LINE=50
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    46 | private void OnEnable()
+    47 | 	{
+    48 | 		FixedTicker.Instance?.Add(this);
+    49 | 		Singleton<BuoyancyManager>.Instance?.Add(this);
+    50 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnDisable
+KIND=BLOCK
+START_LINE=52
+END_LINE=56
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    52 | private void OnDisable()
+    53 | 	{
+    54 | 		FixedTicker.Instance?.Remove(this);
+    55 | 		Singleton<BuoyancyManager>.Instance?.Remove(this);
+    56 | 	}
+
+========================================================================================
+CATEGORY: CALENDAR_OVERFLOW
+========================================================================================
+
+NYAMIST_FILE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/GameCalendar.cs
+SHA256=056f3a6e6e2c5ffa9e1b9c114fb099b9ac48ac0c7f04daad079fe57798726de2
+METHODS_FOUND=4
+RELEVANT_METHODS=4
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: TryRestore
+KIND=BLOCK
+START_LINE=60
+END_LINE=69
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    60 | public bool TryRestore(GameCalendarSaveData data)
+    61 |         {
+    62 |             if (data == null || data.SchemaVersion != 1 ||
+    63 |                 data.Year < 1 || data.Month < 1 || data.Month > 12 ||
+    64 |                 data.Day < 1 || data.Day > _daysPerMonth[data.Month - 1] ||
+    65 |                 data.DaysElapsed < 0) return false;
+    66 |             Year = data.Year; Month = data.Month; Day = data.Day;
+    67 |             DaysElapsed = data.DaysElapsed;
+    68 |             return true;
+    69 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: GameCalendar
+KIND=BLOCK
+START_LINE=22
+END_LINE=33
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    22 | public GameCalendar(int year, int month, int day, int[] daysPerMonth)
+    23 |         {
+    24 |             if (daysPerMonth == null || daysPerMonth.Length != 12)
+    25 |                 throw new ArgumentException("Calendar requires 12 month lengths.");
+    26 |             foreach (int length in daysPerMonth)
+    27 |                 if (length <= 0) throw new ArgumentOutOfRangeException(nameof(daysPerMonth));
+    28 |             _daysPerMonth = (int[])daysPerMonth.Clone();
+    29 |             if (year < 1 || month < 1 || month > 12 ||
+    30 |                 day < 1 || day > _daysPerMonth[month - 1])
+    31 |                 throw new ArgumentOutOfRangeException(nameof(day));
+    32 |             Year = year; Month = month; Day = day;
+    33 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: AdvanceDays
+KIND=BLOCK
+START_LINE=35
+END_LINE=53
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    35 | public bool AdvanceDays(long count)
+    36 |         {
+    37 |             if (count < 0 || count > 100000000) return false;
+    38 |             long total = DaysElapsed + count;
+    39 |             if (total < DaysElapsed) return false;
+    40 | 
+    41 |             int y = Year, m = Month, d = Day;
+    42 |             for (long i = 0; i < count; i++)
+    43 |             {
+    44 |                 d++;
+    45 |                 if (d > _daysPerMonth[m - 1])
+    46 |                 {
+    47 |                     d = 1; m++;
+    48 |                     if (m > 12) { m = 1; y++; }
+    49 |                 }
+    50 |             }
+    51 |             Year = y; Month = m; Day = d; DaysElapsed = total;
+    52 |             return true;
+    53 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Capture
+KIND=EXPRESSION
+START_LINE=55
+END_LINE=58
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    55 |         public GameCalendarSaveData Capture() => new GameCalendarSaveData
+    56 |         {
+    57 |             Year = Year, Month = Month, Day = Day, DaysElapsed = DaysElapsed
+    58 |         };
+
+ORIGINAL_CANDIDATE_FILES=2
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam/GameCalendar.cs
+SHA256=19eb6591375503dd1224c10f1256ebc85a46f25f25797c470bfdbb5b95cab79e
+RELEVANT_METHODS=7
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Awake
+KIND=BLOCK
+START_LINE=194
+END_LINE=203
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   194 | private void Awake()
+   195 | 	{
+   196 | 		LiveLitHunter.Init();
+   197 | 		_year = 2022;
+   198 | 		FastRandom fastRandom = new FastRandom(StrandedWorld.WORLD_SEED);
+   199 | 		Month = fastRandom.Next(0, 12);
+   200 | 		Day = fastRandom.Next(0, DateTime.DaysInMonth(_year, Month + 1));
+   201 | 		Singleton<GameTime>.Instance.DayTick += GameTime_DayTick;
+   202 | 		Singleton<GameTime>.Instance.NewDayTick += GameTime_NewDayTick;
+   203 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Save
+KIND=BLOCK
+START_LINE=232
+END_LINE=249
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   232 | public JObject Save()
+   233 | 	{
+   234 | 		JObject jObject = new JObject();
+   235 | 		jObject.AddField("Year", _year);
+   236 | 		jObject.AddField("Month", Month);
+   237 | 		jObject.AddField("Day", Day);
+   238 | 		jObject.AddField("DaysElapsed", _daysElapsed);
+   239 | 		JObject jObject2 = new JObject();
+   240 | 		for (int i = 0; i < MonthsData.Length; i++)
+   241 | 		{
+   242 | 			MonthData monthData = MonthsData[i];
+   243 | 			JObject jObject3 = new JObject();
+   244 | 			jObject3.AddField("HeatWaveDays", monthData.HeatWaveDays);
+   245 | 			jObject2.AddField(monthData.Name, jObject3);
+   246 | 		}
+   247 | 		jObject.AddField("MonthsData", jObject2);
+   248 | 		return jObject;
+   249 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Load
+KIND=BLOCK
+START_LINE=251
+END_LINE=271
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   251 | public void Load(JObject data)
+   252 | 	{
+   253 | 		JObject field = data.GetField("Year");
+   254 | 		_year = field.GetValue<int>();
+   255 | 		int value = data.GetField("Month").GetValue<int>();
+   256 | 		Month = value;
+   257 | 		int value2 = data.GetField("Day").GetValue<int>();
+   258 | 		Day = value2;
+   259 | 		int value3 = data.GetField("DaysElapsed").GetValue<int>();
+   260 | 		_daysElapsed = value3;
+   261 | 		JObject field2 = data.GetField("MonthsData");
+   262 | 		if (field2 != null)
+   263 | 		{
+   264 | 			for (int i = 0; i < MonthsData.Length; i++)
+   265 | 			{
+   266 | 				MonthData monthData = MonthsData[i];
+   267 | 				int value4 = field2.GetField(monthData.Name).GetField("HeatWaveDays").GetValue<int>();
+   268 | 				monthData.HeatWaveDays = value4;
+   269 | 			}
+   270 | 		}
+   271 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: GetDate
+KIND=BLOCK
+START_LINE=227
+END_LINE=230
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   227 | public string GetDate()
+   228 | 	{
+   229 | 		return $"{(Day + 1).ToString().PadLeft(2, '0')}-{CurrentMonthData.Name}";
+   230 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnDestroy
+KIND=BLOCK
+START_LINE=205
+END_LINE=213
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   205 | protected override void OnDestroy()
+   206 | 	{
+   207 | 		if (Singleton<GameTime>.Instance != null)
+   208 | 		{
+   209 | 			Singleton<GameTime>.Instance.DayTick -= GameTime_DayTick;
+   210 | 			Singleton<GameTime>.Instance.NewDayTick -= GameTime_NewDayTick;
+   211 | 		}
+   212 | 		base.OnDestroy();
+   213 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: GameTime_DayTick
+KIND=BLOCK
+START_LINE=215
+END_LINE=219
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   215 | private void GameTime_DayTick()
+   216 | 	{
+   217 | 		Day++;
+   218 | 		_daysElapsed++;
+   219 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: GameTime_NewDayTick
+KIND=BLOCK
+START_LINE=221
+END_LINE=225
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   221 | private void GameTime_NewDayTick()
+   222 | 	{
+   223 | 		NewDayTick?.Invoke(_daysElapsed);
+   224 | 		GAccountService.Get().LocalUser.UserStats.SessionStats.DaysSurvived = DaysElapsed;
+   225 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam/GameTime.cs
+SHA256=00cea8229d66c079566b4a35cf636047a4d888002fe7e6920dea458e94bc8e4a
+RELEVANT_METHODS=6
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: GetDaysSince
+KIND=BLOCK
+START_LINE=225
+END_LINE=228
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   225 | public static float GetDaysSince(DateTime a)
+   226 | 	{
+   227 | 		return (float)(Now - a).Duration().TotalDays;
+   228 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnDayTick
+KIND=BLOCK
+START_LINE=230
+END_LINE=233
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   230 | protected virtual void OnDayTick()
+   231 | 	{
+   232 | 		DayTick?.Invoke();
+   233 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnNewDayTick
+KIND=BLOCK
+START_LINE=235
+END_LINE=238
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   235 | protected virtual void OnNewDayTick()
+   236 | 	{
+   237 | 		NewDayTick?.Invoke();
+   238 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: OnDestroy
+KIND=BLOCK
+START_LINE=250
+END_LINE=258
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   250 | protected override void OnDestroy()
+   251 | 	{
+   252 | 		DayTick = null;
+   253 | 		HourTick = null;
+   254 | 		HourChanged = null;
+   255 | 		NewDayTick = null;
+   256 | 		CancelInvoke("ReplicateTickRepeating_");
+   257 | 		base.OnDestroy();
+   258 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: UpdateProperties
+KIND=BLOCK
+START_LINE=270
+END_LINE=277
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   270 | private void UpdateProperties()
+   271 | 	{
+   272 | 		_normalizedTime = Tick / (float)GAME_DAY_DURATION;
+   273 | 		int num = Mathf.FloorToInt(_normalizedTime * 86400f);
+   274 | 		Hours = num / 3600;
+   275 | 		_minutes = num % 3600 / 60;
+   276 | 		_seconds = num % 3600 % 60;
+   277 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Load
+KIND=BLOCK
+START_LINE=343
+END_LINE=360
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   343 | public void Load(JObject data)
+   344 | 	{
+   345 | 		JObject field = data.GetField("Tick");
+   346 | 		if (field != null)
+   347 | 		{
+   348 | 			Tick = field.GetValue<float>();
+   349 | 			if (Tick < NEW_DAY_START_TICKS)
+   350 | 			{
+   351 | 				_newDay = true;
+   352 | 			}
+   353 | 			UpdateProperties();
+   354 | 		}
+   355 | 		JObject field2 = data.GetField("SessionDuration");
+   356 | 		if (field2 != null)
+   357 | 		{
+   358 | 			_sessionDuration = field2.GetValue<float>();
+   359 | 		}
+   360 | 	}
+
+========================================================================================
+CATEGORY: WAVE_QUERY_FAILURE
+========================================================================================
+
+NYAMIST_FILE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/IWaveQueryProvider.cs
+SHA256=208e72228ac38dca46322878532000692f03cb28d217cf0bffca8e6498089dae
+METHODS_FOUND=0
+RELEVANT_METHODS=0
+
+[NO_MATCHING_METHOD_BODY]
+
+NYAMIST_FILE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/WaveQuery.cs
+SHA256=7376540046247c210e7203ed17bf760c3878880cfd57981cfd826fc6b42bc9c2
+METHODS_FOUND=1
+RELEVANT_METHODS=1
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: WaveQuery
+KIND=BLOCK
+START_LINE=12
+END_LINE=19
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    12 | public WaveQuery(string queryId, double x, double z, QUERY_MODE mode)
+    13 |         {
+    14 |             if (string.IsNullOrWhiteSpace(queryId) ||
+    15 |                 !double.IsFinite(x) || !double.IsFinite(z) ||
+    16 |                 !Enum.IsDefined(mode))
+    17 |                 throw new ArgumentException("Invalid wave query.");
+    18 |             QueryId = queryId; X = x; Z = z; Mode = mode;
+    19 |         }
+
+
+NYAMIST_FILE=/data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/03_CSHARP/WaveQueryScheduler.cs
+SHA256=cf673bc67dcc83ae60ab8fac12813f3327f0cb010267a6eeb6fe6fd93d87a015
+METHODS_FOUND=3
+RELEVANT_METHODS=3
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Execute
+KIND=BLOCK
+START_LINE=25
+END_LINE=39
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    25 | public IReadOnlyList<WaveQueryResult> Execute(IWaveQueryProvider provider)
+    26 |         {
+    27 |             if (provider == null) throw new ArgumentNullException(nameof(provider));
+    28 |             var keys = new List<string>(_queries.Keys);
+    29 |             keys.Sort(StringComparer.Ordinal);
+    30 |             var results = new List<WaveQueryResult>(keys.Count);
+    31 | 
+    32 |             foreach (string key in keys)
+    33 |             {
+    34 |                 WaveQuery query = _queries[key];
+    35 |                 bool ok = provider.TrySample(in query, out WaveSample sample);
+    36 |                 results.Add(new WaveQueryResult(key, ok, sample));
+    37 |             }
+    38 |             return results;
+    39 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Register
+KIND=BLOCK
+START_LINE=16
+END_LINE=21
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    16 | public bool Register(WaveQuery query)
+    17 |         {
+    18 |             if (_queries.ContainsKey(query.QueryId)) return false;
+    19 |             _queries.Add(query.QueryId, query);
+    20 |             return true;
+    21 |         }
+
+----------------------------------------------------------------------------
+NYAMIST_METHOD: Remove
+KIND=EXPRESSION
+START_LINE=23
+END_LINE=23
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    23 |         public bool Remove(string queryId) => _queries.Remove(queryId);
+
+ORIGINAL_CANDIDATE_FILES=13
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam/Buoyancy.cs
+SHA256=189d1ab032f6fbbbffafb20431d4971bdf6f83c6fa536f2cc2807e572953861b
+RELEVANT_METHODS=3
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: CreateWaveQueries
+KIND=BLOCK
+START_LINE=157
+END_LINE=165
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   157 | private void CreateWaveQueries()
+   158 | 	{
+   159 | 		_waveQueries.Clear();
+   160 | 		for (int i = 0; i < _voxels.Count; i++)
+   161 | 		{
+   162 | 			Vector3 vector = transform.TransformPoint(_voxels[i]);
+   163 | 			_waveQueries.Add(new WaveQuery(vector.x, vector.z));
+   164 | 		}
+   165 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: FixedUpdate
+KIND=BLOCK
+START_LINE=308
+END_LINE=355
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   308 | private void FixedUpdate()
+   309 | 	{
+   310 | 		if (!Physics.autoSimulation)
+   311 | 		{
+   312 | 			return;
+   313 | 		}
+   314 | 		for (int i = 0; i < _voxels.Count; i++)
+   315 | 		{
+   316 | 			Vector3 position = _voxels[i];
+   317 | 			Vector3 vector = transform.TransformPoint(position);
+   318 | 			WaveQuery waveQuery = _waveQueries[i];
+   319 | 			waveQuery.posX = vector.x;
+   320 | 			waveQuery.posZ = vector.z;
+   321 | 		}
+   322 | 		if (!_rigidbody || !_rigidbody.useGravity || !_bouyancyCollider.enabled)
+   323 | 		{
+   324 | 			return;
+   325 | 		}
+   326 | 		UpdateWaterAndQueries();
+   327 | 		if (!_isInWater)
+   328 | 		{
+   329 | 			_floating = false;
+   330 | 			return;
+   331 | 		}
+   332 | 		int num = 0;
+   333 | 		for (int j = 0; j < _voxels.Count; j++)
+   334 | 		{
+   335 | 			Vector3 position2 = _voxels[j];
+   336 | 			Vector3 vector2 = transform.TransformPoint(position2);
+   337 | 			float height = _waveQueries[j].result.height;
+   338 | 			if (vector2.y - _voxelHalfHeight < height)
+   339 | 			{
+   340 | 				float value = (height - vector2.y) / (2f * _voxelHalfHeight) + 0.5f;
+   341 | 				value = Mathf.Clamp01(value);
+   342 | 				Vector3 force = -_rigidbody.GetPointVelocity(vector2) * (_damper * _rigidbody.mass) + Mathf.Sqrt(value) * _localArchimedesForce;
+   343 | 				_rigidbody.AddForceAtPosition(force, vector2);
+   344 | 				num++;
+   345 | 			}
+   346 | 		}
+   347 | 		if (!LevelLoader.IsLoadingScene() && !LevelLoader.IsLoading(gameObject))
+   348 | 		{
+   349 | 			_floating = num > 0;
+   350 | 			if (_floating && _wind)
+   351 | 			{
+   352 | 				_rigidbody.AddForce(Current.GetVelocity(), ForceMode.VelocityChange);
+   353 | 			}
+   354 | 		}
+   355 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: CheckIfInWater
+KIND=BLOCK
+START_LINE=357
+END_LINE=361
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   357 | public void CheckIfInWater()
+   358 | 	{
+   359 | 		float num = Ceto.Ocean.Instance.QueryWaves(transform.position.x, transform.position.z) + 0.1f;
+   360 | 		_isInWater = num >= transform.position.y;
+   361 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam/BuoyancyManager.cs
+SHA256=6ad63b4ffb40735ace4443ab7773d6a59182d6651332f5d8097bd88318b2cfe3
+RELEVANT_METHODS=6
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: CheckInRangeOfPlayer
+KIND=BLOCK
+START_LINE=100
+END_LINE=110
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   100 | private bool CheckInRangeOfPlayer(Vector3 queryPosition)
+   101 | 	{
+   102 | 		foreach (IPlayer allPlayer in PlayerRegistry.AllPlayers)
+   103 | 		{
+   104 | 			if ((allPlayer.transform.position - queryPosition).sqrMagnitude < BeamMath.Sqr(120f))
+   105 | 			{
+   106 | 				return true;
+   107 | 			}
+   108 | 		}
+   109 | 		return false;
+   110 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Add
+KIND=BLOCK
+START_LINE=20
+END_LINE=23
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    20 | public void Add(IQueryWaves query)
+    21 | 	{
+    22 | 		_queries.Add(query);
+    23 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Remove
+KIND=BLOCK
+START_LINE=25
+END_LINE=28
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    25 | public void Remove(IQueryWaves query)
+    26 | 	{
+    27 | 		_queries.Remove(query);
+    28 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: DoQueries
+KIND=BLOCK
+START_LINE=56
+END_LINE=70
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    56 | private void DoQueries()
+    57 | 	{
+    58 | 		foreach (IQueryWaves query in _queries)
+    59 | 		{
+    60 | 			if (!query.Active)
+    61 | 			{
+    62 | 				continue;
+    63 | 			}
+    64 | 			foreach (WaveQuery waveQuery in query.WaveQueries)
+    65 | 			{
+    66 | 				Ceto.Ocean.Instance.QueryWaves(waveQuery);
+    67 | 			}
+    68 | 		}
+    69 | 		_queriesDoneThisFrame = true;
+    70 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Poll_InvokeRepeating
+KIND=BLOCK
+START_LINE=72
+END_LINE=98
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    72 | private void Poll_InvokeRepeating()
+    73 | 	{
+    74 | 		foreach (IQueryWaves query in _queries)
+    75 | 		{
+    76 | 			if (!query.Active)
+    77 | 			{
+    78 | 				continue;
+    79 | 			}
+    80 | 			WaveQuery waveQuery = query.WaveQueries.FirstOrDefault_NonAlloc();
+    81 | 			if (waveQuery != null)
+    82 | 			{
+    83 | 				Vector3 queryPosition = new Vector3(waveQuery.posX, 0f, waveQuery.posZ);
+    84 | 				if (CheckInRangeOfPlayer(queryPosition))
+    85 | 				{
+    86 | 					query.InRange();
+    87 | 				}
+    88 | 				else if (CheckInRangeOfActiveZone(queryPosition))
+    89 | 				{
+    90 | 					query.InRange();
+    91 | 				}
+    92 | 				else
+    93 | 				{
+    94 | 					query.OutOfRange();
+    95 | 				}
+    96 | 			}
+    97 | 		}
+    98 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: CheckInRangeOfActiveZone
+KIND=BLOCK
+START_LINE=112
+END_LINE=120
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   112 | private bool CheckInRangeOfActiveZone(Vector3 queryPosition)
+   113 | 	{
+   114 | 		Zone zone = StrandedWorld.GetZone(queryPosition);
+   115 | 		if (zone != null && (zone.Loading || zone.Loaded))
+   116 | 		{
+   117 | 			return true;
+   118 | 		}
+   119 | 		return false;
+   120 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Beam.Ocean/StructureBuoyancy.cs
+SHA256=4fa9c9dcdffa12ff1c427f28a9883ad9fe1aa77941a4088790d72e0f200afc38
+RELEVANT_METHODS=2
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: CreateWaveQueries
+KIND=BLOCK
+START_LINE=138
+END_LINE=146
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   138 | private void CreateWaveQueries()
+   139 | 	{
+   140 | 		_waveQueries.Clear();
+   141 | 		for (int i = 0; i < _voxels.Count; i++)
+   142 | 		{
+   143 | 			Vector3 vector = transform.TransformPoint(_voxels[i]);
+   144 | 			_waveQueries.Add(new WaveQuery(vector.x, vector.z));
+   145 | 		}
+   146 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: FixedUpdate
+KIND=BLOCK
+START_LINE=201
+END_LINE=243
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+   201 | private void FixedUpdate()
+   202 | 	{
+   203 | 		if (!Physics.autoSimulation)
+   204 | 		{
+   205 | 			return;
+   206 | 		}
+   207 | 		int num = 0;
+   208 | 		for (int i = 0; i < _voxels.Count; i++)
+   209 | 		{
+   210 | 			Vector3 position = _voxels[i];
+   211 | 			Vector3 vector = transform.TransformPoint(position);
+   212 | 			WaveQuery waveQuery = _waveQueries[i];
+   213 | 			waveQuery.posX = vector.x;
+   214 | 			waveQuery.posZ = vector.z;
+   215 | 			float height = waveQuery.result.height;
+   216 | 			if (vector.y - _voxelHalfHeight < height)
+   217 | 			{
+   218 | 				float num2 = (height - vector.y) / (2f * _voxelHalfHeight) + 0.5f;
+   219 | 				if (num2 > 7f)
+   220 | 				{
+   221 | 					num2 = 7f / (_rigidbody.mass / 40f);
+   222 | 				}
+   223 | 				else if (num2 < 0f)
+   224 | 				{
+   225 | 					num2 = 0f;
+   226 | 				}
+   227 | 				Vector3 vector2 = -_rigidbody.GetPointVelocity(vector) * _damper * _rigidbody.mass;
+   228 | 				vector2.x /= _voxels.Count;
+   229 | 				vector2.z /= _voxels.Count;
+   230 | 				Vector3 force = vector2 + Mathf.Sqrt(num2) * _localArchimedesForce;
+   231 | 				_rigidbody.AddForceAtPosition(force, vector);
+   232 | 				num++;
+   233 | 			}
+   234 | 		}
+   235 | 		if (!LevelLoader.IsLoadingScene() && !LevelLoader.IsLoading(gameObject))
+   236 | 		{
+   237 | 			_floating = num > 0;
+   238 | 			if (_floating && _wind)
+   239 | 			{
+   240 | 				_rigidbody.AddForce(Current.GetVelocity(), ForceMode.VelocityChange);
+   241 | 			}
+   242 | 		}
+   243 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/Buoyancy.cs
+SHA256=9a19f9f6b1e580333f78c985338cc4f0932013ee851db0d76002efd35c4ccb86
+RELEVANT_METHODS=1
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: UpdateForces
+KIND=BLOCK
+START_LINE=81
+END_LINE=101
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    81 | public void UpdateForces(Rigidbody body)
+    82 | 	{
+    83 | 		if (Ocean.Instance == null)
+    84 | 		{
+    85 | 			BuoyantForce = Vector3.zero;
+    86 | 			DragForce = Vector3.zero;
+    87 | 			Stickyness = Vector3.zero;
+    88 | 			return;
+    89 | 		}
+    90 | 		Vector3 position = transform.position;
+    91 | 		WaterHeight = Ocean.Instance.QueryWaves(position.x, position.z);
+    92 | 		CalculateSubmersion(radius, position.y);
+    93 | 		float unitScale = GetUnitScale();
+    94 | 		float num = DENSITY_WATER * unitScale * SubmergedVolume;
+    95 | 		BuoyantForce = Physics.gravity * (0f - num);
+    96 | 		Vector3 velocity = body.velocity;
+    97 | 		float magnitude = velocity.magnitude;
+    98 | 		velocity = velocity.normalized * magnitude * magnitude * -1f;
+    99 | 		DragForce = 0.5f * dragCoefficient * DENSITY_WATER * unitScale * SubmergedVolume * velocity;
+   100 | 		Stickyness = Vector3.up * (WaterHeight - position.y) * Mass * stickyness;
+   101 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/CoroutineWaveQueryTask.cs
+SHA256=76f4957c706e4fd87f20a7926d61182daf0fad23aaf262102701af53ede53fc7
+RELEVANT_METHODS=2
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Run
+KIND=BLOCK
+START_LINE=19
+END_LINE=48
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    19 | public override IEnumerator Run()
+    20 | 	{
+    21 | 		int count = 0;
+    22 | 		int querysPerIteration = Math.Max(1, QuerysPerIteration);
+    23 | 		IEnumerator<WaveQuery> e = Querys.GetEnumerator();
+    24 | 		while (e.MoveNext())
+    25 | 		{
+    26 | 			if (Cancelled)
+    27 | 			{
+    28 | 				yield break;
+    29 | 			}
+    30 | 			WaveQuery current = e.Current;
+    31 | 			current.result.Clear();
+    32 | 			if (Displacements != null)
+    33 | 			{
+    34 | 				QueryDisplacements.QueryWaves(current, EnabledBuffers, Displacements, Scaling);
+    35 | 			}
+    36 | 			if (OverlaySampler != null)
+    37 | 			{
+    38 | 				OverlaySampler.QueryWaves(current);
+    39 | 			}
+    40 | 			current.result.height += OceanLevel;
+    41 | 			if (count % querysPerIteration == querysPerIteration - 1)
+    42 | 			{
+    43 | 				yield return null;
+    44 | 			}
+    45 | 			count++;
+    46 | 		}
+    47 | 		FinishedRunning();
+    48 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: CoroutineWaveQueryTask
+KIND=BLOCK
+START_LINE=13
+END_LINE=17
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    13 | public CoroutineWaveQueryTask(IEnumerable<WaveQuery> querys, Action<IEnumerable<WaveQuery>> callBack, int querysPerIteration = 16)
+    14 | 		: base(querys, callBack, isThreaded: false)
+    15 | 	{
+    16 | 		QuerysPerIteration = querysPerIteration;
+    17 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/ThreadedWaveQueryTask.cs
+SHA256=f997c7bdeafd963d6b59349a83b9b430f734108011e6c98b291faf23088fa4f7
+RELEVANT_METHODS=2
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: ThreadedWaveQueryTask
+KIND=BLOCK
+START_LINE=11
+END_LINE=14
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    11 | public ThreadedWaveQueryTask(IEnumerable<WaveQuery> querys, Action<IEnumerable<WaveQuery>> callBack)
+    12 | 		: base(querys, callBack, isThreaded: true)
+    13 | 	{
+    14 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Run
+KIND=BLOCK
+START_LINE=16
+END_LINE=31
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    16 | public override IEnumerator Run()
+    17 | 	{
+    18 | 		IEnumerator<WaveQuery> enumerator = Querys.GetEnumerator();
+    19 | 		while (enumerator.MoveNext() && !Cancelled)
+    20 | 		{
+    21 | 			WaveQuery current = enumerator.Current;
+    22 | 			current.result.Clear();
+    23 | 			if (Displacements != null)
+    24 | 			{
+    25 | 				QueryDisplacements.QueryWaves(current, EnabledBuffers, Displacements, Scaling);
+    26 | 			}
+    27 | 			current.result.height += OceanLevel;
+    28 | 		}
+    29 | 		FinishedRunning();
+    30 | 		return null;
+    31 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/WaveQuery.cs
+SHA256=f5227f3a4f9afb9f28f02aa2492904d7606ddb88a5083f3475a7bd1f862c6e23
+RELEVANT_METHODS=3
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: WaveQuery
+KIND=BLOCK
+START_LINE=75
+END_LINE=84
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    75 | public WaveQuery()
+    76 | 	{
+    77 | 		posX = 0f;
+    78 | 		posZ = 0f;
+    79 | 		minError = 0.1f;
+    80 | 		sampleSpectrum = new bool[4] { true, true, false, false };
+    81 | 		sampleOverlay = true;
+    82 | 		mode = QUERY_MODE.POSITION;
+    83 | 		result.displacement = new Vector3[4];
+    84 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: WaveQuery
+KIND=BLOCK
+START_LINE=86
+END_LINE=95
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    86 | public WaveQuery(Vector3 worldPos)
+    87 | 	{
+    88 | 		posX = worldPos.x;
+    89 | 		posZ = worldPos.z;
+    90 | 		minError = 0.1f;
+    91 | 		sampleSpectrum = new bool[4] { true, true, false, false };
+    92 | 		sampleOverlay = true;
+    93 | 		mode = QUERY_MODE.POSITION;
+    94 | 		result.displacement = new Vector3[4];
+    95 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: WaveQuery
+KIND=BLOCK
+START_LINE=97
+END_LINE=106
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    97 | public WaveQuery(float x, float z)
+    98 | 	{
+    99 | 		posX = x;
+   100 | 		posZ = z;
+   101 | 		minError = 0.1f;
+   102 | 		sampleSpectrum = new bool[4] { true, true, false, false };
+   103 | 		sampleOverlay = true;
+   104 | 		mode = QUERY_MODE.POSITION;
+   105 | 		result.displacement = new Vector3[4];
+   106 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/WaveQueryTask.cs
+SHA256=c2c0a2074ba6548f5e89019f4f842cace9bda9a592d1c9582e95597592c547e3
+RELEVANT_METHODS=3
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: WaveQueryTask
+KIND=BLOCK
+START_LINE=31
+END_LINE=37
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    31 | public WaveQueryTask(IEnumerable<WaveQuery> querys, Action<IEnumerable<WaveQuery>> callback, bool isThreaded)
+    32 | 		: base(isThreaded)
+    33 | 	{
+    34 | 		Querys = querys;
+    35 | 		CallBack = callback;
+    36 | 		Scaling = new QueryGridScaling();
+    37 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: Reset
+KIND=BLOCK
+START_LINE=39
+END_LINE=69
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    39 | public void Reset(WaveSpectrum spectrum, Vector3 offset, float level)
+    40 | 	{
+    41 | 		base.Reset();
+    42 | 		IsScheduled = false;
+    43 | 		if (spectrum != null && spectrum.DisplacementBuffer != null)
+    44 | 		{
+    45 | 			IDisplacementBuffer displacementBuffer = spectrum.DisplacementBuffer;
+    46 | 			if (Displacements == null || BufferSize != displacementBuffer.Size)
+    47 | 			{
+    48 | 				displacementBuffer.CopyAndCreateDisplacements(out Displacements);
+    49 | 				BufferSize = displacementBuffer.Size;
+    50 | 			}
+    51 | 			else
+    52 | 			{
+    53 | 				displacementBuffer.CopyDisplacements(Displacements);
+    54 | 			}
+    55 | 			EnabledBuffers = displacementBuffer.EnabledBuffers();
+    56 | 			Vector4 invGridSizes = new Vector4
+    57 | 			{
+    58 | 				x = 1f / (spectrum.GridSizes.x * spectrum.gridScale),
+    59 | 				y = 1f / (spectrum.GridSizes.y * spectrum.gridScale),
+    60 | 				z = 1f / (spectrum.GridSizes.z * spectrum.gridScale),
+    61 | 				w = 1f / (spectrum.GridSizes.w * spectrum.gridScale)
+    62 | 			};
+    63 | 			Scaling.invGridSizes = invGridSizes;
+    64 | 			Scaling.choppyness = spectrum.Choppyness * spectrum.gridScale;
+    65 | 			Scaling.scaleY = spectrum.gridScale;
+    66 | 			Scaling.offset = offset;
+    67 | 			Scaling.numGrids = spectrum.numberOfGrids;
+    68 | 		}
+    69 | 	}
+
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: End
+KIND=BLOCK
+START_LINE=71
+END_LINE=75
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    71 | public override void End()
+    72 | 	{
+    73 | 		base.End();
+    74 | 		CallBack(Querys);
+    75 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Epic.OnlineServices/ContinuanceToken.cs
+SHA256=ec7c878d5a84866f60403f1c50b781d9f3bfc9d5d6184911e06c41386aa13e71
+RELEVANT_METHODS=1
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: ToString
+KIND=BLOCK
+START_LINE=14
+END_LINE=20
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    14 | public Result ToString(StringBuilder outBuffer, ref int inOutBufferLength)
+    15 | 	{
+    16 | 		Result source = EOS_ContinuanceToken_ToString(InnerHandle, outBuffer, ref inOutBufferLength);
+    17 | 		Result target = Helper.GetDefault<Result>();
+    18 | 		Helper.TryMarshalGet(source, out target);
+    19 | 		return target;
+    20 | 	}
+
+
+ORIGINAL_FILE=/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/SimpleBuoyancy.cs
+SHA256=9fda9bcb9004228fdbf90129eb1eb3c2ea05cce78026d80edee2c7ea1001ffda
+RELEVANT_METHODS=1
+----------------------------------------------------------------------------
+ORIGINAL_METHOD: FixedTick
+KIND=BLOCK
+START_LINE=58
+END_LINE=65
+BODY_COMPLETE=YES
+FULL_METHOD_BODY_WITH_LINE_NUMBERS:
+    58 | FixedTick()
+    59 | 	{
+    60 | 		_waveQuery.posX = transform.position.x;
+    61 | 		_waveQuery.posZ = transform.position.z;
+    62 | 		Vector3 position = transform.position;
+    63 | 		position.y = _waveQuery.result.height;
+    64 | 		transform.position = position;
+    65 | 	}
+
+========================================================================================
+DEDICATED ORIGINAL CETO STICKYNESS SEARCH
+========================================================================================
+MATCHES:
+/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/Buoyancy.cs:25: public float stickyness = 0.1f;
+/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/Buoyancy.cs:49: public Vector3 Stickyness { get; private set; }
+/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/Buoyancy.cs:51: public Vector3 TotalForces => BuoyantForce + DragForce + Stickyness;
+/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/Buoyancy.cs:87: Stickyness = Vector3.zero;
+/storage/emulated/0/Download/Stranded-Deep-Original/ORIGINAL_SOURCES_CLEAN/CSharp_Scripts/Ceto/Buoyancy.cs:100: Stickyness = Vector3.up * (WaterHeight - position.y) * Mass * stickyness;
+STICKYNESS_MATCHES=5
+========================================================================================
+FINAL EXTRACTION SUMMARY
+========================================================================================
+FILES_FOUND=12
+FILES_MISSING=0
+METHODS_EXTRACTED=172
+INCOMPLETE_BODIES=0
+ORIGINAL_CANDIDATES=71
+READ_ERRORS=0
+
+IMPORTANT INTERPRETATION:
+- Extracted bodies are source evidence, not proof of correctness.
+- The extractor is lexical, not a complete Roslyn/C# parser.
+- Nested braces are balanced after masking comments and strings.
+- Expression-bodied methods are reported separately.
+- If a method is partial or its body is truncated, BODY_COMPLETE=NO.
+- Original Beam/Ceto parity requires term-by-term physics review.
+- No runtime Unity/Ceto execution is performed.
+
+WRITE SCOPE:
+- Report only: /data/data/com.termux/files/home/NYAMIST_STRANDED_DEEP_WORK/05_REPORTS/NYAMIST_PHASE03_TARGETED_METHOD_EVIDENCE_20261128_094124.txt
+- Phase 3 source files: READ ONLY
+- Phase 1/2 source files: NOT MODIFIED
+- Original game source: READ ONLY
+- Vulkan driver: NOT MODIFIED
+========================================================================================
