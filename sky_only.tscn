@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://d4l1dtrw76jjq"]
+[gd_scene load_steps=6 format=3 uid="uid://d4l1dtrw76jjq"]
 
 [ext_resource type="Script" uid="uid://7j33rp41api5" path="res://sky_only.gd" id="1_sky"]
 [ext_resource type="PackedScene" uid="uid://dsxmgj07uv4xa" path="res://sun_only.tscn" id="2_sun"]
@@ -16,6 +16,12 @@ shader_parameter/sun_direction = Vector3(0, 0, 1)
 radius = 1400.0
 height = 2800.0
 
+[sub_resource type="SphereMesh" id="SphereMesh_clouds"]
+radius = 1390.0
+height = 2780.0
+radial_segments = 64
+rings = 32
+
 [node name="Sky" type="Node3D" unique_id=31279335]
 script = ExtResource("1_sky")
 
@@ -23,5 +29,9 @@ script = ExtResource("1_sky")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.001768887, 0.03452149, 0.0025483966)
 material_override = SubResource("ShaderMaterial_sky")
 mesh = SubResource("SphereMesh_sky")
+
+[node name="CloudDome" type="MeshInstance3D" parent="." unique_id=530229653]
+mesh = SubResource("SphereMesh_clouds")
+cast_shadow = 0
 
 [node name="Sun" parent="." unique_id=1521825540 instance=ExtResource("2_sun")]
