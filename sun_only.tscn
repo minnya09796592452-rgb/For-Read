@@ -1,6 +1,9 @@
-[gd_scene format=3 uid="uid://dsxmgj07uv4xa"]
+[gd_scene load_steps=2 format=3 uid="uid://dsxmgj07uv4xa"]
+
+[ext_resource type="Script" uid="uid://bo1ffe05mp3kc" path="res://sun_only.gd" id="1_sun"]
 
 [node name="Sun" type="DirectionalLight3D" unique_id=1195645840]
+script = ExtResource("1_sun")
 transform = Transform3D(1, 0, 0, 0, 0.93003327, -0.36747533, 0, 0.36747533, 0.93003327, 0, 0, 0)
 light_color = Color(1, 0.9922, 0.9853, 1)
 shadow_enabled = true
