@@ -1,0 +1,47 @@
+=== NYAMIST INTRO PLAN 3 FULL AUDIT ===
+Textures: 73/73 | Materials: 43/43 | Renderers Mapped: 176
+ - Metal (Standard): _MetallicGlossMap=Metal_SPEC
+ - survivor_Female_head (Beam Team/Standard/Skin/Skin): _BumpTex=survivor_female_head_normal, _DetailTex=skin_detail_normal, _MainTex=survivor_female_head_albedo, _SpecTex=survivor_female_head_gloss, _SunburnTex=survivor_female_head_albedo
+ - RubberDuck_material (Standard (Specular setup)): _BumpMap=RubberDuck_Normal, _EmissionMap=RubberDuck_Emissive, _MainTex=RubberDuck_Diffuse, _ParallaxMap=RubberDuck_Height, _SpecGlossMap=RubberDuck_Specular
+ - Jet_Paper (Standard): _MainTex=paper_1
+ - Jet_Dust (Beam Team/Standard/Particles/Additive - Night Fade): _MainTex=Smoke_D
+ - Pilot_Skin_Diff (Standard): _BumpMap=Pilot_Skin_NRM, _MainTex=Pilot_Skin_Diff
+ - Glass (Standard): _BumpMap=WindowRain
+ - Glass_Cup (Beam Team/Standard/Transparent/Glass - Bumped Specular Refractive Forward): _BumpTex=Glass_Cup_NRM, _SpecTex=Glass_Cup_GLOSS
+ - fx_mob_light_Smoke (Mobile/Particles/Alpha Blended): _MainTex=Smokes
+ - Water_Splash_1 (Beam Team/Standard/Particles/Additive - Night Fade): _MainTex=WaterSplash_1
+ - fx_mob_glow (Mobile/Particles/Additive): _MainTex=Sparks&Flare
+ - fx_mob_fire_flame_ani (Mobile/Particles/Additive): _MainTex=FireFlame_01
+ - Water_Splash_2 (Beam Team/Standard/Particles/Additive - Night Fade): _MainTex=WaterSplash_2
+ - upper_body_clean (Beam Team/Standard/Skin/Skin): _BumpTex=survivor_upperBody_normal, _DetailTex=skin_detail_normal, _MainTex=survivor_upperBody_albedo, _SpecTex=survivor_upperBody_metalness, _SunburnTex=survivor_upperBody_albedo
+ - Fire_Sprites_v1 (Legacy Shaders/Particles/Additive): _MainTex=Fire_Sprites_v1
+ - Jet Exterior (Standard): _BumpMap=Jet Exterior 1, _MainTex=Jet Exterior
+ - Default-Diffuse (External_Shader_7): NoTextures
+ - survivor_Female_cloths (Standard (Specular setup)): _BumpMap=survivor_female_body_normal, _MainTex=survivor_female_body_albedo, _OcclusionMap=survivor_female_body_ao, _SpecGlossMap=survivor_female_body_spec
+ - fx_mob_black_smoke_heavy (Mobile/Particles/Alpha Blended): _MainTex=SmokeBlackHeavy
+ - survivor_head_albedo (Standard): _MainTex=survivor_head_albedo
+ - Default-Material (Standard): NoTextures
+ - ImpactDecal (Projector/Multiply): _FalloffTex=Falloff, _ShadowTex=AfterExplosion_A
+ - cornea_mat (Standard): NoTextures
+ - Interior2 (Standard): NoTextures
+ - Pilot_Body_Diff (Standard): _BumpMap=Pilot_Body_NRM, _MainTex=Pilot_Body_Diff
+ - Cokpit_Diff (Standard): _BumpMap=Cokpit_NRM, _EmissionMap=Cockpit_EMIS, _MainTex=Cokpit_Diff
+ - fx_mob_fire_ball_ani (Mobile/Particles/Additive): _MainTex=FireBall_02
+ - fx_mob_sparks (Mobile/Particles/Additive): _MainTex=Sparks&Flare
+ - survivor_head_albedo (Beam Team/Standard/Skin/Skin): _BumpTex=survivor_head_normal, _DetailTex=skin_detail_normal, _MainTex=survivor_head_albedo, _SpecTex=survivor_head_metalness
+ - survivor_lowerBody_albedo (Standard): _BumpMap=survivor_lowerBody_normal, _MainTex=survivor_lowerBody_albedo, _MetallicGlossMap=survivor_lowerBody_spec, _OcclusionMap=survivor_lowerBody_ao
+ - Laptop_MAT (Standard): _BumpMap=Laptop_NRM, _MainTex=Laptop_DIFF
+ - beard_mat (Standard): _MainTex=survivor_beard_albedo
+ - Jet Props (Standard): _MainTex=Jet Props, _MetallicGlossMap=Jet Props_Spec
+ - Carpet (Standard): _DetailNormalMap=Carpet_NRM, _MainTex=Carpet_DIF
+ - survivor_Female_hair (Standard (Two Sided)): _BumpMap=survivor_female_hair_normal, _MainTex=survivor_female_hair_albedo, _OcclusionMap=survivor_female_hair_ao
+ - Interior1 (Standard): _BumpMap=Interior1_NRM, _MainTex=Interior1, _MetallicGlossMap=Interior1_Spec
+ - Intro_ChairMat (Standard): _BumpMap=Chair_NRM, _MainTex=Chair_DIF, _MetallicGlossMap=Chair_SPEC
+ - fx_sparks (Legacy Shaders/Particles/Additive): _MainTex=Sparks&Flare
+ - Wood (Standard): _MainTex=WoodGrain, _MetallicGlossMap=Wood_SPEC
+ - survivor_beard (Standard (Specular setup)): NoTextures
+ - furniture2 (Standard): _MainTex=furniture2
+ - survivor_hair (Standard (Specular setup)): _MainTex=survivor_hair_albedo
+ - survivor_Female_hands (Beam Team/Standard/Skin/Skin): _BumpTex=survivor_female_hands_normal, _DetailTex=female_skin_detail_normal, _MainTex=survivor_female_hands_albedo, _SpecTex=survivor_female_hands_gloss
+
+
