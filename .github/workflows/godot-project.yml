@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -12,6 +15,7 @@ permissions:
 jobs:
   validate-and-export:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
@@ -23,11 +27,26 @@ jobs:
           use-dotnet: false
           include-templates: false
 
-      - name: Import project and validate resources
-        run: godot --headless --editor --path . --quit
+      - name: Verify Godot version
+        run: godot --version
 
-      - name: Headless scene startup check
-        run: godot --headless --path . --quit-after 3
+      - name: Import project and validate resources
+        run: |
+          set -o pipefail
+          godot --headless --editor --path . --quit 2>&1 | tee godot-import.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" godot-import.log; then
+            echo "Godot import reported errors."
+            exit 1
+          fi
+
+      - name: Headless Main scene startup check
+        run: |
+          set -o pipefail
+          godot --headless --path . --quit-after 3 2>&1 | tee godot-run.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" godot-run.log; then
+            echo "Main scene startup reported errors."
+            exit 1
+          fi
 
       - name: Export complete Godot project archive
         run: |
