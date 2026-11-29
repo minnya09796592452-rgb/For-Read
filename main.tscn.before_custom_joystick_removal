@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://sky_only.tscn" id="1_sky"]
+[ext_resource type="PackedScene" path="res://Fog_Standalone/fog_only.tscn" id="2_fog"]
+[ext_resource type="Script" path="res://camera_controller.gd" id="3_controller"]
+[ext_resource type="Script" path="res://touch_look_controller.gd" id="4_touch"]
+
+[node name="Main" type="Node3D"]
+
+[node name="Sky" parent="." instance=ExtResource("1_sky")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+script = ExtResource("3_controller")
+position = Vector3(0, 2, 8)
+rotation_degrees = Vector3(-8, 0, 0)
+current = true
+
+[node name="Fog" parent="." instance=ExtResource("2_fog")]
+camera_path = NodePath("../Camera3D")
+sun_path = NodePath("../Sky/Sun")
+sky_dome_path = NodePath("../Sky/SkyDome")
+
+[node name="TouchLookController" type="CanvasLayer" parent="."]
+
+[node name="TouchLookJoystick" type="Control" parent="TouchLookController"]
+script = ExtResource("4_touch")

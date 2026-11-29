@@ -1,0 +1,36 @@
+extends Node
+
+@export var camera_path: NodePath = NodePath("../Camera3D")
+@export var look_sensitivity: float = 2.0
+@export var pitch_limit: float = 85.0
+@export var invert_y: bool = false
+
+var camera: Camera3D
+var yaw: float
+var pitch: float
+
+func _ready() -> void:
+	camera = get_node_or_null(camera_path) as Camera3D
+	if camera == null:
+		push_error("CameraController: Camera3D missing.")
+		return
+	yaw = camera.rotation.y
+	pitch = camera.rotation.x
+
+func _process(delta: float) -> void:
+	if camera == null:
+		return
+
+	var look_x := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	var look_y := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+
+	if absf(look_x) < 0.15:
+		look_x = 0.0
+	if absf(look_y) < 0.15:
+		look_y = 0.0
+
+	yaw -= look_x * look_sensitivity * delta * 60.0
+	var vertical := -look_y if invert_y else look_y
+	pitch -= vertical * look_sensitivity * delta * 60.0
+	pitch = clampf(pitch, deg_to_rad(-pitch_limit), deg_to_rad(pitch_limit))
+	camera.rotation = Vector3(pitch, yaw, 0.0)

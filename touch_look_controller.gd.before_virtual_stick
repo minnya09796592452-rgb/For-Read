@@ -1,0 +1,34 @@
+extends CanvasLayer
+
+var actions := ["look_left", "look_right", "look_up", "look_down"]
+
+func _ready() -> void:
+	var panel := GridContainer.new()
+	panel.columns = 2
+	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	panel.offset_left = -190
+	panel.offset_top = -170
+	panel.offset_right = -20
+	panel.offset_bottom = -20
+	add_child(panel)
+
+	var labels := ["←", "→", "↑", "↓"]
+
+	for i in range(actions.size()):
+		var button := Button.new()
+		button.text = labels[i]
+		button.custom_minimum_size = Vector2(78, 68)
+		button.add_theme_font_size_override("font_size", 30)
+		button.button_down.connect(_press_action.bind(actions[i]))
+		button.button_up.connect(_release_action.bind(actions[i]))
+		panel.add_child(button)
+
+func _press_action(action: String) -> void:
+	Input.action_press(action)
+
+func _release_action(action: String) -> void:
+	Input.action_release(action)
+
+func _exit_tree() -> void:
+	for action in actions:
+		Input.action_release(action)

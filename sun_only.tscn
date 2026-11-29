@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dsxmgj07uv4xa"]
+
+[node name="Sun" type="DirectionalLight3D" unique_id=1195645840]
+transform = Transform3D(1, 0, 0, 0, 0.93003327, -0.36747533, 0, 0.36747533, 0.93003327, 0, 0, 0)
+light_color = Color(1, 0.9922, 0.9853, 1)
+shadow_enabled = true

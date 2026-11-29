@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://d4l1dtrw76jjq"]
+
+[ext_resource type="Script" uid="uid://7j33rp41api5" path="res://sky_only.gd" id="1_sky"]
+[ext_resource type="PackedScene" uid="uid://dsxmgj07uv4xa" path="res://sun_only.tscn" id="2_sun"]
+[ext_resource type="Shader" uid="uid://dpvg6i6nrb0qk" path="res://sky_only.gdshader" id="3_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+render_priority = 0
+shader = ExtResource("3_shader")
+shader_parameter/horizon_color = Color(0.52, 0.66, 0.86, 1)
+shader_parameter/zenith_color = Color(0.08, 0.22, 0.48, 1)
+shader_parameter/sun_color = Color(1, 0.9922, 0.9853, 1)
+shader_parameter/sun_direction = Vector3(0, 0, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_sky"]
+radius = 1400.0
+height = 2800.0
+
+[node name="Sky" type="Node3D" unique_id=31279335]
+script = ExtResource("1_sky")
+
+[node name="SkyDome" type="MeshInstance3D" parent="." unique_id=530229652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.001768887, 0.03452149, 0.0025483966)
+material_override = SubResource("ShaderMaterial_sky")
+mesh = SubResource("SphereMesh_sky")
+
+[node name="Sun" parent="." unique_id=1521825540 instance=ExtResource("2_sun")]
