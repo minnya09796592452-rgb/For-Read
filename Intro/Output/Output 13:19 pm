@@ -1,0 +1,237 @@
+=== NYAMIST INTRO PLAN 3 FULL AUDIT ===
+Textures: 73/73 | Materials: 43/43 | Renderers Mapped: 176
+ - Metal (Standard): _MetallicGlossMap=Metal_SPEC
+ - survivor_Female_head (Beam Team/Standard/Skin/Skin): _BumpTex=survivor_female_head_normal, _DetailTex=skin_detail_normal, _MainTex=survivor_female_head_albedo, _SpecTex=survivor_female_head_gloss, _SunburnTex=survivor_female_head_albedo
+ - RubberDuck_material (Standard (Specular setup)): _BumpMap=RubberDuck_Normal, _EmissionMap=RubberDuck_Emissive, _MainTex=RubberDuck_Diffuse, _ParallaxMap=RubberDuck_Height, _SpecGlossMap=RubberDuck_Specular
+ - Jet_Paper (Standard): _MainTex=paper_1
+ - Jet_Dust (Beam Team/Standard/Particles/Additive - Night Fade): _MainTex=Smoke_D
+ - Pilot_Skin_Diff (Standard): _BumpMap=Pilot_Skin_NRM, _MainTex=Pilot_Skin_Diff
+ - Glass (Standard): _BumpMap=WindowRain
+ - Glass_Cup (Beam Team/Standard/Transparent/Glass - Bumped Specular Refractive Forward): _BumpTex=Glass_Cup_NRM, _SpecTex=Glass_Cup_GLOSS
+ - fx_mob_light_Smoke (Mobile/Particles/Alpha Blended): _MainTex=Smokes
+ - Water_Splash_1 (Beam Team/Standard/Particles/Additive - Night Fade): _MainTex=WaterSplash_1
+ - fx_mob_glow (Mobile/Particles/Additive): _MainTex=Sparks&Flare
+ - fx_mob_fire_flame_ani (Mobile/Particles/Additive): _MainTex=FireFlame_01
+ - Water_Splash_2 (Beam Team/Standard/Particles/Additive - Night Fade): _MainTex=WaterSplash_2
+ - upper_body_clean (Beam Team/Standard/Skin/Skin): _BumpTex=survivor_upperBody_normal, _DetailTex=skin_detail_normal, _MainTex=survivor_upperBody_albedo, _SpecTex=survivor_upperBody_metalness, _SunburnTex=survivor_upperBody_albedo
+ - Fire_Sprites_v1 (Legacy Shaders/Particles/Additive): _MainTex=Fire_Sprites_v1
+ - Jet Exterior (Standard): _BumpMap=Jet Exterior 1, _MainTex=Jet Exterior
+ - Default-Diffuse (External_Shader_7): NoTextures
+ - survivor_Female_cloths (Standard (Specular setup)): _BumpMap=survivor_female_body_normal, _MainTex=survivor_female_body_albedo, _OcclusionMap=survivor_female_body_ao, _SpecGlossMap=survivor_female_body_spec
+ - fx_mob_black_smoke_heavy (Mobile/Particles/Alpha Blended): _MainTex=SmokeBlackHeavy
+ - survivor_head_albedo (Standard): _MainTex=survivor_head_albedo
+ - Default-Material (Standard): NoTextures
+ - ImpactDecal (Projector/Multiply): _FalloffTex=Falloff, _ShadowTex=AfterExplosion_A
+ - cornea_mat (Standard): NoTextures
+ - Interior2 (Standard): NoTextures
+ - Pilot_Body_Diff (Standard): _BumpMap=Pilot_Body_NRM, _MainTex=Pilot_Body_Diff
+ - Cokpit_Diff (Standard): _BumpMap=Cokpit_NRM, _EmissionMap=Cockpit_EMIS, _MainTex=Cokpit_Diff
+ - fx_mob_fire_ball_ani (Mobile/Particles/Additive): _MainTex=FireBall_02
+ - fx_mob_sparks (Mobile/Particles/Additive): _MainTex=Sparks&Flare
+ - survivor_head_albedo (Beam Team/Standard/Skin/Skin): _BumpTex=survivor_head_normal, _DetailTex=skin_detail_normal, _MainTex=survivor_head_albedo, _SpecTex=survivor_head_metalness
+ - survivor_lowerBody_albedo (Standard): _BumpMap=survivor_lowerBody_normal, _MainTex=survivor_lowerBody_albedo, _MetallicGlossMap=survivor_lowerBody_spec, _OcclusionMap=survivor_lowerBody_ao
+ - Laptop_MAT (Standard): _BumpMap=Laptop_NRM, _MainTex=Laptop_DIFF
+ - beard_mat (Standard): _MainTex=survivor_beard_albedo
+ - Jet Props (Standard): _MainTex=Jet Props, _MetallicGlossMap=Jet Props_Spec
+ - Carpet (Standard): _DetailNormalMap=Carpet_NRM, _MainTex=Carpet_DIF
+ - survivor_Female_hair (Standard (Two Sided)): _BumpMap=survivor_female_hair_normal, _MainTex=survivor_female_hair_albedo, _OcclusionMap=survivor_female_hair_ao
+ - Interior1 (Standard): _BumpMap=Interior1_NRM, _MainTex=Interior1, _MetallicGlossMap=Interior1_Spec
+ - Intro_ChairMat (Standard): _BumpMap=Chair_NRM, _MainTex=Chair_DIF, _MetallicGlossMap=Chair_SPEC
+ - fx_sparks (Legacy Shaders/Particles/Additive): _MainTex=Sparks&Flare
+ - Wood (Standard): _MainTex=WoodGrain, _MetallicGlossMap=Wood_SPEC
+ - survivor_beard (Standard (Specular setup)): NoTextures
+ - furniture2 (Standard): _MainTex=furniture2
+ - survivor_hair (Standard (Specular setup)): _MainTex=survivor_hair_albedo
+ - survivor_Female_hands (Beam Team/Standard/Skin/Skin): _BumpTex=survivor_female_hands_normal, _DetailTex=female_skin_detail_normal, _MainTex=survivor_female_hands_albedo, _SpecTex=survivor_female_hands_gloss
+
+=== NYAMIST INTRO PLAN 4 (ANIMATION & AUDIO) FULL AUDIT ===
+AnimationClips: 5/5 | AudioClips WAV: 11/11 | AnimationComps: 5/5 | AudioSources: 11/11
+
+[ANIMATION BINDINGS]:
+ - GO=Point light -> DefaultClip=Fire_vehicle (PlayAuto=True)
+ - GO=Pilot_Animated -> DefaultClip=Pilot_Idle_1 (PlayAuto=True)
+ - GO=Rubber_Duck -> DefaultClip=PrivateJet_Rubber_Duck (PlayAuto=True)
+ - GO=Point light -> DefaultClip=Fire_vehicle (PlayAuto=True)
+ - GO=Large_Turbine_Spinning -> DefaultClip=Spinning (PlayAuto=True)
+
+[AUDIOSOURCE BINDINGS]:
+ - GO=JetCreak -> Clip=Intro_Jet_Creak | Awake=True | Loop=True | Vol=0.833 | 3D=0.0
+ - GO=Explosion_JetDebris -> Clip=Intro_Explosion | Awake=True | Loop=False | Vol=0.307 | 3D=0.0
+ - GO=Explosion_Jetcrash -> Clip=Runtime_Assigned_By_PrivateJet_CS | Awake=True | Loop=False | Vol=0.5 | 3D=0.0
+ - GO=Intro_Assets -> Clip=Runtime_Assigned_By_PrivateJet_CS | Awake=False | Loop=False | Vol=1.0 | 3D=0.0
+ - GO=JetEngine -> Clip=Intro_Jet_Engine | Awake=True | Loop=True | Vol=0.4 | 3D=0.0
+ - GO=Audio - Turbulence -> Clip=Intro_Turbulence | Awake=False | Loop=False | Vol=1.0 | 3D=0.0
+ - GO=Explosion_JetDebris -> Clip=Runtime_Assigned_By_PrivateJet_CS | Awake=True | Loop=False | Vol=0.5 | 3D=0.0
+ - GO=Audio -> Clip=Intro_Jet_Ambience | Awake=False | Loop=True | Vol=0.259 | 3D=0.0
+ - GO=fire_vehicle_mob -> Clip=Intro_Fire_Large | Awake=True | Loop=True | Vol=1.0 | 3D=0.0
+ - GO=fire_vehicle_mob -> Clip=Intro_Fire_Large | Awake=True | Loop=True | Vol=1.0 | 3D=0.0
+ - GO=CrashAwake -> Clip=Intro_Crash | Awake=True | Loop=True | Vol=1.0 | 3D=0.0
+
+[C# INTRO SEQUENCE TIMELINE]:
+ - Step 1 (WakeUpSequence): Play _jetAmbience (Intro_Jet_Ambience); Play _wakeAudio (Intro_WakeUp); Enable _backlights
+ - Step 2 (LoosingAltitudeSequence): Play _radarTurbulence (Intro_Turbulence); Play _stallWarning (Intro_BellWarning); Trigger _explosion + CameraTiltEffect(-9) + ChangeGravity
+ - Step 3 (CrashImpactWaterSequence): Play _crashAudio (Intro_Crashing / Intro_ImpactWater); ApplyDamage + FadeOut(0.3s)
+ - Step 4 (LandedInWaterSequence): Disable Private Jet (Before Crashed); Enable Private Jet (Crashed); Spawn Player at _playerCrashPosition -> Swim out -> PrivateJetTutorial::FindLifeRaft
+ - Step 5 (LandingCrashExplosionsSequence): Play Intro_Explosion at ExplosionPos1 & ExplosionPos2 + ShakeCamera(0.015)
+ - Step 6 (EndSceneSequence): Final Explosion at _finalExplosionPos -> Disable _jetDamaged/_jetComplete -> FadeOut(2s) -> Completed_Tutorial -> LoadNewGame
+
+=== NYAMIST INTRO PLAN 5 (C# SEQUENCE LOGIC + AUDIO/ANIM REFS + POSITIONS) ===
+
+[1. SERIALIZED MONOBEHAVIOUR AUDIO & TRANSFORM REFERENCES]:
+  MonoBehaviour (GO=, PathID=3108250895514560506):
+    - offset=36: [GameObject] Private Jet (Crashed)
+    - offset=48: [GameObject] Private Jet (Before Crashed)
+    - offset=60: [Transform] CharacterPosition pos={'x': 0.05100005865097046, 'y': -1.2976609468460083, 'z': -0.8290581703186035}
+    - offset=76: [Transform] P1 Camera Target pos={'x': -0.00993955135345459, 'y': 0.440338134765625, 'z': -0.802058219909668}
+    - offset=88: [Transform] P1 Position pos={'x': 0.9912527203559875, 'y': -1.4373397827148438, 'z': 3.186058282852173}
+    - offset=100: [Transform] P2 Camera Target pos={'x': -0.00993955135345459, 'y': 0.440338134765625, 'z': -0.802058219909668}
+    - offset=112: [Transform] P2 Position pos={'x': -1.0110000371932983, 'y': -1.4373397827148438, 'z': 3.186058282852173}
+    - offset=124: [GameObject] Pre Explosion
+    - offset=136: [GameObject] Post Explosion
+    - offset=148: [GameObject] Explosion_Jetcrash
+    - offset=160: [Transform] Position - Explosion pos={'x': -1.4839540719985962, 'y': -1.7940444946289062, 'z': 9.491600036621094}
+    - offset=172: [GameObject] Monitor
+    - offset=184: [GameObject] Backlights
+    - offset=208: [Transform] PlayerPosition_Crash pos={'x': -0.18400000035762787, 'y': -99.78700256347656, 'z': 2.8499999046325684}
+    - offset=256: [AudioClip] Intro_Wakeup
+    - offset=268: [AudioClip] Intro_Crashing
+    - offset=280: [AudioClip] Intro_BeltWarning
+    - offset=292: [AudioClip] MSC_Endgame_Cockpit_Crash
+    - offset=304: [GameObject] Monitor
+    - offset=316: [Transform] Underwater Props pos={'x': 0.0, 'y': 0.0, 'z': 0.0}
+    - offset=328: [GameObject] Explosion_JetDebris
+    - offset=344: [GameObject] ExplosionPos1
+    - offset=356: [GameObject] ExplosionPos2
+    - offset=368: [GameObject] ExplosionPos3
+    - offset=392: [Transform] Final Explosion pos={'x': -4.287170886993408, 'y': 2.501121997833252, 'z': -3.220571756362915}
+    - offset=404: [GameObject] Character_female
+    - offset=416: [GameObject] Character
+    - offset=428: [GameObject] Character_female_2
+    - offset=440: [GameObject] Character_2
+
+[2. ANIMATION 5 CLIPS DURATION, LOOP & TARGET NODES]:
+  - Pilot_Idle_2: duration=0.0s, wrap_mode=0, loop=False, curves=0
+  - PrivateJet_Rubber_Duck: duration=0.0s, wrap_mode=0, loop=False, curves=0
+  - Spinning: duration=0.0s, wrap_mode=0, loop=False, curves=0
+  - Fire_vehicle: duration=0.0s, wrap_mode=2, loop=True, curves=0
+  - Pilot_Idle_1: duration=0.0s, wrap_mode=0, loop=False, curves=0
+
+[3. KEY POSITIONS (CRASH SPAWN, EXPLOSIONS, CAMERA)]:
+  - Survivor_01_RightHandIndex1: pos={'x': 0.10890349745750427, 'y': -0.01588333025574684, 'z': 0.0320725254714489}
+  - Survivor_01_RightHandPinky1: pos={'x': 0.08870923519134521, 'y': -0.01199778076261282, 'z': -0.04353535175323486}
+  - Survivor_01_LeftShoulderExtra: pos={'x': -0.05768552049994469, 'y': -0.05185699462890625, 'z': -0.06716153770685196}
+  - survivor_moustache: pos={'x': 7.772479875711724e-06, 'y': -0.0009780771797522902, 'z': -0.01023080013692379}
+  - Survivor_01_Spine1: pos={'x': -1.4086253941059113e-08, 'y': 0.10624226927757263, 'z': -7.450580596923828e-07}
+  - Survivor_01_RightToeBase: pos={'x': 0.03849134221673012, 'y': -0.051702871918678284, 'z': 0.18837232887744904}
+  - Survivor_01_LeftHandRing2: pos={'x': -0.028894957154989243, 'y': -0.015001830644905567, 'z': -0.006862635258585215}
+  - Survivor_01_LeftShoulderExtra: pos={'x': -0.05768552049994469, 'y': -0.05185699462890625, 'z': -0.06716153770685196}
+  - Survivor_01_LeftHandRing1: pos={'x': -0.10575782507658005, 'y': -0.007354736328125, 'z': -0.023673366755247116}
+  - survivor_shoes: pos={'x': -0.0, 'y': 0.0, 'z': 0.0}
+  - Survivor_01_LeftHandIndex2: pos={'x': -0.03833717107772827, 'y': -0.011952056549489498, 'z': -0.0032213989179581404}
+  - survivor_eyebrows: pos={'x': 0.0, 'y': 0.0, 'z': 0.0}
+  - Survivor_01_RightHandPinky1: pos={'x': 0.08870292454957962, 'y': -0.011997222900390625, 'z': -0.04353369027376175}
+  - Survivor_01_RightHandMiddle1: pos={'x': 0.11115554720163345, 'y': -0.008069305680692196, 'z': 0.0012681675143539906}
+  - Survivor_01_RightUpLegRoll: pos={'x': 0.028614163398742676, 'y': -0.23978477716445923, 'z': 0.012016000226140022}
+  - Survivor_01_LeftHandPinky4: pos={'x': -0.018126601353287697, 'y': -0.02213439904153347, 'z': -0.005166568793356419}
+  - Survivor_01_Neck: pos={'x': -1.4115210150313102e-17, 'y': 0.10624556988477707, 'z': -0.02029426582157612}
+  - Survivor_01_LeftHandPinky2: pos={'x': -0.02650459297001362, 'y': -0.011699371039867401, 'z': -0.0077179670333862305}
+  - Survivor_01_RightArmRoll: pos={'x': 0.14711038768291473, 'y': -9.837094694375992e-07, 'z': 9.685754776000977e-08}
+  - Survivor_01_RightToeBase: pos={'x': 0.03849134221673012, 'y': -0.051702871918678284, 'z': 0.18837232887744904}
+  - Survivor_01_LeftHandMiddle2: pos={'x': -0.038411788642406464, 'y': -0.016721190884709358, 'z': -0.004970216657966375}
+  - Survivor_01_LeftHandThumb2: pos={'x': -0.01707305945456028, 'y': -0.011584014631807804, 'z': 0.01986261084675789}
+  - Survivor_01_RightHandIndex3: pos={'x': 0.023053457960486412, 'y': -0.016398314386606216, 'z': -0.004169038496911526}
+  - Jet_Interior (1): pos={'x': 0.0, 'y': 0.0, 'z': 0.0}
+  - Survivor_01_RightArmRoll: pos={'x': 0.14711038768291473, 'y': -9.837094694375992e-07, 'z': 9.685754776000977e-08}
+
+=== NYAMIST INTRO PLAN 5A (REFERENCE INTEGRITY AUDIT) ===
+1. MonoBehaviour 3108250895514560506 -> m_FileID=0, m_Script_PathID=-1903473625205636476 (Beam.Intro.PrivateJet)
+
+2. EXACT AUDIOCLIP NAMES & PATHIDS:
+  - PathID=-8362760034793637111 | ExactName=Intro_Jet_Creak | Len=20.036s
+  - PathID=-8196414401980299142 | ExactName=Intro_Fire_Large | Len=29.403s
+  - PathID=-4599742220702970302 | ExactName=Intro_BeltWarning | Len=1.0s
+  - PathID=-3991970756858389757 | ExactName=Intro_Crashing | Len=21.75s
+  - PathID=-3245109759152861159 | ExactName=Intro_Wakeup | Len=7.497s
+  - PathID=-1002029548250815179 | ExactName=Intro_Crash | Len=9.561s
+  - PathID=-434980092005727035 | ExactName=MSC_Endgame_Cockpit_Crash | Len=27.04s
+  - PathID=3548758314376456184 | ExactName=Intro_Jet_Ambience | Len=16.718s
+  - PathID=6636248856436319741 | ExactName=Intro_Turbulence | Len=8.882s
+  - PathID=8121399094529712952 | ExactName=Intro_Jet_Engine | Len=7.863s
+  - PathID=8323386922886520108 | ExactName=Intro_Explosion | Len=7.523s
+
+3. LEGACY ANIMATION CURVE DATA (m_Rotation/Position/Euler/FloatCurves):
+  - Pilot_Idle_2 (Legacy=True): dur=3.0s, wrap=0, rot=55, pos=55, euler=0, float=0, paths=['Hips', 'Hips/LeftUpLeg', 'Hips/LeftUpLeg/LeftLeg', 'Hips/LeftUpLeg/LeftLeg/LeftFoot', 'Hips/LeftUpLeg/LeftLeg/LeftFoot/LeftToeBase', 'Hips/RightUpLeg', 'Hips/RightUpLeg/RightLeg', 'Hips/RightUpLeg/RightLeg/RightFoot']
+  - PrivateJet_Rubber_Duck (Legacy=False): dur=0.0s, wrap=0, rot=0, pos=0, euler=0, float=0, paths=[]
+  - Spinning (Legacy=True): dur=0.15s, wrap=0, rot=1, pos=1, euler=0, float=0, paths=['Turbine']
+  - Fire_vehicle (Legacy=True): dur=1.983s, wrap=2, rot=0, pos=0, euler=0, float=2, paths=['']
+  - Pilot_Idle_1 (Legacy=True): dur=8.0s, wrap=0, rot=55, pos=55, euler=0, float=0, paths=['Hips', 'Hips/LeftUpLeg', 'Hips/LeftUpLeg/LeftLeg', 'Hips/LeftUpLeg/LeftLeg/LeftFoot', 'Hips/LeftUpLeg/LeftLeg/LeftFoot/LeftToeBase', 'Hips/RightUpLeg', 'Hips/RightUpLeg/RightLeg', 'Hips/RightUpLeg/RightLeg/RightFoot']
+
+4. PARENT CHAIN & WORLD POSITIONS:
+  - P2 Position: local={'x': -1.0110000371932983, 'y': -1.4373397827148438, 'z': 3.186058282852173} | world={'x': -1.011, 'y': 98.5627, 'z': 3.1861} | chain=Intro_Assets -> Setup -> P2 Position
+  - PlayerPosition_Crash: local={'x': -0.18400000035762787, 'y': -99.78700256347656, 'z': 2.8499999046325684} | world={'x': -0.184, 'y': 0.213, 'z': 2.85} | chain=Intro_Assets -> Setup -> PlayerPosition_Crash
+  - Position - Explosion: local={'x': -1.4839540719985962, 'y': -1.7940444946289062, 'z': 9.491600036621094} | world={'x': -1.484, 'y': 98.206, 'z': 9.4916} | chain=Intro_Assets -> Private Jet (Before Crashed) -> Position - Explosion
+  - Final Explosion: local={'x': -4.287170886993408, 'y': 2.501121997833252, 'z': -3.220571756362915} | world={'x': -4.2872, 'y': 2.5011, 'z': -3.2206} | chain=Intro_Assets -> Private Jet (Crashed) -> End Sequence -> Final Explosion
+  - ExplosionPos3: local={'x': -6.191200256347656, 'y': -2.4658408164978027, 'z': 22.348894119262695} | world={'x': -6.1912, 'y': 0.0, 'z': 22.4745} | chain=Intro_Assets -> Setup -> ExplosionPos -> ExplosionPos3
+  - ExplosionPos2: local={'x': -15.911287307739258, 'y': 1.062976598739624, 'z': -9.634177207946777} | world={'x': -15.9113, 'y': 0.0, 'z': -9.7026} | chain=Intro_Assets -> Setup -> ExplosionPos -> ExplosionPos2
+  - CharacterPosition: local={'x': 0.05100005865097046, 'y': -1.2976609468460083, 'z': -0.8290581703186035} | world={'x': -0.96, 'y': 97.265, 'z': 2.357} | chain=Intro_Assets -> Setup -> P2 Position -> CharacterPosition
+  - ExplosionPos1: local={'x': 6.577606201171875, 'y': 0.05527222529053688, 'z': -0.5009540319442749} | world={'x': 6.5776, 'y': 0.0, 'z': -0.514} | chain=Intro_Assets -> Setup -> ExplosionPos -> ExplosionPos1
+  - P1 Position: local={'x': 0.9912527203559875, 'y': -1.4373397827148438, 'z': 3.186058282852173} | world={'x': 0.9913, 'y': 98.5627, 'z': 3.1861} | chain=Intro_Assets -> Setup -> P1 Position
+
+=== NYAMIST INTRO PLAN 5A FINAL VERIFICATION ===
+
+[1. PRIVATEJET SERIALIZED FIELD -> PPTR MAPPING]:
+  offset=44: fileID=0, pathID=-5385116470970772230 -> [GameObject] Private Jet (Before Crashed)
+  offset=56: fileID=0, pathID=1097378651192434717 -> [Transform] CharacterPosition
+  offset=72: fileID=0, pathID=-2675110384541998960 -> [Transform] P1 Camera Target
+  offset=84: fileID=0, pathID=6389090679394426549 -> [Transform] P1 Position
+  offset=96: fileID=0, pathID=7256798943533166342 -> [Transform] P2 Camera Target
+  offset=108: fileID=0, pathID=-6335449551061440659 -> [Transform] P2 Position
+  offset=120: fileID=0, pathID=-2687827418456283197 -> [GameObject] Pre Explosion
+  offset=132: fileID=0, pathID=-2079132415026791821 -> [GameObject] Post Explosion
+  offset=144: fileID=0, pathID=762405601538674754 -> [GameObject] Explosion_Jetcrash
+  offset=156: fileID=0, pathID=-4713233652608798705 -> [Transform] Position - Explosion
+  offset=168: fileID=0, pathID=-2706571043301145957 -> [GameObject] Monitor
+  offset=180: fileID=0, pathID=-3113742426314362504 -> [GameObject] Backlights
+  offset=192: fileID=0, pathID=-1473879075560382432 -> [Light] Light
+  offset=204: fileID=0, pathID=-5384544182361737370 -> [Transform] PlayerPosition_Crash
+  offset=216: fileID=0, pathID=5977649542504743814 -> [AudioSource] AudioSource
+  offset=228: fileID=0, pathID=6800311225631518020 -> [AudioSource] AudioSource
+  offset=240: fileID=0, pathID=-2348934182849433719 -> [AudioSource] AudioSource
+  offset=252: fileID=0, pathID=-3245109759152861159 -> [AudioClip] Intro_Wakeup
+  offset=264: fileID=0, pathID=-3991970756858389757 -> [AudioClip] Intro_Crashing
+  offset=276: fileID=0, pathID=-4599742220702970302 -> [AudioClip] Intro_BeltWarning
+  offset=288: fileID=0, pathID=-434980092005727035 -> [AudioClip] MSC_Endgame_Cockpit_Crash
+  offset=300: fileID=0, pathID=3954865032568281196 -> [GameObject] Monitor
+  offset=312: fileID=0, pathID=1953518998755036529 -> [Transform] Underwater Props
+  offset=324: fileID=0, pathID=-1451963145341245850 -> [GameObject] Explosion_JetDebris
+  offset=340: fileID=0, pathID=-3873311658649250470 -> [GameObject] ExplosionPos1
+  offset=352: fileID=0, pathID=1748605651283915786 -> [GameObject] ExplosionPos2
+  offset=364: fileID=0, pathID=-6475808938175372470 -> [GameObject] ExplosionPos3
+  offset=376: fileID=0, pathID=443927528374895556 -> [AudioSource] AudioSource
+  offset=388: fileID=0, pathID=-4314629900544253614 -> [Transform] Final Explosion
+  offset=400: fileID=0, pathID=-7817626207427554279 -> [GameObject] Character_female
+  offset=412: fileID=0, pathID=3324116486870910684 -> [GameObject] Character
+  offset=424: fileID=0, pathID=1069004975238822664 -> [GameObject] Character_female_2
+  offset=436: fileID=0, pathID=-6913449536006747329 -> [GameObject] Character_2
+  offset=448: fileID=0, pathID=8989977789148629299 -> [GameObject] Rubber_Duck
+
+[2. MSC_ENDGAME_COCKPIT_CRASH REFERRERS]: []
+
+[3. ANIMATION COMPONENT m_Animations ARRAY (Pilot_Idle_2 & RubberDuck)]:
+  - GO=Point light: Default=Fire_vehicle, Array=['Fire_vehicle']
+  - GO=Pilot_Animated: Default=Pilot_Idle_1, Array=['Pilot_Idle_1', 'Pilot_Idle_2']
+  - GO=Rubber_Duck: Default=PrivateJet_Rubber_Duck, Array=['PrivateJet_Rubber_Duck']
+  - GO=Point light: Default=Fire_vehicle, Array=['Fire_vehicle']
+  - GO=Large_Turbine_Spinning: Default=Spinning, Array=['Spinning']
+  - PrivateJet_Rubber_Duck Curves: pos=0, rot=0, scale=0, euler=0
+
+[4. FULL WORLD TRANSFORMS (POS + QUAT + EULER + SCALE)]:
+  - P2 Position: pos={'x': -1.011, 'y': 98.5627, 'z': 3.1861}, euler={'x': 0.0, 'y': 0.0, 'z': 0.0}, scale={'x': 1.0, 'y': 1.0, 'z': 1.0}
+  - PlayerPosition_Crash: pos={'x': -0.184, 'y': 0.213, 'z': 2.85}, euler={'x': 0.0, 'y': 10.791, 'z': 0.0}, scale={'x': 1.0, 'y': 1.0, 'z': 1.0}
+  - Position - Explosion: pos={'x': -1.484, 'y': 98.206, 'z': 9.4916}, euler={'x': 0.0, 'y': 0.0, 'z': 0.0}, scale={'x': 1.0, 'y': 1.0, 'z': 1.0}
+  - Final Explosion: pos={'x': -4.2872, 'y': 2.5011, 'z': -3.2206}, euler={'x': 0.0, 'y': -65.044, 'z': 0.0}, scale={'x': 1.0, 'y': 1.0, 'z': 1.0}
+  - ExplosionPos3: pos={'x': -6.1912, 'y': 0.0, 'z': 22.4745}, euler={'x': -6.297, 'y': 0.0, 'z': 0.0}, scale={'x': 1.0, 'y': 1.0, 'z': 1.0}
+  - ExplosionPos2: pos={'x': -15.9113, 'y': 0.0, 'z': -9.7026}, euler={'x': -6.297, 'y': 0.0, 'z': 0.0}, scale={'x': 1.0, 'y': 1.0, 'z': 1.0}
+  - CharacterPosition: pos={'x': -0.96, 'y': 97.265, 'z': 2.357}, euler={'x': 0.0, 'y': 0.0, 'z': 0.0}, scale={'x': 1.0, 'y': 1.0, 'z': 1.0}
+  - ExplosionPos1: pos={'x': 6.5776, 'y': 0.0, 'z': -0.514}, euler={'x': -6.297, 'y': 0.0, 'z': 0.0}, scale={'x': 1.0, 'y': 1.0, 'z': 1.0}
+  - P1 Position: pos={'x': 0.9913, 'y': 98.5627, 'z': 3.1861}, euler={'x': 0.0, 'y': 0.0, 'z': 0.0}, scale={'x': 1.0, 'y': 1.0, 'z': 1.0}
