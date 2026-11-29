@@ -15,10 +15,10 @@ extends Node3D
 @export_group("Clouds")
 @export var clouds_enabled: bool = true
 @export_range(0.0, 1.0, 0.01) var cloud_opacity: float = 1.0
-@export var cloud_radius: float = 1390.0
 
 @onready var sun: DirectionalLight3D = $Sun
 @onready var sky_dome: MeshInstance3D = $SkyDome
+@onready var cloud_dome: MeshInstance3D = $CloudDome
 
 var sky_material: ShaderMaterial
 var cloud_material: ShaderMaterial
@@ -44,6 +44,7 @@ func setup_sky() -> void:
 
 func setup_clouds() -> void:
 	if not clouds_enabled:
+		cloud_dome.visible = false
 		return
 
 	var cloud_shader := load(
@@ -66,19 +67,8 @@ func setup_clouds() -> void:
 		_create_cloud_texture(3110, 0.032)
 	)
 	cloud_material.set_shader_parameter("_StormFade", 0.0)
-
-	var cloud_mesh := SphereMesh.new()
-	cloud_mesh.radius = cloud_radius
-	cloud_mesh.height = cloud_radius * 2.0
-	cloud_mesh.radial_segments = 64
-	cloud_mesh.rings = 32
-
-	var cloud_dome := MeshInstance3D.new()
-	cloud_dome.name = "CloudDome"
-	cloud_dome.mesh = cloud_mesh
 	cloud_dome.material_override = cloud_material
 	cloud_dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(cloud_dome)
 
 
 func _create_cloud_texture(seed_base: int, frequency: float) -> ImageTexture:
@@ -115,7 +105,8 @@ func update_sun_connection() -> void:
 	if sun == null:
 		return
 
-	var sun_direction: Vector3 = sun.global_basis.z.normalized()
+	# Godot DirectionalLight3D emits along local -Z.
+	var sun_direction: Vector3 = -sun.global_basis.z.normalized()
 
 	if sky_material != null:
 		sky_material.set_shader_parameter("sun_direction", sun_direction)
