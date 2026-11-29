@@ -108,7 +108,8 @@ func _update_sun_connection() -> void:
 	if fog_material == null or sun == null:
 		return
 
-	var sun_direction := sun.global_basis.z.normalized()
+	# Use the direction from the scene toward the sun source.
+	var sun_direction := -sun.global_basis.z.normalized()
 	var sun_world_position := sun.global_position + sun_direction * 1000.0
 
 	fog_material.set_shader_parameter("_SunPosition", sun_world_position)
