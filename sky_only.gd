@@ -124,10 +124,8 @@ func update_sun_connection() -> void:
 	if cloud_material != null:
 		cloud_material.set_shader_parameter("_SunDirection", sun_direction)
 		cloud_material.set_shader_parameter("_SunColor", sun.light_color)
-		cloud_material.set_shader_parameter(
-			"_CloudColor",
-			Color(1.0, 1.0, 1.0, cloud_opacity)
-		)
+		cloud_material.set_shader_parameter("_AltoCumulusIntensity", cloud_opacity)
+		cloud_material.set_shader_parameter("_CirrusCloudDensity", 0.1 * cloud_opacity)
 
 
 func _process(_delta: float) -> void:
