@@ -1,0 +1,44 @@
+name: Godot Project Validate and Export
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.7.2
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: false
+
+      - name: Import project and validate resources
+        run: godot --headless --editor --path . --quit
+
+      - name: Headless scene startup check
+        run: godot --headless --path . --quit-after 3
+
+      - name: Export complete Godot project archive
+        run: |
+          mkdir -p dist
+          zip -r dist/Stranded-Deep-Godot-Project.zip . \
+            -x "./.git/*" "./.godot/*" "./dist/*"
+
+      - name: Upload project archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Stranded-Deep-Godot-Project
+          path: dist/Stranded-Deep-Godot-Project.zip
+          if-no-files-found: error
+          retention-days: 14
