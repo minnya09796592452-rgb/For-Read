@@ -1,0 +1,43 @@
+name: Package Sky3D Three Materials
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Output/Sky3D_Materials_Only/**"
+      - ".github/workflows/sky3d-materials-package.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate exact package contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f Output/Sky3D_Materials_Only/Sky_DayNight.gdshader
+          test -f Output/Sky3D_Materials_Only/Sun_Disk.gdshader
+          test -f Output/Sky3D_Materials_Only/Cloud_Layer.gdshader
+          test -f Output/Sky3D_Materials_Only/LICENSE.txt
+          test -f Output/Sky3D_Materials_Only/README.md
+          if find Output/Sky3D_Materials_Only -type f | grep -E '\\.(gd|uid|png|jpg|jpeg|webp|tres|tscn)$'; then
+            echo "Unexpected script, asset, or scene found"
+            exit 1
+          fi
+      - name: Create ZIP
+        run: |
+          cd Output
+          zip -r Sky3D_Materials_Only.zip Sky3D_Materials_Only
+          unzip -l Sky3D_Materials_Only.zip
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sky3D-Materials-Only
+          path: Output/Sky3D_Materials_Only.zip
+          if-no-files-found: error
+          retention-days: 30
