@@ -1,6 +1,9 @@
 name: Import Sky3D Upstream Source
 
 on:
+  push:
+    paths:
+      - '.github/workflows/sky3d-import.yml'
   workflow_dispatch:
 
 permissions:
