@@ -1,0 +1,72 @@
+name: Import Sky3D Upstream Source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-sky3d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout For-Read
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve upstream revision
+        id: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          SHA="$(git ls-remote https://github.com/TokisanGames/Sky3D.git refs/heads/main | awk '{print $1}')"
+          test -n "$SHA"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Sky3D upstream revision: $SHA"
+
+      - name: Download complete Sky3D repository
+        shell: bash
+        env:
+          UPSTREAM_SHA: ${{ steps.upstream.outputs.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sky3d-download External/Sky3D/Upstream dist
+          curl --fail --location --retry 3 \
+            "https://codeload.github.com/TokisanGames/Sky3D/zip/${UPSTREAM_SHA}" \
+            --output /tmp/sky3d-download/Sky3D.zip
+          unzip -q /tmp/sky3d-download/Sky3D.zip -d /tmp/sky3d-download/unpacked
+          SOURCE_DIR="$(find /tmp/sky3d-download/unpacked -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test -n "$SOURCE_DIR"
+          rm -rf External/Sky3D/Upstream/*
+          cp -a "$SOURCE_DIR"/. External/Sky3D/Upstream/
+          cat > External/Sky3D/SOURCE_ORIGIN.txt <<EOF
+          Repository: https://github.com/TokisanGames/Sky3D
+          Branch: main
+          Commit: ${UPSTREAM_SHA}
+          Downloaded by: .github/workflows/sky3d-import.yml
+          EOF
+          zip -qr "dist/Sky3D-Upstream-${UPSTREAM_SHA:0:12}.zip" "$SOURCE_DIR"
+
+      - name: Commit complete upstream source into For-Read
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add External/Sky3D
+          if git diff --cached --quiet; then
+            echo "No upstream source changes to commit."
+          else
+            git commit -m "Import Sky3D upstream source"
+            git push origin HEAD:main
+          fi
+
+      - name: Upload original upstream archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sky3D-Upstream-Source
+          path: dist/Sky3D-Upstream-*.zip
+          if-no-files-found: error
+          retention-days: 30
