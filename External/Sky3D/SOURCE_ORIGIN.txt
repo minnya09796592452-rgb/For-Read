@@ -1,0 +1,4 @@
+Repository: https://github.com/TokisanGames/Sky3D
+Branch: main
+Commit: b6c39288580634dfd045d365b42c7c7853a19c76
+Downloaded by: .github/workflows/sky3d-import.yml
